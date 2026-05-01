@@ -1,0 +1,129 @@
+{
+    "global": {
+        "cdp_endpoint": "https://bancolombia-de-prd03-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-de-prd03/cdp-proxy-ldap",
+        "useSparky": true,
+        "nube": true,
+        "dsn": "impala-prod-cdppc",
+        "username": "jhagalea",
+        "logs_calendarizacion": {
+            "compilacion": {
+                "porcentaje_limit": 5,
+                "log_type": "cmp"
+            },
+            "estabilidad": {
+                "log_type": "est"
+            }
+        },
+        "parametros_lz": {
+            "nom_proyecto": "an0010001-conc-transportes",
+            "indice": "conctranspor",
+            "enmascarado": true,
+            "debug": true,
+            "zonas": {
+                "enmas": {
+                    "zn_sp": "proceso_enmascarado",
+                    "zn_sc": "proceso_enmascarado",
+                    "zn_saf": "proceso_enmascarado",
+                    "zn_rf": "proceso_enmascarado",
+                    "zn_r": "proceso_enmascarado",
+                    "zn_p": "proceso_enmascarado"
+                },
+                "prod": {
+                    "zn_sp": "s_productos",
+                    "zn_sc": "s_canales",
+                    "zn_saf": "S_APOYO_FINANCIERO",
+                    "zn_r": "resultados_vspc_medios_de_pago",
+                    "zn_rf": "resultados_fcr",
+                    "zn_p": "proceso"
+                }
+            },
+            "tablas": {
+                "usos": "MAT_MATLIBRAMD_MATFFTRHUS",
+                "dtrnp": "BVD_VISIONR_DTRNP",
+                "dreco": "BVD_VISIONR_DRECO",
+                "dbar": "BVD_VISIONR_DBAR",
+                "mae": "MAT_MATLIBRAMD_MATFFTRMAE",
+                "rec": "MAT_MATLIBRAMD_MATFFTRREC",
+                "mor": "MAT_MATLIBRAMD_MATFFTRMOR",
+                "tarj": "CAB_CABLIBRAMD_CABFFTARJ",
+                "gldytd": "CCSAP_VISIONR_GLDYTD",
+                "pagos": "fcr_pab_transacciones_pagos",
+                "llavero": "FCR_MDM_LLAVERO_CLIENTES",
+                "datos_generales": "fcr_mdm_datos_generales_clientes",
+                "relacion_c_p": "fcr_mdm_relacion_cliente_producto",
+                "comprobantes": "comprobantes_conc_transporte",
+                "doc_ceros": "conc_transporte_docs_cero",
+                "mae_completo": "conc_transporte_mae_completo"
+            },
+            "nom_tablas": {
+                "logs": "conctranspor_logs_transportes"
+            },
+            "fecha_num": 20260430,
+            "year": 2026,
+            "month": 4,
+            "day": 30
+        },
+        "maestro": {
+            "activar": false,
+            "zona_tabla_input": "",
+            "zona_tabla_output": "proceso_enmascarado.val_conctranspor_ctrl_masterval_transportes",
+            "prueba": false,
+            "cloud": true,
+            "gobierno_informacion": false
+        },
+        "email": {
+            "activar": true,
+            "enviar_automatico": false,
+            "sender": "jhagalea@bancolombia.com.co",
+            "receivers": [
+                "jhagalea@bancolombia.com.co",
+                "jhagalea@bancolombia.com.co"
+            ],
+            "subject": "Resumen de Ejecucion - an0010001-conc-transportes"
+        }
+    },
+    "Sustentacion": {
+        "tareas": [
+            {
+                "nombre": "cargar_configuracion",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_dtrnp",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_dreco",
+                "kwargs": []
+            },
+            {
+                "nombre": "marcacion",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_gldytd",
+                "kwargs": []
+            }
+        ]
+    },
+    "Comprobante": {
+        "tareas": [
+            {
+                "nombre": "cargar_configuracion",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_comprobantes",
+                "kwargs": []
+            },
+            {
+                "nombre": "Depurar_informacion",
+                "kwargs": []
+            }
+        ]
+    }
+}
