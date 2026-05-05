@@ -58,10 +58,10 @@
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
             },
-            "fecha_num": 20260430,
+            "fecha_num": 20260504,
             "year": 2026,
-            "month": 4,
-            "day": 30
+            "month": 5,
+            "day": 4
         },
         "maestro": {
             "activar": false,
@@ -82,10 +82,14 @@
             "subject": "Resumen de Ejecucion - an0010001-conc-transportes"
         }
     },
-    "Sustentacion": {
+    "SustentacionP": {
         "tareas": [
             {
                 "nombre": "cargar_configuracion",
+                "kwargs": []
+            },
+            {
+                "nombre": "actualizar_fechas",
                 "kwargs": []
             },
             {
@@ -93,19 +97,19 @@
                 "kwargs": []
             },
             {
-                "nombre": "extract_info_dtrnp",
+                "nombre": "validar_calidad_usos",
                 "kwargs": []
             },
             {
-                "nombre": "extract_info_dreco",
-                "kwargs": []
-            },
-            {
-                "nombre": "marcacion",
+                "nombre": "extract_info_depositos",
                 "kwargs": []
             },
             {
                 "nombre": "extract_info_gldytd",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_pagos",
                 "kwargs": []
             }
         ]
@@ -117,11 +121,27 @@
                 "kwargs": []
             },
             {
-                "nombre": "extract_info_comprobantes",
+                "nombre": "actualizar_fechas",
                 "kwargs": []
             },
             {
-                "nombre": "Depurar_informacion",
+                "nombre": "extract_info_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_calidad_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "_control_comprobante_acumulado",
+                "kwargs": []
+            },
+            {
+                "nombre": "consultar_comprobantes_pasados",
+                "kwargs": []
+            },
+            {
+                "nombre": "marcacion",
                 "kwargs": []
             }
         ]

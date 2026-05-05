@@ -57,8 +57,9 @@ def ejecutar(args):
     excepcion = ""
     nom_proyecto = config["global"]["parametros_lz"]["nom_proyecto"]
     kw = establecer_logs(args.lcomp, args.lest, ruta_static, config)
+    kw["fecha_arg"] = args.pruebas
     
-    steps = [ SustentacionP(fecha=args.pruebas, **kw), Comprobante(**kw)] #Preprocesador(**kw), Etl(**kw) se
+    steps = [ SustentacionP(**kw), Comprobante(**kw)] 
     orquestador = Orchestrator(nom_proyecto, steps, **kw)
     
 
@@ -97,7 +98,8 @@ def ejecutar(args):
             ruta_config = ruta_config,
             instancias = [mv, rl]
         )
-        envio.enviar_correo()
+        # TODO: Descomentar para enviar correos
+        #envio.enviar_correo()
 
 if __name__ == '__main__':
     """

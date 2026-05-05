@@ -25,7 +25,7 @@ SELECT 'dtrnp' AS origen,
              WHEN A.dttxcd = 5785 THEN "REV COBRO VIAJE DE TRANSPORTES"
         END AS descripcion,
         'N/A' AS serie_tarjeta
-        FROM {zn_sp}.{dtrnp}
+        FROM {zn_sp}.{dtrnp} AS A
         LEFT JOIN {zn_rf}.{relacion_c_p} AS B ON A.dtacct = B.num_prod
         LEFT JOIN {zn_rf}.{llavero} AS C ON B.llave_sistema = C.llave_fuente
         LEFT JOIN {zn_rf}.{datos_generales} AS D ON C.llave_mdm = D.llave_mdm

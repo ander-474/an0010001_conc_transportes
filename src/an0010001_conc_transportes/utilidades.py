@@ -1,11 +1,12 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta,date
 import holidays_co
 import os
 
 
 
 class Scheduler():
-    def __init__(self, **kwargs):
+    def __init__(self, fecha,**kwargs):
+        self.fecha =  date(int(fecha)) if fecha else datetime.now()
         self.kwargs = kwargs
         self.holidays = [h.date for h in holidays_co.get_colombia_holidays_by_year(datetime.now().year)]
 
@@ -16,10 +17,10 @@ class Scheduler():
                 break
         return start_date.strftime("%Y%m%d")
 
-    def fn_fechas_sustentacion(self, fecha = datetime.now()) -> dict:
+    def fn_fechas_sustentacion(self) -> dict:
         # fechas para crear la consulta y la condición en el where
-        self.fecha = fecha
-        fecha = datetime.strptime(fecha, "%Y%m%d")
+        
+        fecha = self.fecha
         fecha_pereira = fecha - timedelta(days=2)
         fecha_otras = fecha - timedelta(days=1)
         fecha_ayer = fecha - timedelta(days=1)
@@ -41,8 +42,8 @@ class Scheduler():
             "fecha_pereira": fecha_pereira.strftime("%Y%m%d"), 
             "fecha_otras": fecha_otras.strftime("%Y%m%d"), 
             "fecha_ayer": fecha_ayer.strftime("%Y%m%d"), 
-            "fecha_contable_pereira": fecha_pereira_contable, 
-            "fecha_contable_bogota": fecha_contable_bogota
+            "fecha_contable_pereira": str(fecha_pereira_contable), 
+            "fecha_contable_bogota": str(fecha_contable_bogota)
             }
         return fechas
 

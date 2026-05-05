@@ -1,0 +1,15 @@
+
+
+
+SELECT 
+    GNDTEN,
+    gndttr,
+    gnnoba,
+    gntram,
+    gndesc
+
+    FROM {zn_saf}.{gldytd}
+    WHERE LEFT(gnnoba, 4) = 'TC0H'
+    AND gntram != 0
+    AND gndesc LIKE '%PAGOS POR UTILIZACIONES TRANSP%'
+    AND gndttr = {fecha_revisar};
