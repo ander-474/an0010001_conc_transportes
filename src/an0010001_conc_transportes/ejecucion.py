@@ -30,75 +30,121 @@ from an0010001_conc_transportes.utils import actualizar_fechas_ejecucion, leer_a
 
 warnings.simplefilter(action='ignore', category=UserWarning)
 
-def ejecutar(args):
-    """
-    Función que define la secuencia lógica requerida para
-    la ejecución de los componentes que integran
-    la base calendarizable
-    """
-    # Fecha/hora inicio ejecución
-    start = datetime.now()
-    warnings.resetwarnings()
-
-    #Manejo de rutas
+def cargar_configuracion():
     if __package__:
         ruta_static = str(importlib.resources.files(__package__).joinpath('static/'))
         ruta_config = str(importlib.resources.files(__package__).joinpath('static/config.json'))
     else:
         ruta_static = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
         ruta_config = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static/config.json')
-    ruta_ctrl = os.path.join(os.path.abspath(ruta_static), "xlsx", "conctranspor_ctrl_masterval_transportes.xlsm")
-    df = pd.read_excel(ruta_ctrl,index_col=False)
+
+    ruta_ctrl = os.path.join(
+        os.path.abspath(ruta_static),
+        "xlsx",
+        "conctranspor_ctrl_masterval_transportes.xlsm"
+    )
+
+    df = pd.read_excel(ruta_ctrl, index_col=False)
 
     with open(ruta_config, 'r') as f:
         config = json.load(f)
 
-    excepcion = ""
-    nom_proyecto = config["global"]["parametros_lz"]["nom_proyecto"]
+    return ruta_static, ruta_config, df, config
+
+def crear_orquestador(args, ruta_static, config):
     kw = establecer_logs(args.lcomp, args.lest, ruta_static, config)
     kw["fecha_arg"] = args.pruebas
-    
-    steps = [ Comprobante(**kw), SustentacionP(**kw)] 
-    orquestador = Orchestrator(nom_proyecto, steps, **kw)
-    
+
+    steps = [
+        Comprobante(**kw),
+        SustentacionP(**kw)
+    ]
+
+    nom_proyecto = config["global"]["parametros_lz"]["nom_proyecto"]
+
+    return Orchestrator(nom_proyecto, steps, **kw)
+
+def ejecutar_respaldo(orquestador, ruta_config, config, start, excepcion):
+    tipo_zona = (
+        "enmas"
+        if config["global"]["parametros_lz"].get("enmascarado")
+        else "prod"
+    )
+
+    zonas = config["global"]["parametros_lz"]["zonas"][tipo_zona]
+
+    rl = Respaldo_logs(
+        orquestador=orquestador,
+        ruta_config=ruta_config,
+        helper=orquestador.helper,
+        cloud=True,
+        zona_p=zonas["zn_p"],
+        zona_r=zonas["zn_r"]
+    )
+
+    rl.ejecutar_respaldo(
+        soporte=True,
+        config_json=True,
+        inicio=start,
+        error=excepcion
+    )
+
+    return rl
+
+def ejecutar(args):
+    start = datetime.now()
+    warnings.resetwarnings()
+
+    ruta_static, ruta_config, df, config = cargar_configuracion()
+
+    orquestador = crear_orquestador(
+        args,
+        ruta_static,
+        config
+    )
 
     mv = Master_val(
-            ruta_config = ruta_config,
-            df_input=df,
-            helper=orquestador.helper,
-        )
+        ruta_config=ruta_config,
+        df_input=df,
+        helper=orquestador.helper,
+    )
+
+    excepcion = ""
+
     try:
+        registrar_plataforma_ejecucion(
+            orquestador.globalConfig,
+            orquestador.log
+        )
 
-        registrar_plataforma_ejecucion(orquestador.globalConfig, orquestador.log)
-        registrar_versiones_librerias(orquestador.log, filtrar=False)
+        registrar_versiones_librerias(
+            orquestador.log,
+            filtrar=False
+        )
 
-        if mv.activar:
-            if mv.insumo():
-                orquestador.ejecutar()
-            else:
-                orquestador.log.error("Insumos con mala calidad")
+        if mv.activar and not mv.insumo():
+            orquestador.log.error("Insumos con mala calidad")
         else:
             orquestador.ejecutar()
+
     except Exception as e:
         excepcion = e
-        orquestador.log.error(msg = e)
-        raise e
+        orquestador.log.error(msg=e)
+        raise
+
     finally:
-        # Instanciar el respaldo de logs
-        tipo_zona = "enmas" if config["global"]["parametros_lz"].get("enmascarado") else "prod"
-        zona_p = config["global"]["parametros_lz"]["zonas"][tipo_zona]["zn_p"]
-        zona_r = config["global"]["parametros_lz"]["zonas"][tipo_zona]["zn_r"]
-        
-        rl = Respaldo_logs(orquestador=orquestador,ruta_config=ruta_config, helper=orquestador.helper, cloud=True, zona_p=zona_p, zona_r=zona_r)
-        #TODO: Descomentar para repaldo, por ahora lo quito para que ejecute bien y no se demore tanto
-        # rl.ejecutar_respaldo(soporte = True, config_json = True, inicio = start, error = excepcion)
-        # Enviar correos
-        envio = EnvioCorreos(
-            ruta_config = ruta_config,
-            instancias = [mv, rl]
+        rl = ejecutar_respaldo(
+            orquestador,
+            ruta_config,
+            config,
+            start,
+            excepcion
         )
-        # TODO: Descomentar para enviar correos
-        #envio.enviar_correo()
+
+        EnvioCorreos(
+            ruta_config=ruta_config,
+            instancias=[mv, rl]
+        ).enviar_correo()
 
 if __name__ == '__main__':
     """
