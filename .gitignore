@@ -8,6 +8,8 @@ log/
 
 # carpeta de pruebas buenas paracticas
 **/pruebas/
+**/debug/
+**/junit/
 
 
 # C extensions
