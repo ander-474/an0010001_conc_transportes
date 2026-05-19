@@ -1,12 +1,32 @@
+import json
 from datetime import datetime, timedelta,date
+from jinja2 import Environment, FileSystemLoader
+from orquestador2.emailer import Emailer
+from orquestador2.logger import Logger
+import pandas as pd
 import holidays_co
 import os
 
 
 
+
+
+
+
+
+
 class Scheduler():
-    def __init__(self, fecha,**kwargs):
-        self.fecha =  date(int(fecha)) if fecha else datetime.now()
+    """
+    Clase utilitaria para el manejo de fechas hábiles y festivos en Colombia.
+    Usa la librería `holidays_co` para saltarse fines de semana o feriados.
+
+    Ejemplo de instanciación:
+        scheduler = Scheduler(fecha=datetime.now())
+        fechas = scheduler.fn_fechas_sustentacion()
+    """
+    def __init__(self, **kwargs):
+        fecha =kwargs.get("fecha")
+        self.fecha =  datetime.strptime(fecha, "%Y%m%d") if fecha else datetime.now()
         self.kwargs = kwargs
         self.holidays = [h.date for h in holidays_co.get_colombia_holidays_by_year(datetime.now().year)]
 
@@ -21,9 +41,11 @@ class Scheduler():
         # fechas para crear la consulta y la condición en el where
         
         fecha = self.fecha
+        fecha_bogota = fecha
         fecha_pereira = fecha - timedelta(days=2)
         fecha_otras = fecha - timedelta(days=1)
         fecha_ayer = fecha - timedelta(days=1)
+        
 
         # fechas para construir la columna fecha contable de pereira
         fecha_pereira_contable = fecha - timedelta(days=1)
@@ -42,27 +64,23 @@ class Scheduler():
             "fecha_pereira": fecha_pereira.strftime("%Y%m%d"), 
             "fecha_otras": fecha_otras.strftime("%Y%m%d"), 
             "fecha_ayer": fecha_ayer.strftime("%Y%m%d"), 
-            "fecha_contable_pereira": str(fecha_pereira_contable), 
-            "fecha_contable_bogota": str(fecha_contable_bogota)
-            }
-        return fechas
-
-    def fn_scheduler(self):
-        print("IniciandoScheduler")
-        print("Scheduler finalizado exitosamente")
-
-    def fn_fechas_comprobante(self):
-        fecha_bogota = self.fecha
-        fecha_otras = self.fecha - timedelta(days=1)
-
-        return {
+            "fecha_contable_pereira": fecha_pereira_contable, 
+            "fecha_contable_bogota": fecha_contable_bogota,
             "fecha_bogota": fecha_bogota.strftime("%Y%m%d"),
-            "fecha_otras": fecha_otras.strftime("%Y%m%d")
-        }
+            }
+        return fechas    
 
 
 
 class Debug():
+    """
+    Clase utilitaria para depuración que permite volcar los DataFrames 
+    intermedios en archivos de Excel (.xlsx) si el parámetro `debug` en config.json es True.
+
+    Ejemplo de instanciación:
+        debug = Debug(config=self.params, ruta=ruta_base, log=self.log)
+        debug.imprimir_dataframe_excel(df, 'nombre_archivo.xlsx')
+    """
     def __init__(self, **kwargs):
         self.kwargs = kwargs
         self.config = kwargs.get("config")
@@ -77,3 +95,67 @@ class Debug():
         else:
             pass
         
+
+
+
+
+class EnviarReporte():
+    """
+    Maneja el envío automático de correos usando Jinja2 para cargar plantillas HTML tabulares
+    y notifica errores a los destinatarios configurados en `config.json`.
+
+    Ejemplo de instanciación y uso:
+        reporte = EnviarReporte(log=self.log, ruta_config=ruta)
+        reporte.enviar(df=df_errores, tipo_mensaje='error', mensaje='Hubo un fallo', asunto='Alerta')
+    """
+    def __init__(self, **kw):
+        self.log = kw.get("log")
+        self.ruta_config = kw.get("ruta_config") 
+        self.emailer = Emailer(self.log)
+
+    def __obtener_configuracion(self):
+        
+        with open(self.ruta_config + "/config.json", "r") as f:
+            configuracion = json.load(f)
+        configuracion = configuracion.get("global", {}).get("email", {})
+        self.sender = configuracion.get("sender")
+        self.receivers = configuracion.get("receivers")
+        
+        return configuracion
+
+    def __obtener_ruta_asset(self):
+        self.ruta_asset = os.path.join(self.ruta_config, "assets")
+        
+    def __validacion_df(self):
+        if self.df.empty:
+            self.log.info("DataFrame vacio enviado pro correo")
+            self.mensaje += "<p>DataFrame vacio enviado pro correo</p>"
+        else:
+            self.df = self.df.head(5)
+        
+    def enviar(self, **kw):
+        """
+        Función para enviar un dataframe en formato HTML por correo
+        df -> Dataframe que sera enviado por correo (solo se envia una muetra de 5 datos)
+        tipo_mensaje -> tipo de mensaje que se enviara por correo (alerta, informacion, error)
+        mensaje -> mensaje que se enviara por correo
+        asunto -> asunto del correo
+        """
+
+        self.df = kw.get("df")
+        self.tipo_mensaje = kw.get("tipo_mensaje")
+        self.mensaje = kw.get("mensaje")
+        self.asunto = kw.get("asunto")
+        self.__obtener_configuracion()
+        self.__obtener_ruta_asset()
+        self.__validacion_df()
+        env = Environment(loader=FileSystemLoader(self.ruta_asset))
+        template = env.get_template("template.html")
+        msg = template.render(
+            tipo_mensaje=self.tipo_mensaje,
+            mensaje_alerta=self.mensaje,
+            columnas=self.df.columns.tolist(),
+            filas=self.df.to_dict(orient="records")
+        )
+        self.emailer.send_email(self.sender, self.receivers, self.asunto, msg)
+        self.log.info("Reporte enviado exitosamente")

@@ -10,137 +10,115 @@
 -------------------------------- Query Start --------------------------------
 -- TODO: Se deb colocar las particiones
 
-WITH ACH AS(
-    SELECT 
-        'MATFFTRHUS' AS origen,
-        TREHUFEP AS fecha_proceso,
-        TRHUSFEC AS fecha_trx,
-        {fecha_contable_pereira} AS fecha_contable,
-        TREHUSIDC AS documento,
-        TREHUSSET AS tarjeta_transporte,
-        TRHUSCBC AS codigo_trx, -- es el código de la empresa de transporte
-        TREHUSMT AS valor,
-        'PAGO A EMPRESAS DE TRANSPORTES'  AS descripcion
-    FROM {zn_sp}.{usos} 
-    WHERE TRHUSCBC = 'P15'
-        AND TREHUFEP = {fecha_pereira}
-    ),
-
-BANCO AS(
+WITH BASE AS (
     SELECT
-        'MATFFTRUS' AS origen,
+        'MATFFTRHUS' AS origen,
+
         TREHUFEP AS fecha_proceso,
         TRHUSFEC AS fecha_trx,
-        CASE WHEN TRHUSCBC = 'B15' THEN {fecha_contable_bogota} ELSE {fecha_otras} END as fecha_contable,
-        TREHUSIDC AS documento,
+        CASE
+            WHEN TRHUSCBC = 'P15' THEN '{fecha_contable_pereira}'
+            WHEN TRHUSCBC = 'B15' THEN '{fecha_contable_bogota}'
+            ELSE '{fecha_otras}'
+        END AS fecha_contable,
+
+        CASE
+            WHEN TREHUSIDC = 0 THEN NULL
+            ELSE TREHUSIDC
+        END AS documento,
+
         TREHUSSET AS tarjeta_transporte,
-        TRHUSCBC AS codigo_trx, -- es el código de la empresa de transporte
+        TRHUSCBC AS codigo_trx,
         TREHUSMT AS valor,
-        CASE WHEN TRHUSCBC = 'B15' THEN 'PAGO A EMPRESAS DE TRANSPORTES'
-            WHEN TRHUSCBC IN ('M15','T15') THEN 'ABONO A EMPRESAS DE TRANSPORTES'
-        END AS descripcion
-    FROM {zn_sp}.{usos} 
-    WHERE TRHUSCBC IN ('B15','M15','T15')
-        AND TREHUFEP = {fecha_otras}
+        'PAGO A EMPRESAS DE TRANSPORTES' AS descripcion
+
+    FROM {zn_sp}.{usos}
+
+    WHERE (
+            (
+                TRHUSCBC = 'P15'
+                AND TREHUFEP = {fecha_pereira}
+            )
+         OR (
+                TRHUSCBC = 'B15'
+                AND TREHUFEP = {fecha_otras}
+            )
+            AND year = {year} AND ingestion_month={month} AND ingestion_day={day} AND ingestion_year={year}
+    )
 ),
 
-INFO_COMPLETA AS(
+USOS_COMPLETO AS (
     SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
-    FROM ACH
-    UNION ALL
+    FROM {zn_r}.{acroni}_pagos_cta_banco
+    WHERE ingestion_year = {year}
+    AND ingestion_month = {month}
+    AND ingestion_day = {day}
+    UNION 
     SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
-    FROM BANCO
+    FROM BASE
 ),
+
+
 
 MDM_INFO AS (
-    SELECT 
+    SELECT DISTINCT
         A.origen, 
-        A.fecha_proceso, 
+        CAST(A.fecha_proceso AS STRING) AS fecha_proceso, 
         A.fecha_trx, 
         A.fecha_contable,
-        A.documento, 
+        CAST(COALESCE(NULLIF(A.documento,0), E.tjnrodoc) AS STRING) AS documento, 
         C.nombre_o_razon_social AS nombre,
-        B.TRNROCTA AS nro_cuenta,
-        B.TRTPOCTA as tipo_cuenta,
+        CAST(COALESCE(NULLIF(B.TRNROCTA,0), B2.TRNROCTA) AS STRING) AS nro_cuenta,
+        COALESCE(NULLIF(B.TRTPOCTA,'0'), B2.TRTPOCTA) AS tipo_cuenta,
         A.tarjeta_transporte, 
         A.codigo_trx, 
         A.valor, 
         A.descripcion
-        
-    FROM INFO_COMPLETA AS A
+    FROM USOS_COMPLETO AS A
     LEFT JOIN {zn_sp}.{mae} AS B ON A.tarjeta_transporte = B.TRNROTJT
                                 AND A.codigo_trx = B.TRCODEMP
-    LEFT JOIN {zn_rf}.{datos_generales} AS C ON A.documento = C.numero_id
+                                AND B.TRUSER02 = 'A'
+                                AND B.year = {year} AND B.ingestion_month={month} AND B.ingestion_day={day} AND B.ingestion_year={year} AND B.month={month}
+
+    
+    --Validaciones calidad de datos
+    LEFT JOIN {zn_sp}.{mor} AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
+                                AND A.documento IS NULL
+                                -- TODO: Colocar las particiones del TRMOR
+    LEFT JOIN {zn_sc}.{tarj} AS E ON RIGHT(D.TRMORTB,10) = LPAD(CAST(E.TJNROTRJ AS STRING),10,'0')
+                                AND A.documento IS NULL
+                                AND E.year = {year} AND E.month = {month} AND E.day = {day}
+    LEFT JOIN {zn_sp}.{mae} AS B2 ON A.documento = B2.TRNRODOC
+                                    AND A.codigo_trx = B2.TRCODEMP
+                                    AND B.TRNROCTA IS NULL
+                                    AND B2.TRUSER02 = 'A'
+                                    AND B2.year = {year} AND B2.ingestion_month={month} AND B2.ingestion_day={day} AND B2.ingestion_year={year} AND B2.month={month}
+
+    --sacamos el numero de documento
+
+    LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(A.documento AS STRING) = C.numero_id
+                                            AND C.year = {year} 
+                                            AND C.month={month} 
+                                            AND C.day={day}
+
 )
 
-SELECT 
-         origen, 
-         fecha_proceso, 
-         fecha_trx, 
-         fecha_contable, 
-         documento, 
-         nombre, 
-         nro_cuenta, 
-         tipo_cuenta,
-         tarjeta_transporte,
-         codigo_trx,
-         valor,
-         descripcion
-FROM MDM_INFO; 
+INSERT OVERWRITE TABLE {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, ingestion_month={month}) (
+    SELECT 
+            origen, 
+            fecha_proceso, 
+            fecha_trx, 
+            fecha_contable, 
+            documento, 
+            nombre, 
+            nro_cuenta, 
+            tipo_cuenta,
+            tarjeta_transporte,
+            codigo_trx,
+            valor,
+            descripcion,
+            {day} AS ingestion_day
+    FROM MDM_INFO
+);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-------------------------------------------------------------
--- DROP TABLE IF EXISTS {zn_p}.{usos}_{fecha_num};
-
--- CREATE TABLE {zn_p}.{usos}_{fecha_num} PARTITIONED BY (ingestion_year INT, ingestion_month INT) STORED AS PARQUET AS 
---     SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, nombre, nro_cuenta, tipo_cuenta, tarjeta_transporte, codigo_trx, valor, descripcion,
---         {year} AS ingestion_year,
---         {month} AS ingestion_month,
---         {day} AS ingestion_day
---     FROM MDM_INFO AS A;
-
--- COMPUTE STATS {zn_p}.{usos}_{fecha_num};
--------------------------------------------------------------
-
--- DROP TABLE IF EXISTS {zn_p}.{doc_ceros};
-
--- CREATE TABLE {zn_p}.{doc_ceros} PARTITIONED BY (ingestion_year INT, ingestion_month INT) STORED AS PARQUET AS 
---     SELECT 
---         A.origen, 
---         A.fecha_proceso, 
---         A.fecha_trx, 
---         A.fecha_contable,
---         C.TJNRODOC AS documento,
---         A.tarjeta_transporte, 
---         A.codigo_trx, 
---         A.valor, 
---         A.descripcion,
---         RIGHT(B.TRMORTB, 10) AS tarjeta_banco,
---         {year} AS ingestion_year,
---         {month} AS ingestion_month,
---         {day} AS ingestion_day
---     FROM INFO_COMPLETA AS A
---     LEFT JOIN {zn_sp}.{mor} AS B ON A.tarjeta_transporte = B.TRMORTT
---     LEFT JOIN {zn_sc}.{tarj} AS C ON RIGHT(B.TRMORTB, 10) = C.TJNROTRJ
---     WHERE A.documento = 0 OR A.documento IS NULL;
-
--- COMPUTE STATS {zn_p}.{doc_ceros};
-
-
-
-
-
-
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_usos_sustentacionP;

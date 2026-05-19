@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    padding:20px;
+    color:#333;
+}
+
+.email-container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.alert-header{
+    padding:35px;
+    text-align:center;
+    color:white;
+}
+
+.alert-header.alerta{
+    background:#FFDB00;
+    color:#2C2A29;
+}
+
+.alert-header.error{
+    background:#dc3545;
+    color:white;
+}
+
+.alert-header.info{
+    background:#0d6efd;
+    color:white;
+}
+
+.alert-icon{
+    font-size:60px;
+    margin-bottom:10px;
+}
+
+.alert-title{
+    font-size:32px;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+
+.alert-message{
+    font-size:16px;
+    line-height:1.5;
+    max-width:700px;
+    margin:auto;
+}
+
+/* =========================
+   CONTENT
+========================= */
+
+.content{
+    padding:30px;
+}
+
+.content h2{
+    margin-bottom:20px;
+    color:#2C2A29;
+}
+
+/* =========================
+   TABLE
+========================= */
+
+.table-container{
+    overflow-x:auto;
+    margin-top:20px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+}
+
+.th-alerta{ 
+    background:#FFDB00; color:#2C2A29; 
+} 
+
+.th-error{ 
+    background:#dc3545; color:white; 
+} 
+
+.th-info{ 
+    background:#0d6efd; color:white; 
+}
+
+td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+tr:nth-child(even){
+    background:#f8f8f8;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer{
+    background:#2C2A29;
+    color:white;
+    text-align:center;
+    padding:20px;
+    font-size:12px;
+}
+
+.footer a{
+    color:#FFDB00;
+    text-decoration:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="email-container">
+
+    <!-- HEADER -->
+
+    <div class="alert-header {{ tipo_mensaje }}">
+
+        <div class="alert-icon">
+
+            {% if tipo_mensaje == 'alerta' %}
+                ⚠️
+
+            {% elif tipo_mensaje == 'error' %}
+                ❌
+
+            {% else %}
+                ℹ️
+            {% endif %}
+
+        </div>
+
+        <div class="alert-title">
+
+            {% if tipo_mensaje == 'alerta' %}
+                ALERTA
+
+            {% elif tipo_mensaje == 'error' %}
+                ERROR
+
+            {% else %}
+                INFORMACIÓN
+            {% endif %}
+
+        </div>
+
+        <div class="alert-message">
+            {{ mensaje_alerta }}
+        </div>
+
+    </div>
+
+    <!-- CONTENT -->
+
+    <div class="content">
+
+        {% if filas|length > 0 %}
+
+            <h2>Detalle de registros encontrados</h2>
+
+            <p>Un muestra de la información contenida (solo 5 registros máximo).</p>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+
+                            {% for col in columnas %}
+                                <th class="th-{{ tipo_mensaje }}">{{ col }}</th>
+                            {% endfor %}
+
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for fila in filas %}
+
+                            <tr>
+
+                                {% for col in columnas %}
+                                    <td>{{ fila[col] }}</td>
+                                {% endfor %}
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div style="padding:20px;text-align:center;">
+                No se encontraron registros.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        <p>
+            <strong>
+                Sistema de Notificación - Habilitadores Analíticos
+            </strong>
+        </p>
+
+        <p style="margin-top:10px;">
+
+            <a href="https://bancolombia.sharepoint.com/sites/co-gis/SitePages/reuso.aspx">
+                📚 Documentación y Recursos
+            </a>
+
+        </p>
+
+        <p style="margin-top:10px;color:#ccc;">
+            Generado automáticamente - No responder este correo
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>
+

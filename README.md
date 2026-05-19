@@ -1,16 +1,257 @@
 # Orq 2 an0010001 conc transportes
 
-This is an empty package template for Orchestrator 2
-
----
-
-[[_TOC_]]
-
 ---
 
 ## Introducción
 
-El objetivo de este proyecto es tener una base de desarrollo analitico para su posterior puesta en produccion.
+---
+
+## Arquitectura del Proceso
+
+El proyecto está diseñado bajo una arquitectura modular orientada a objetos, apoyándose fuertemente en el framework corporativo (`orquestador2`, `vspc_config_utils`, `master_validation`). Funciona como un pipeline ETL (Extract, Transform, Load) programado y automatizado.
+
+### Flujo Principal (`ejecucion.py`)
+
+Punto de entrada de la aplicación.
+
+1. Carga la configuración desde `static/config.json`.
+2. Configura los logs corporativos y valida parámetros del CLI.
+3. Instancia los **Steps** del orquestador (`SustentacionP` y `Comprobante`).
+4. Valida umbrales de calidad de la fuente con `Master_val`.
+5. Ejecuta secuencialmente los Steps si los umbrales lo permiten.
+6. Realiza un respaldo de logs en HDFS/S3 y notifica resúmenes globales por correo electrónico.
+
+### Clases Core (Steps)
+
+#### `Conciliador` (Hereda de `Step` de orquestador2)
+
+Clase padre que agrupa la lógica en común para las fases del pipeline.
+
+- `cargar_configuracion()`: Mapea nombres de bases de datos/tablas dinámicamente según el ambiente (Enmascarado vs Producción).
+- `extract_comun_usos()`: Ejecuta las consultas base de lectura compartidas entre las demás etapas.
+- `extract_info_usos()`: Trae datos pre-transformados al runtime de Pandas para chequeos.
+- `validar_calidad_usos()`: Revisa huérfanos e inconsistencias usando scripts SQL de calidad.
+
+#### `Comprobante` (Hereda de `Conciliador`)
+
+Su responsabilidad es auditar que la cuenta contable cuadre. En caso de atrasos en contabilidad, acumula la base.
+
+- `control_comprobante_acumulado()`: Consulta `GLDYTD` retrocediendo días si es necesario, hasta encontrar un comprobante con saldo diferente de 0.
+- `consultar_comprobantes_pasados()`: Extrae de la base histórica si el comprobante no estuvo al día para acumularlo.
+- `extract_info_depositos()`: Lanza la extracción y cruce contra las fuentes financieras `DTRNP` y `DRECO`.
+
+#### `SustentacionP` (Hereda de `Conciliador`)
+
+Audita que los pagos ACH cruzados con la base de origen de transportes sean consistentes.
+
+- `extract_info_gldytd()` / `extract_info_pagos()`: Extrae la metadata del comprobante contable y las transmisiones ACH.
+- `validar_pagos()`: Analiza el `estado_pago`. Si detecta fallas (`not in ('E', 'P')`), notifica a los responsables enviando un correo HTML tabular con `EnviarReporte`.
+- `validar_pagos_acumulados()` / `__traer_datos_acumulados()`: Si detecta que hay pagos anteriores rechazados o devueltos, los re-acumula y vuelve a inyectar al pipeline.
+
+### Utilidades (`utilidades.py`)
+
+- **`Scheduler`**: Con base en `holidays_co`, detecta dinámicamente si es día hábil, festivo o fin de semana, para proveer fechas transaccionales exactas.
+- **`EnviarReporte`**: Carga una plantilla visual HTML via `Jinja2` para enviar alertas enriquecidas sobre pagos caídos en formato de tabla.
+- **`Debug`**: Herramienta de trazabilidad que fuerza la exportación de DataFrames intermedios a Excel (`.xlsx`) durante pruebas locales.
+
+---
+
+## Esquema de Datos
+
+El pipeline consume desde zonas seguras (`proceso_enmascarado` / Producción) y genera salidas analíticas particionadas.
+
+### Tablas de Entrada (Fuentes de Verdad)
+
+| Tabla Física                     | Tipo          | Descripción                                                                        |
+| --------------------------------- | ------------- | ----------------------------------------------------------------------------------- |
+| `MAT_MATLIBRAMD_MATFFTRHUS`     | Transaccional | Log crudo transaccional de usos (viajes) de clientes                                |
+| `BVD_VISIONR_DTRNP` / `DRECO` | Transaccional | Depósitos financieros detectados (Créditos/Débitos)                              |
+| `CCSAP_VISIONR_GLDYTD`          | Financiero    | Cuentas contables para validación de saldo del día (`gntram`)                   |
+| `fcr_pab_transacciones_pagos`   | Transaccional | Trazabilidad ACH originada por el banco hacia empresas                              |
+| `MAT_*` / `CAB_*`             | Maestras      | Homologaciones `MAE`, `MOR`, `TARJ` para cruzar y corregir documentos en cero |
+| `fcr_mdm_*`                     | Maestras      | Llaveros y datos generales de clientes (Nombres, ID de la MDM)                      |
+
+### Tablas Intermedias (Procesamiento Temporal)
+
+| Tabla Física                            | Descripción                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `conc_transporte_temp_pagos_cta_banco` | Homologación temporal de la base de usos (filtra M15/T15 y aplica lógica de calendarios/documentos). |
+
+### Tablas de Salida (Resultados Finales)
+
+Las tablas resultantes (usualmente bajo `{acroni}_*`) estarán particionadas por `ingestion_year` e `ingestion_month`.
+
+| Tabla Física                                         | Componente             | Descripción                                                                                                                                                                       |
+| ----------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`conc_transporte_temp_depositos`**          | `Comprobante`        | Base de Depósitos unificada (`DTRNP` + `DRECO`) cruzada contra cuentas activas.                                                                                               |
+| **`conc_transporte_temp_pagos`**              | `SustentacionP`      | Base depurada de pagos ACH (incluye extracción y re-intentos de rechazados anteriores).                                                                                           |
+| **`conc_transporte_temp_usos_sustentacionP`** | `SustentacionP`      | Universo final de viajes que aplicaron efectivamente para liquidación y pago, subsanando identificaciones ausentes.                                                               |
+| **`comprobantes_conc_transporte`**            | `Comprobante`        | Histórico permanente que guarda saldos de cuadre. Se usa como backup si un día "no está al día".                                                                               |
+| **`conc_transporte_temp_marcaciones`**        | *(SQL / Marcación)* | Resultado del Join Total. Determina definitivamente si el viaje fue**CONCILIADO** (existe el uso y su depósito contable espejo) o **NO CONCILIADO** marcando alertas. |
+
+### DDL: Creación de Tablas de Salida
+
+Para que el pipeline pueda escribir los resultados usando `INSERT OVERWRITE` o `INSERT INTO` sin arrojar errores de que la tabla no existe en la primera ejecución de un ambiente nuevo, es necesario ejecutarlas primero.
+
+<details>
+<summary><b>Haz clic para ver/copiar los scripts DDL de creación de tablas</b></summary>
+
+```sql
+
+-- 1. Tabla Temporal de Usos
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_pagos_cta_banco_20260512 (
+    origen STRING,
+    fecha_proceso STRING,
+    fecha_trx STRING,
+    fecha_contable STRING,
+    documento STRING,
+    tarjeta_transporte STRING,
+    codigo_trx STRING,
+    valor DOUBLE,
+    descripcion STRING,
+    ingestion_day INT
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+
+-- 2. Tabla Consolidada de Depósitos
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_depositos (
+    origen STRING,
+    fecha_proceso STRING,
+    fecha_trx STRING,
+    fecha_contable STRING,
+    documento STRING,
+    nombre STRING,
+    nro_cuenta STRING,
+    tipo_cuenta STRING,
+    tarjeta_transporte STRING,
+    codigo_trx STRING,
+    naturaleza STRING,
+    nro_rastreo STRING,
+    valor DOUBLE,
+    descripcion STRING,
+    serie_tarjeta STRING,
+    ingestion_day INT
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+
+-- 3. Tabla de Pagos Procesados
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_pagos (
+    fecha_transmision STRING,
+    fecha_envio STRING,
+    nit_banco STRING,
+    nomb_beneficiario STRING,
+    nro_cta_beneficiario_original STRING,
+    secuencia_lote STRING,
+    nit_originador STRING,
+    cod_respuesta STRING,
+    valor_trx DOUBLE,
+    descripcion_respuesta STRING,
+    nro_rastreo STRING,
+    estado_pago STRING,
+    origen STRING,
+    ingestion_day INT
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+
+-- 4. Tabla Usos Sustentación
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_usos_sustentacionP (
+    origen STRING, 
+    fecha_proceso STRING, 
+    fecha_trx STRING, 
+    fecha_contable STRING, 
+    documento STRING, 
+    nombre STRING, 
+    nro_cuenta STRING, 
+    tipo_cuenta STRING,
+    tarjeta_transporte STRING,
+    codigo_trx STRING,
+    valor DOUBLE,
+    descripcion STRING,
+    ingestion_day INT
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+
+-- 5. Tabla de Marcación / Conciliación
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_marcaciones (
+    origen STRING,
+    fecha_proceso STRING,
+    fecha_trx STRING,
+    documento STRING,
+    nro_cuenta STRING,
+    tipo_cuenta STRING,
+    tarjeta_transporte STRING,
+    codigo_trx STRING,
+    valor DOUBLE,
+    origen_depositos STRING,
+    fecha_proceso_depositos STRING,
+    fecha_trx_depositos STRING,
+    documento_depositos STRING,
+    valor_depositos DOUBLE,
+    detalle_depositos STRING,
+    valor_conciliado DOUBLE,
+    estado_conciliacion STRING,
+    saldo_cuenta STRING,
+    ingestion_day INT
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+
+-- 6. TABLA DONDE SE ALMACENAN LOS COMBROBANTES QUE ARROJA LA CONCILIACIÓN
+CREATE TABLE IF NOT EXISTS {zn_r}.comprobantes_conc_transporte (
+    origen STRING,
+    fecha_proceso STRING,
+    fecha_trx STRING,
+    fecha_contable STRING,
+    documento STRING,
+    nombre STRING,
+    nro_cuenta STRING,
+    tipo_cuenta STRING,
+    tarjeta_transporte STRING,
+    codigo_trx STRING,
+    valor DOUBLE,
+    descripcion STRING
+)
+PARTITIONED BY (
+    ingestion_year STRING,
+    ingestion_month STRING,
+    ingestion_day STRING
+)
+STORED AS PARQUET;
+
+
+-- para guardar la contabilidad:
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_contabilidad (
+
+    fecha_efectiva STRING COMMENT 'Fecha efectiva de la transacción (gndten)',
+
+    fecha_contable STRING COMMENT 'Fecha contable del registro (gndttr)',
+
+    nro_cuenta STRING COMMENT 'Número de la cuenta SAP (gnnoac)',
+
+    record STRING COMMENT 'Campo de registro/referencia (gnnoba)',
+
+    valor DOUBLE COMMENT 'Valor acumulado de la transacción (gntram)',
+
+    descripcion STRING COMMENT 'Descripción del movimiento SAP (gndesc)',
+
+    naturaleza STRING COMMENT 'Naturaleza del movimiento / código de registro (gntrcd)',
+    ingestion_day INT COMMENT 'Día lógico de partición'
+
+)
+
+PARTITIONED BY (
+
+    ingestion_year INT COMMENT 'Año lógico de partición',
+
+    ingestion_month INT COMMENT 'Mes lógico de partición'
+
+   
+
+)
+
+COMMENT 'Tabla temporal de contabilidad para conciliación de transporte'
+
+STORED AS PARQUET;
+
+```
+
+</details>
+
+---
 
 ## Pasos para la Instalación y Ejecución del Repo
 
@@ -56,13 +297,13 @@ Para efectos de la generación de logs para la calendarización se pueden indica
 *Logs de estabilidad:*
 
 ```
-python -m an0010001_conc_transportes.ejecucion -lt "est"
+python -m an0010001_conc_transportes.ejecucion --lest
 ```
 
 *Logs de compilación:*
 
 ```
-python -m an0010001_conc_transportes.ejecucion -lt "cmp" -pl [porcentaje]
+python -m an0010001_conc_transportes.ejecucion --lcomp -pl [porcentaje]
 ```
 
 En estos comandos para la calendarización el parámetro ``lt`` hace referencia al tipo de log, estabilidad ``est`` o compilación ``cmp``. Cabe resaltar que, si se va a generar un log de compilación, se requiere también el parámetro ``pl`` que hace referencia al porcentaje límite de datos que se toma de las tablas insumo para dicha ejecución (valor entero entre 1 y 100). De igual manera, si se habilita tanto el log de estabilidad o el de compilación, la carpeta para almacenar los logs generados será ``logs_calendarizacion`` y para otros casos la carpeta será ``logs``; en ambos casos se creará la carpeta en el directorio de trabajo actual.
@@ -74,7 +315,7 @@ Adicionalmente, con el fin de abreviar los comandos de ejecución, se habilitó 
 ## Prerrequisitos
 
 El paquete ha sido generado para la versión de Python
-	``   3.9   ``
+	``3.9``
 . Las librerías o paquetes necesarios para la ejecución son:
 
 - `orquestador2>=1.2.2`

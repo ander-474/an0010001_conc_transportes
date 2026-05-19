@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="10" time="0.540" timestamp="2026-05-19T11:52:19.661373-05:00" hostname="DESKTOP-3UTG2TO"><testcase classname="venv.Lib.site-packages.validator.test_routine_validator.TestRoutineValidator" name="test_validation_rules[LIMIT_SELECT_IN]" time="0.324" /><testcase classname="venv.Lib.site-packages.validator.test_routine_validator.TestRoutineValidator" name="test_validation_rules[LIMIT_SELECT_ALL]" time="0.001" /><testcase classname="venv.Lib.site-packages.validator.test_routine_validator.TestRoutineValidator" name="test_validation_rules[LIMIT_INSERTS]" time="0.000" /><testcase classname="venv.Lib.site-packages.validator.test_routine_validator.TestRoutineValidator" name="test_validation_rules[LIMIT_JOINS_USE_SHUFFLE_INSTEAD]" time="0.000" /><testcase classname="venv.Lib.site-packages.validator.test_routine_validator.TestRoutineValidator" name="test_validation_rules[LIMIT_UNIONS]" time="0.000" /><testcase classname="venv.Lib.site-packages.validator.test_routine_validator.TestRoutineValidator" name="test_validation_rules[LIMIT_WHEN]" time="0.000" /><testcase classname="venv.Lib.site-packages.validator.test_routine_validator.TestRoutineValidator" name="test_validation_rules[LIMIT_WITH]" time="0.000" /><testcase classname="venv.Lib.site-packages.validator.test_routine_validator.TestRoutineValidator" name="test_validation_rules[WITHOUT_PARTITION]" time="0.001"><failure message="AssertionError: &#10;  #################################################################################&#10;  &#10;  Detalle: Fallo con WITHOUT_PARTITION:&#10;  &#10;  ### Consulta:  -- ============================== -- QUERY #5 -- ============================== SELECT origen, fech... ###&#10;  ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###&#10;  &#10;  ### Consulta:  -- ============================== -- QUERY #10 -- ============================== INSERT OVERWRITE T... ###&#10;  ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###&#10;  &#10;  ### Consulta:  -- ============================== -- QUERY #12 -- ============================== INSERT INTO s_prod... ###&#10;  ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###&#10;  &#10;  ### Consulta:  -- ============================== -- QUERY #18 -- ============================== SELECT origen, fec... ###&#10;  ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###&#10;  &#10;  ### Consulta:  -- ============================== -- QUERY #19 -- ============================== INSERT OVERWRITE T... ###&#10;  ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###&#10;  &#10;  ### Consulta:  -- ============================== -- QUERY #21 -- ============================== SELECT GNDTEN, gnd... ###&#10;  ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###&#10;  &#10;  ### Consulta:  -- ============================== -- QUERY #22 -- ============================== SELECT GNDTEN, gnd... ###&#10;  ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###&#10;  &#10;  ### Consulta:  -- ============================== -- QUERY #23 -- ============================== SELECT GNDTEN, gnd... ###&#10;  ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###&#10;  &#10;  ### Consulta:  -- ============================== -- QUERY #24 -- ============================== INSERT INTO s_prod... ###&#10;  ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###&#10;  &#10;  ### Consulta:  -- ============================== -- QUERY #26 -- ============================== INSERT INTO s_prod... ###&#10;  ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###&#10;  &#10;  #################################################################################&#10;assert False">self = &lt;validator.test_routine_validator.TestRoutineValidator object at 0x0000027576B860A0&gt;, testList = 'WITHOUT_PARTITION'
+selfvBadQueries = [{'consulta': " -- ============================== -- QUERY #5 -- ============================== SELECT origen, fecha_p...alendarizacion\\est_20260519_104411_an0010001-conc-transportes_modificado.log', 'rule': 'WITHOUT_PARTITION', ...}, ...]
+
+    def test_validation_rules(self, testList, selfvBadQueries):
+        """
+        LIMIT_SELECT_IN:            Max 0 'select' inside sentence 'in ()' per query
+        LIMIT_SELECT_POINT_ALL:     Max 0 'select *' per query
+        LIMIT_SELECT_ALL:           Max 0 'select *' per query
+        LIMIT_INSERTS:              Max 0 'insert value' per query
+        LIMIT_JOINS:                Max 5 'join' per query
+        LIMIT_UNIONS:               Max 5 'union' per query
+        LIMIT_WHEN:                 Max 20 'when' per case sentence
+        LIMIT_WITH:                 Max 5 'with' per query
+        WITHOUT_PARTITION:          Min 1 partition filter (ex. year=2019) per datos crudos table
+        LIMIT_CASE:                 Max 50 'case' per query
+        """
+        assertFlag = True
+        msg = "\n#################################################################################"
+        msg += "\n\nDetalle: Fallo con {testList}:\n\n".format(testList=testList)
+        for bQuery in selfvBadQueries:
+            if bQuery["rule"] == testList:
+                assertFlag = False
+                msg += "### Consulta: {consulta}... ###\n### Archivo: {archivo} ###\n\n".format(
+                    consulta=bQuery["consulta"].replace("\n", " ")[0:100]
+                    , archivo=bQuery["fileName"]
+                )
+        msg += "#################################################################################"
+        if assertFlag:
+            msg = ""
+&gt;       assert assertFlag, msg
+E       AssertionError: 
+E         #################################################################################
+E         
+E         Detalle: Fallo con WITHOUT_PARTITION:
+E         
+E         ### Consulta:  -- ============================== -- QUERY #5 -- ============================== SELECT origen, fech... ###
+E         ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###
+E         
+E         ### Consulta:  -- ============================== -- QUERY #10 -- ============================== INSERT OVERWRITE T... ###
+E         ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###
+E         
+E         ### Consulta:  -- ============================== -- QUERY #12 -- ============================== INSERT INTO s_prod... ###
+E         ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###
+E         
+E         ### Consulta:  -- ============================== -- QUERY #18 -- ============================== SELECT origen, fec... ###
+E         ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###
+E         
+E         ### Consulta:  -- ============================== -- QUERY #19 -- ============================== INSERT OVERWRITE T... ###
+E         ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###
+E         
+E         ### Consulta:  -- ============================== -- QUERY #21 -- ============================== SELECT GNDTEN, gnd... ###
+E         ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###
+E         
+E         ### Consulta:  -- ============================== -- QUERY #22 -- ============================== SELECT GNDTEN, gnd... ###
+E         ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###
+E         
+E         ### Consulta:  -- ============================== -- QUERY #23 -- ============================== SELECT GNDTEN, gnd... ###
+E         ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###
+E         
+E         ### Consulta:  -- ============================== -- QUERY #24 -- ============================== INSERT INTO s_prod... ###
+E         ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###
+E         
+E         ### Consulta:  -- ============================== -- QUERY #26 -- ============================== INSERT INTO s_prod... ###
+E         ### Archivo: logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes_modificado.log ###
+E         
+E         #################################################################################
+E       assert False
+
+venv\lib\site-packages\validator\test_routine_validator.py:32: AssertionError</failure></testcase><testcase classname="venv.Lib.site-packages.validator.test_routine_validator.TestRoutineValidator" name="test_validation_rules[LIMIT_CASE]" time="0.001" /><testcase classname="venv.Lib.site-packages.validator.test_routine_validator.TestRoutineValidator" name="test_validation_rules[TRANSACTIONAL_TABLE_FOUND]" time="0.001" /></testsuite></testsuites>

@@ -6,6 +6,10 @@ __pycache__/
 logs/
 log/
 
+# carpeta de pruebas buenas paracticas
+**/pruebas/
+
+
 # C extensions
 *.so
 

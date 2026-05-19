@@ -23,10 +23,9 @@ from master_validation import Master_val
 from vspc_respaldo_logs import Respaldo_logs
 from vspc_config_utils.envio import EnvioCorreos
 
-#from an0010001_conc_transportes.etl import Etl
-from src.an0010001_conc_transportes.sustentacion_pagos import SustentacionP
+
+from an0010001_conc_transportes.sustentacion_pagos import SustentacionP
 from an0010001_conc_transportes.comprobante import Comprobante
-#from an0010001_conc_transportes.preprocesador import Preprocesador
 from an0010001_conc_transportes.utils import actualizar_fechas_ejecucion, leer_argumentos_command_line, establecer_logs, registrar_plataforma_ejecucion, registrar_versiones_librerias
 
 warnings.simplefilter(action='ignore', category=UserWarning)
@@ -59,7 +58,7 @@ def ejecutar(args):
     kw = establecer_logs(args.lcomp, args.lest, ruta_static, config)
     kw["fecha_arg"] = args.pruebas
     
-    steps = [ SustentacionP(**kw), Comprobante(**kw)] 
+    steps = [ Comprobante(**kw), SustentacionP(**kw)] 
     orquestador = Orchestrator(nom_proyecto, steps, **kw)
     
 

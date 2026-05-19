@@ -19,6 +19,7 @@
             "indice": "conctranspor",
             "enmascarado": true,
             "debug": true,
+            "acroni": "conc_transporte_temp",
             "zonas": {
                 "enmas": {
                     "zn_sp": "proceso_enmascarado",
@@ -51,17 +52,15 @@
                 "llavero": "FCR_MDM_LLAVERO_CLIENTES",
                 "datos_generales": "fcr_mdm_datos_generales_clientes",
                 "relacion_c_p": "fcr_mdm_relacion_cliente_producto",
-                "comprobantes": "comprobantes_conc_transporte",
-                "doc_ceros": "conc_transporte_docs_cero",
-                "mae_completo": "conc_transporte_mae_completo"
+                "comprobantes": "comprobantes_conc_transporte"
             },
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
             },
-            "fecha_num": 20260504,
+            "fecha_num": 20260519,
             "year": 2026,
             "month": 5,
-            "day": 4
+            "day": 19
         },
         "maestro": {
             "activar": false,
@@ -82,38 +81,6 @@
             "subject": "Resumen de Ejecucion - an0010001-conc-transportes"
         }
     },
-    "SustentacionP": {
-        "tareas": [
-            {
-                "nombre": "cargar_configuracion",
-                "kwargs": []
-            },
-            {
-                "nombre": "actualizar_fechas",
-                "kwargs": []
-            },
-            {
-                "nombre": "extract_info_usos",
-                "kwargs": []
-            },
-            {
-                "nombre": "validar_calidad_usos",
-                "kwargs": []
-            },
-            {
-                "nombre": "extract_info_depositos",
-                "kwargs": []
-            },
-            {
-                "nombre": "extract_info_gldytd",
-                "kwargs": []
-            },
-            {
-                "nombre": "extract_info_pagos",
-                "kwargs": []
-            }
-        ]
-    },
     "Comprobante": {
         "tareas": [
             {
@@ -125,6 +92,10 @@
                 "kwargs": []
             },
             {
+                "nombre": "extract_comun_usos",
+                "kwargs": []
+            },
+            {
                 "nombre": "extract_info_usos",
                 "kwargs": []
             },
@@ -133,7 +104,7 @@
                 "kwargs": []
             },
             {
-                "nombre": "_control_comprobante_acumulado",
+                "nombre": "control_comprobante_acumulado",
                 "kwargs": []
             },
             {
@@ -141,7 +112,43 @@
                 "kwargs": []
             },
             {
+                "nombre": "extract_info_depositos",
+                "kwargs": []
+            },
+            {
                 "nombre": "marcacion",
+                "kwargs": []
+            }
+        ]
+    },
+    "SustentacionP": {
+        "tareas": [
+            {
+                "nombre": "actualizar_fechas",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_calidad_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_pagos",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_pagos",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_pagos_acumulados",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_gldytd",
                 "kwargs": []
             }
         ]

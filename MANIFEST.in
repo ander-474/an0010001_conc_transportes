@@ -2,10 +2,9 @@ include versioneer.py
 include src/an0010001_conc_transportes/_version.py
 graft src/an0010001_conc_transportes/static/
 include src/an0010001_conc_transportes/*.py
-
-
-include src/an0010001_conc_transportes/static/sql/sustentacion/*.sql
+include src/an0010001_conc_transportes/static/sql/sustentacionP/*.sql
 include src/an0010001_conc_transportes/static/sql/comprobante/*.sql
+include src/an0010001_conc_transportes/static/sql/general/*.sql
 include src/an0010001_conc_transportes/static/xlsx/*.xlsx
 include src/an0010001_conc_transportes/static/*.json
 include src/an0010001_conc_transportes/static/xlsx/*.xlsm

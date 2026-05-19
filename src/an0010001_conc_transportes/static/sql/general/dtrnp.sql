@@ -1,22 +1,22 @@
 
-
+INSERT OVERWRITE TABLE {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}) (
 SELECT 'dtrnp' AS origen,
-        A.DTPSDT AS fecha_proceso, 
-        A.DTDATE AS fecha_trx,
+        CAST(A.DTPSDT AS STRING) AS fecha_proceso, 
+        CAST(A.DTDATE AS STRING) AS fecha_trx,
         'N/A' AS fecha_contable,
         D.numero_id AS documento,
         D.nombre_o_razon_social AS nombre,
-        A.dtacct AS nro_cuenta,
+        CAST(A.dtacct AS STRING) AS nro_cuenta,
         A.dttapc AS tipo_cuenta,
         'N/A' AS tarjeta_transporte,
-        A.dttxcd AS codigo_trx,
+        CAST(A.dttxcd AS STRING) AS codigo_trx,
         CASE WHEN A.dttxcd = 6071 THEN "CR"
              WHEN A.dttxcd = 6072 THEN "DB"
              WHEN A.dttxcd = 5784 THEN "CR"
              WHEN A.dttxcd = 6075 THEN "CR"
              WHEN A.dttxcd = 5785 THEN "DB"
         END AS naturaleza,
-        A.dtpodn AS nro_rastreo,
+        CAST(A.dtpodn AS STRING) AS nro_rastreo,
         A.dtamt AS valor,
         CASE WHEN A.dttxcd = 6071 THEN "COBRO VIAJE TRANSPORTE MASIVO"
              WHEN A.dttxcd = 6072 THEN "REV COBRO VIAJE TRANSPORTE MASIVO"
@@ -24,16 +24,19 @@ SELECT 'dtrnp' AS origen,
              WHEN A.dttxcd = 6075 THEN "COBRO VIAJE TRANSPORTE MASIVO CX"
              WHEN A.dttxcd = 5785 THEN "REV COBRO VIAJE DE TRANSPORTES"
         END AS descripcion,
-        'N/A' AS serie_tarjeta
+        'N/A' AS serie_tarjeta,
+        {day} AS ingestion_day
         FROM {zn_sp}.{dtrnp} AS A
         LEFT JOIN {zn_rf}.{relacion_c_p} AS B ON A.dtacct = B.num_prod
-        LEFT JOIN {zn_rf}.{llavero} AS C ON B.llave_sistema = C.llave_fuente
+        LEFT JOIN {zn_rf}.{llavero} AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
         LEFT JOIN {zn_rf}.{datos_generales} AS D ON C.llave_mdm = D.llave_mdm
         WHERE A.dttxcd IN (6071, 6072, 5784, 6075, 5785)
         AND A.DTPSDT = {fecha_ayer}
-        AND A.dtamt <> 0;
+        AND A.dtamt <> 0
 
+);
 
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos
 
 
 /*

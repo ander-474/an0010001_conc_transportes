@@ -1,0 +1,31 @@
+
+
+INSERT INTO {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}) (
+
+
+SELECT 'dreco' AS origen,
+        CAST(A.drefee AS STRING) AS fecha_proceso, 
+        CAST(A.drefev AS STRING) AS fecha_trx,
+        'N/A' AS fecha_contable,
+        D.numero_id AS documento,
+        D.nombre_o_razon_social AS nombre,
+        CAST(A.drenct AS STRING) AS nro_cuenta,
+        A.drecap AS tipo_cuenta,
+        'N/A' AS tarjeta_transporte,
+        CAST(A.drectr AS STRING) AS codigo_trx,
+        'DB' AS naturaleza,
+        'N/A' AS nro_rastreo,
+        A.drevlr AS valor,
+        'N/A' AS descripcion,
+        'N/A' AS serie_tarjeta,
+        {day} AS ingestion_day
+        FROM {zn_sp}.{dreco} AS A
+        LEFT JOIN {zn_rf}.{relacion_c_p} AS B ON A.drenct = B.num_prod
+        LEFT JOIN {zn_rf}.{llavero} AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
+        LEFT JOIN {zn_rf}.{datos_generales} AS D ON C.llave_mdm = D.llave_mdm
+        WHERE A.drectr IN (2741, 932)
+            AND A.drefee = {fecha_ayer}
+
+);
+
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos

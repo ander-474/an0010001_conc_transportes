@@ -1,34 +1,70 @@
-from .sustentacion_pagos import SustentacionP
-from datetime import timedelta, date
+from an0010001_conc_transportes.conciliador import Conciliador
+from datetime import timedelta, date, datetime
 import pandas as pd
 
 
-class Comprobante(SustentacionP):
+class Comprobante(Conciliador):
+    """
+    Step del orquestador encargado de auditar la cuenta contable (GLDYTD)
+    para asegurar que el saldo cuadre con los depósitos financieros (DTRNP/DRECO).
+    
+    Ejemplo de instanciación:
+        step_comprobante = Comprobante(**kwargs_orquestador)
+    """
     def __init__(self, **kwargs):
         kwargs.update({"nombre_carpeta": "comprobante", "archivo_usos": "usos_comprobante"})
         super().__init__(**kwargs)
     
     def actualizar_fechas(self):
-        #self.params = self.getPayload()
-        fechas = self.scheduler.fn_fechas_comprobante()
+        fechas =self.scheduler.fn_fechas_sustentacion()
         self.params.update(fechas)
         self.setPayload(self.params)
 
-    def _control_comprobante_acumulado(self):
-        self.params["fecha_revisar"] = date(int(self.params["year"]), int(self.params["month"]), int(self.params["day"])) - timedelta(days=1)
-        comprobante_ant = self.hp.obtener_dataframe_archivo(self._unir_ruta("comprobante_validar"), params=self.params)
-         
-        while len(comprobante_ant["gntram"]) < 1:
-            self.params["fecha_revisar"] -= timedelta(days=1)
-            comprobante_ant = self.hp.obtener_dataframe_archivo(self._unir_ruta("comprobante_validar"), params=self.params)
+    def control_comprobante_acumulado(self):
+        """
+        Verifica el saldo de días anteriores en `GLDYTD`. Retrocede día por día 
+        hasta encontrar un saldo diferente de cero que necesite acumulación.
+        """
+        fecha_revisar = date(int(self.params["year"]), int(self.params["month"]), int(self.params["day"])) - timedelta(days=1)
+        max_retries = 5
+        while True:
+            self.params["fecha_revisar"] = fecha_revisar.strftime('%Y%m%d')
+            
+            comprobante_ant = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="comprobante_validar"), params=self.params)
+            if not comprobante_ant.empty:
+                break
+
+            if max_retries == 0:
+                self.log.info("No se encontraron comprobantes para la fecha")
+                break
+            max_retries -= 1
+
+            self.log.info(f"No se encontraron comprobantes para la fecha {self.params['fecha_revisar']}, retrocediendo fecha")
+            fecha_revisar -= timedelta(days=1)
 
         self.log.info(f"ultimo comprobante con saldo diferente de cero, su monto fue de: {comprobante_ant['gntram']}")
 
     def consultar_comprobantes_pasados(self):
-        comprobantes_pasados = self.hp.obtener_dataframe_archivo(self._unir_ruta("comprobantes_acumulados_pasados"), params=self.params)
-        self.debug.imprimir_dataframe_excel(comprobantes_pasados, f"comprobantes_pasados_{self.params['fecha_num']}.xlsx")
-        self.usos = pd.concat([self.usos, comprobantes_pasados], ignore_index=True)
-        #TODO: Subir esta información como comprobantes_conc_transporte en la LZ
+        if int(self.params['fecha_revisar']) < int(self.params['fecha_ayer']):
+            self.log.info(f"Realizando la consulta de comprobantes desde el dia {self.params['fecha_revisar']}")
+            self.hp.ejecutar_archivo(self._unir_ruta(nombre="comprobantes_acumulados_pasados"), params=self.params)
+        else:
+            self.log.info("Los comprobantes estan al día así que acumulamos")
 
-    
+    def extract_info_depositos(self):
+        """
+        Consulta las fuentes financieras `DTRNP` y `DRECO` extrayendo los DataFrames 
+        necesarios para el cruce y cuadre contable.
+        """
+        #TODO: cambiar los SQL de create table a selects
+        self.log.info("Consultando DTRNP")
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="dtrnp", carpeta=self.general), params=self.params)
+        self.log.info("DTRNP ejecutado exitosamente")
+        self.log.info("Consultando DRECO")
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="dreco", carpeta=self.general), params=self.params)
+        self.log.info("DRECO ejecutado exitosamente")
+        
 
+
+    def marcacion(self):
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="marcacion", carpeta=self.general), params=self.params)

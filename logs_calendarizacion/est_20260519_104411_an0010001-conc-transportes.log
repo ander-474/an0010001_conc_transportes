@@ -1,0 +1,878 @@
+2026-05-19 10:44:11 - [INFO] - --------------------------------------------------
+2026-05-19 10:44:11 - [INFO] - AN0010001-CONC-TRANSPORTES
+2026-05-19 10:44:11 - [INFO] - --------------------------------------------------
+2026-05-19 10:44:11 - [INFO] - Guardado logs en: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes.log
+2026-05-19 10:44:18 - [INFO] - Versión de Orquestador: 1.4.0
+2026-05-19 10:44:18 - [INFO] - Plataforma de ejecución: CDP
+2026-05-19 10:44:18 - [INFO] - Ambiente de ejecución: Local
+2026-05-19 10:44:18 - [INFO] - Usuario conectado: jhagalea
+2026-05-19 10:44:18 - [INFO] - Versiones de dependencias instaladas en el ambiente de ejecución:
+   ImpalaHelper==1.37.20260303
+ Jinja2==3.1.6
+ MarkupSafe==3.0.3
+ PyNaCl==1.6.0
+ PyYAML==6.0.3
+ Pygments==2.20.0
+ an0010001-conc-transportes==0+unknown
+ an0010001-conc-transportes==0+untagged.2.g13044fe.dirty
+ bcrypt==5.0.0
+ certifi==2026.2.25
+ cffi==1.17.1
+ cfgv==3.4.0
+ charset-normalizer==3.4.7
+ colorama==0.4.6
+ coverage==7.10.7
+ cramjam==2.11.0
+ cryptography==46.0.0
+ distlib==0.4.0
+ docopt==0.6.2
+ duckdb==1.4.4
+ et_xmlfile==2.0.0
+ exceptiongroup==1.3.1
+ fastparquet==2024.11.0
+ filelock==3.19.1
+ filetype==1.2.0
+ fsspec==2025.10.0
+ future-fstrings==1.2.0
+ hdfs==2.7.3
+ holidays-co==1.0.0
+ identify==2.6.15
+ idna==3.11
+ impala-helper==1.4.4
+ iniconfig==2.1.0
+ invoke==3.0.3
+ master-validation==3.5.1
+ nodeenv==1.10.0
+ numpy==1.24.3
+ openpyxl==3.1.5
+ orquestador2==1.4.0
+ packaging==26.1
+ pandas==2.0.2
+ paramiko==4.0.0
+ pip==26.0.1
+ platformdirs==4.4.0
+ pluggy==1.6.0
+ pre_commit==4.3.0
+ pyarrow==21.0.0
+ pycparser==2.23
+ pyfiglet==1.0.4
+ pyodbc==5.3.0
+ pysftp==0.2.9
+ pytest-cov==7.1.0
+ pytest==8.4.2
+ python-dateutil==2.9.0.post0
+ python-discovery==1.2.2
+ pytz==2026.1.post1
+ pywin32==311
+ requests==2.32.5
+ routine-validator==1.2.7
+ scipy==1.13.1
+ setuptools==58.1.0
+ six==1.17.0
+ sparky-bc==2.11.6
+ sqlparse==0.5.5
+ termcolor==3.1.0
+ tomli==2.4.1
+ typing_extensions==4.15.0
+ tzdata==2026.1
+ urllib3==1.26.18
+ virtualenv==21.2.4
+ vspc-config-utils==3.5.1
+ vspc-respaldo-logs==2.5.0
+
+2026-05-19 10:44:18 - [INFO] - Inicializando Ejecución de Orquestador
+2026-05-19 10:44:18 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 10:44:18 - [INFO] - Inicia la ejecucion de la tarea Comprobante
+2026-05-19 10:44:18 - [INFO] - ------------------------------------------------
+2026-05-19 10:44:18 - [INFO] - Ejecutando Paso ** Comprobante **
+2026-05-19 10:44:18 - [INFO] - Se agregaron 9 consultas al plan de ejecucion
+2026-05-19 10:44:18 - [INFO] - Inicia la ejecucion de la tarea cargar_configuracion
+2026-05-19 10:44:18 - [INFO] - Finalizó la ejecucion de la tarea cargar_configuracion, duracion: 00:00.0
+2026-05-19 10:44:18 - [INFO] - Inicia la ejecucion de la tarea actualizar_fechas
+2026-05-19 10:44:18 - [INFO] - Finalizó la ejecucion de la tarea actualizar_fechas, duracion: 00:00.0
+2026-05-19 10:44:18 - [INFO] - Inicia la ejecucion de la tarea extract_comun_usos
+2026-05-19 10:44:18 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/usos.sql
+2026-05-19 10:44:18 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 10:44:18 - [INFO] - Transcurrido: 1779205458, Tiempo de Refresco = 1000
+2026-05-19 10:44:19 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT OVERWRITE TABLE proceso_enmascarado.conc_transporte_temp_pagos_cta_banco PARTITION(ingestion_year=2026, ingestion_month=5) (
+                SELECT
+                    'MATFFTRHUS' AS origen,
+                    TREHUFEP AS fecha_proceso,
+                    TRHUSFEC AS fecha_trx,
+                    '20260518' AS fecha_contable,
+                    CASE
+                        WHEN TREHUSIDC = 0 THEN NULL
+                        ELSE TREHUSIDC
+                    END AS documento,
+                    TREHUSSET AS tarjeta_transporte,
+                    TRHUSCBC AS codigo_trx,
+                    TREHUSMT AS valor,
+                    'ABONO A EMPRESAS DE TRANSPORTES' AS descripcion,
+                    19 AS ingestion_day
+                FROM proceso_enmascarado.MAT_MATLIBRAMD_MATFFTRHUS
+                WHERE 
+                    TRHUSCBC IN ('M15','T15')
+                    AND TREHUFEP = 20260518
+                    AND year = 2026 AND ingestion_month=5 AND ingestion_day=19 AND ingestion_year=2026
+            );
+2026-05-19 10:44:20 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.0
+2026-05-19 10:44:20 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE STATS proceso_enmascarado.conc_transporte_temp_pagos_cta_banco;
+2026-05-19 10:44:21 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.9
+2026-05-19 10:44:21 - [INFO] - Finalizó la ejecucion de la tarea extract_comun_usos, duracion: 00:03.2
+2026-05-19 10:44:21 - [INFO] - Inicia la ejecucion de la tarea extract_info_usos
+2026-05-19 10:44:21 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/usos_comprobante.sql
+2026-05-19 10:44:21 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 10:44:21 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            WITH BASE AS (
+                SELECT
+                    'MATFFTRHUS' AS origen,
+                    TREHUFEP AS fecha_proceso,
+                    TRHUSFEC AS fecha_trx,
+                    '' AS fecha_contable,
+                    CASE
+                        WHEN TREHUSIDC = 0 THEN NULL
+                        ELSE TREHUSIDC
+                    END AS documento,
+                    TREHUSSET AS tarjeta_transporte,
+                    TRHUSCBC AS codigo_trx,
+                    TREHUSMT AS valor,
+                    'PAGO A EMPRESAS DE TRANSPORTES' AS descripcion
+                FROM proceso_enmascarado.MAT_MATLIBRAMD_MATFFTRHUS
+                WHERE (
+                        (
+                            TRHUSCBC = 'P15'
+                            AND TREHUFEP = 20260518
+                        )
+                     OR (
+                            TRHUSCBC = 'B15'
+                            AND TREHUFEP = 20260519
+                        )
+                        AND year = 2026 AND ingestion_month=5 AND ingestion_day=19 AND ingestion_year=2026
+                )
+            ),
+            USOS_COMPLETO AS (
+                SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+                FROM proceso_enmascarado.conc_transporte_temp_pagos_cta_banco
+                WHERE ingestion_year = 2026
+                AND ingestion_month = 5
+                AND ingestion_day = 19
+                UNION 
+                SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+                FROM BASE
+            ),
+            MDM_INFO AS (
+                SELECT DISTINCT
+                    A.origen, 
+                    CAST(A.fecha_proceso AS STRING) AS fecha_proceso, 
+                    A.fecha_trx, 
+                    A.fecha_contable,
+                    CAST(COALESCE(NULLIF(A.documento,0), E.tjnrodoc) AS STRING) AS documento, 
+                    C.nombre_o_razon_social AS nombre,
+                    CAST(COALESCE(NULLIF(B.TRNROCTA,0), B2.TRNROCTA) AS STRING) AS nro_cuenta,
+                    COALESCE(NULLIF(B.TRTPOCTA,'0'), B2.TRTPOCTA) AS tipo_cuenta,
+                    A.tarjeta_transporte, 
+                    A.codigo_trx, 
+                    A.valor, 
+                    A.descripcion
+                FROM USOS_COMPLETO AS A
+                LEFT JOIN proceso_enmascarado.MAT_MATLIBRAMD_MATFFTRMAE AS B ON A.tarjeta_transporte = B.TRNROTJT
+                                            AND A.codigo_trx = B.TRCODEMP
+                                            AND B.TRUSER02 = 'A'
+                                            AND B.year = 2026 AND B.ingestion_month=5 AND B.ingestion_day=19 AND B.ingestion_year=2026 AND B.month=5
+                LEFT JOIN proceso_enmascarado.MAT_MATLIBRAMD_MATFFTRMOR AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
+                                            AND A.documento IS NULL
+                LEFT JOIN proceso_enmascarado.CAB_CABLIBRAMD_CABFFTARJ AS E ON RIGHT(D.TRMORTB,10) = LPAD(CAST(E.TJNROTRJ AS STRING),10,'0')
+                                            AND A.documento IS NULL
+                                            AND E.year = 2026 AND E.month = 5 AND E.day = 19
+                LEFT JOIN proceso_enmascarado.MAT_MATLIBRAMD_MATFFTRMAE AS B2 ON A.documento = B2.TRNRODOC
+                                                AND A.codigo_trx = B2.TRCODEMP
+                                                AND B.TRNROCTA IS NULL
+                                                AND B2.TRUSER02 = 'A'
+                                                AND B2.year = 2026 AND B2.ingestion_month=5 AND B2.ingestion_day=19 AND B2.ingestion_year=2026 AND B2.month=5
+                LEFT JOIN proceso_enmascarado.fcr_mdm_datos_generales_clientes AS C ON CAST(A.documento AS STRING) = C.numero_id
+                                                        AND C.year = 2026 
+                                                        AND C.month=5 
+                                                        AND C.day=19
+            )
+            INSERT OVERWRITE TABLE proceso_enmascarado.comprobantes_conc_transporte PARTITION(ingestion_year='2026', ingestion_month='5') (
+                SELECT 
+                        origen, 
+                        fecha_proceso, 
+                        fecha_trx,
+                        fecha_contable, 
+                        documento, 
+                        nombre, 
+                        nro_cuenta, 
+                        tipo_cuenta,
+                        tarjeta_transporte,
+                        codigo_trx,
+                        valor,
+                        descripcion,
+                        '19' AS ingestion_day
+                FROM MDM_INFO
+            );
+2026-05-19 10:44:26 - [INFO] - Finalizó la ejecucion del query, duracion: 00:05.2
+2026-05-19 10:44:26 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE INCREMENTAL STATS proceso_enmascarado.comprobantes_conc_transporte;
+2026-05-19 10:44:27 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.5
+2026-05-19 10:44:27 - [INFO] - Finalizó la ejecucion de la tarea extract_info_usos, duracion: 00:06.0
+2026-05-19 10:44:27 - [INFO] - Inicia la ejecucion de la tarea validar_calidad_usos
+2026-05-19 10:44:27 - [INFO] - Validando calidad de usos
+2026-05-19 10:44:27 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/verificar_calidad.sql
+2026-05-19 10:44:27 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:27 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:27 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT 
+                origen, 
+                        fecha_proceso, 
+                        fecha_trx, 
+                        fecha_contable, 
+                        documento, 
+                        nombre, 
+                        nro_cuenta, 
+                        tipo_cuenta,
+                        tarjeta_transporte,
+                        codigo_trx,
+                        valor,
+                        descripcion,
+                        2026 AS ingestion_year,
+                        5 AS ingestion_month,
+                        19 AS ingestion_day
+                    FROM proceso_enmascarado.comprobantes_conc_transporte
+            WHERE documento = '0' or documento = NULL OR
+                nro_cuenta = '0' or nro_cuenta = NULL;
+2026-05-19 10:44:28 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.0
+2026-05-19 10:44:28 - [INFO] - 0 filas, 15 columnas, 00:00.7 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
+2026-05-19 10:44:28 - [INFO] - Imprimiendo DataFrame calidad_20260519.xlsx
+2026-05-19 10:44:28 - [INFO] - Ruta de dataframe C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/debug\calidad_20260519.xlsx
+2026-05-19 10:44:28 - [INFO] - La calidad de la data es correcta
+2026-05-19 10:44:28 - [INFO] - Finalizó la ejecucion de la tarea validar_calidad_usos, duracion: 00:01.1
+2026-05-19 10:44:28 - [INFO] - Inicia la ejecucion de la tarea control_comprobante_acumulado
+2026-05-19 10:44:28 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/comprobante_validar.sql
+2026-05-19 10:44:28 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:28 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:28 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT 
+                GNDTEN,
+                gndttr,
+                gnnoba,
+                gntram,
+                gndesc,
+                gntrcd
+                FROM proceso_enmascarado.CCSAP_VISIONR_GLDYTD
+                WHERE LEFT(gnnoba, 4) = 'TC0H'
+                AND gntram != '0'
+                AND gndesc LIKE '%PAGOS POR UTILIZACIONES TRANSP%'
+                AND gndttr = '20260518'
+                AND gntrcd = '2'
+                AND year = 2026 
+                AND month =5;
+2026-05-19 10:44:29 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.0
+2026-05-19 10:44:29 - [INFO] - 0 filas, 6 columnas, 00:00.7 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
+2026-05-19 10:44:29 - [INFO] - No se encontraron comprobantes para la fecha 20260518, retrocediendo fecha
+2026-05-19 10:44:29 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/comprobante_validar.sql
+2026-05-19 10:44:29 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:29 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:29 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT 
+                GNDTEN,
+                gndttr,
+                gnnoba,
+                gntram,
+                gndesc,
+                gntrcd
+                FROM proceso_enmascarado.CCSAP_VISIONR_GLDYTD
+                WHERE LEFT(gnnoba, 4) = 'TC0H'
+                AND gntram != '0'
+                AND gndesc LIKE '%PAGOS POR UTILIZACIONES TRANSP%'
+                AND gndttr = '20260517'
+                AND gntrcd = '2'
+                AND year = 2026 
+                AND month =5;
+2026-05-19 10:44:31 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.5
+2026-05-19 10:44:31 - [INFO] - 2 filas, 6 columnas, 00:01.0 consultando, 00:00.2 descargando, 00:00.0 convirtiendo
+2026-05-19 10:44:31 - [INFO] - ultimo comprobante con saldo diferente de cero, su monto fue de: 0    15000
+1    15000
+Name: gntram, dtype: object
+2026-05-19 10:44:31 - [INFO] - Finalizó la ejecucion de la tarea control_comprobante_acumulado, duracion: 00:02.6
+2026-05-19 10:44:31 - [INFO] - Inicia la ejecucion de la tarea consultar_comprobantes_pasados
+2026-05-19 10:44:31 - [INFO] - Realizando la consulta de comprobantes desde el dia 20260517
+2026-05-19 10:44:31 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/comprobantes_acumulados_pasados.sql
+2026-05-19 10:44:31 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 10:44:31 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT INTO proceso_enmascarado.comprobantes_conc_transporte PARTITION (ingestion_year='2026', ingestion_month='5')(
+            SELECT 
+                    origen, 
+                    fecha_proceso, 
+                    fecha_trx, 
+                    fecha_contable, 
+                    documento, 
+                    nombre, 
+                    nro_cuenta, 
+                    tipo_cuenta,
+                    tarjeta_transporte,
+                    codigo_trx,
+                    valor,
+                    descripcion,
+                    '19' AS ingestion_day
+            FROM proceso_enmascarado.comprobantes_conc_transporte
+            WHERE CONCAT(
+                    ingestion_year,
+                    LPAD(ingestion_month,2,'0'),
+                    LPAD(ingestion_day,2,'0')
+                  ) >= '20260517'
+                    AND CONCAT(
+                    ingestion_year,
+                    LPAD(ingestion_month,2,'0'),
+                    LPAD(ingestion_day,2,'0')
+                  ) < '20260519'
+                    AND ingestion_year = '2026' 
+                    AND ingestion_month = '5'
+            );
+2026-05-19 10:44:32 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.6
+2026-05-19 10:44:32 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE INCREMENTAL STATS proceso_enmascarado.comprobantes_conc_transporte;
+2026-05-19 10:44:32 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.6
+2026-05-19 10:44:32 - [INFO] - Finalizó la ejecucion de la tarea consultar_comprobantes_pasados, duracion: 00:01.4
+2026-05-19 10:44:32 - [INFO] - Inicia la ejecucion de la tarea extract_info_depositos
+2026-05-19 10:44:32 - [INFO] - Consultando DTRNP
+2026-05-19 10:44:32 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/dtrnp.sql
+2026-05-19 10:44:32 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 10:44:32 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT OVERWRITE TABLE proceso_enmascarado.conc_transporte_temp_depositos PARTITION(ingestion_year=2026, ingestion_month=5) (
+            SELECT 'dtrnp' AS origen,
+                    CAST(A.DTPSDT AS STRING) AS fecha_proceso, 
+                    CAST(A.DTDATE AS STRING) AS fecha_trx,
+                    'N/A' AS fecha_contable,
+                    D.numero_id AS documento,
+                    D.nombre_o_razon_social AS nombre,
+                    CAST(A.dtacct AS STRING) AS nro_cuenta,
+                    A.dttapc AS tipo_cuenta,
+                    'N/A' AS tarjeta_transporte,
+                    CAST(A.dttxcd AS STRING) AS codigo_trx,
+                    CASE WHEN A.dttxcd = 6071 THEN "CR"
+                         WHEN A.dttxcd = 6072 THEN "DB"
+                         WHEN A.dttxcd = 5784 THEN "CR"
+                         WHEN A.dttxcd = 6075 THEN "CR"
+                         WHEN A.dttxcd = 5785 THEN "DB"
+                    END AS naturaleza,
+                    CAST(A.dtpodn AS STRING) AS nro_rastreo,
+                    A.dtamt AS valor,
+                    CASE WHEN A.dttxcd = 6071 THEN "COBRO VIAJE TRANSPORTE MASIVO"
+                         WHEN A.dttxcd = 6072 THEN "REV COBRO VIAJE TRANSPORTE MASIVO"
+                         WHEN A.dttxcd = 5784 THEN "COBRO VIAJE DE TRANSPORTES"
+                         WHEN A.dttxcd = 6075 THEN "COBRO VIAJE TRANSPORTE MASIVO CX"
+                         WHEN A.dttxcd = 5785 THEN "REV COBRO VIAJE DE TRANSPORTES"
+                    END AS descripcion,
+                    'N/A' AS serie_tarjeta,
+                    19 AS ingestion_day
+                    FROM proceso_enmascarado.BVD_VISIONR_DTRNP AS A
+                    LEFT JOIN proceso_enmascarado.fcr_mdm_relacion_cliente_producto AS B ON A.dtacct = B.num_prod
+                    LEFT JOIN proceso_enmascarado.FCR_MDM_LLAVERO_CLIENTES AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
+                    LEFT JOIN proceso_enmascarado.fcr_mdm_datos_generales_clientes AS D ON C.llave_mdm = D.llave_mdm
+                    WHERE A.dttxcd IN (6071, 6072, 5784, 6075, 5785)
+                    AND A.DTPSDT = 20260518
+                    AND A.dtamt <> 0
+            );
+2026-05-19 10:44:34 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.3
+2026-05-19 10:44:34 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE INCREMENTAL STATS proceso_enmascarado.conc_transporte_temp_depositos
+2026-05-19 10:44:34 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.4
+2026-05-19 10:44:34 - [INFO] - DTRNP ejecutado exitosamente
+2026-05-19 10:44:34 - [INFO] - Consultando DRECO
+2026-05-19 10:44:34 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/dreco.sql
+2026-05-19 10:44:34 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 10:44:34 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT INTO proceso_enmascarado.conc_transporte_temp_depositos PARTITION(ingestion_year=2026, ingestion_month=5) (
+            SELECT 'dreco' AS origen,
+                    CAST(A.drefee AS STRING) AS fecha_proceso, 
+                    CAST(A.drefev AS STRING) AS fecha_trx,
+                    'N/A' AS fecha_contable,
+                    D.numero_id AS documento,
+                    D.nombre_o_razon_social AS nombre,
+                    CAST(A.drenct AS STRING) AS nro_cuenta,
+                    A.drecap AS tipo_cuenta,
+                    'N/A' AS tarjeta_transporte,
+                    CAST(A.drectr AS STRING) AS codigo_trx,
+                    'DB' AS naturaleza,
+                    'N/A' AS nro_rastreo,
+                    A.drevlr AS valor,
+                    'N/A' AS descripcion,
+                    'N/A' AS serie_tarjeta,
+                    19 AS ingestion_day
+                    FROM proceso_enmascarado.BVD_VISIONR_DRECO AS A
+                    LEFT JOIN proceso_enmascarado.fcr_mdm_relacion_cliente_producto AS B ON A.drenct = B.num_prod
+                    LEFT JOIN proceso_enmascarado.FCR_MDM_LLAVERO_CLIENTES AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
+                    LEFT JOIN proceso_enmascarado.fcr_mdm_datos_generales_clientes AS D ON C.llave_mdm = D.llave_mdm
+                    WHERE A.drectr IN (2741, 932)
+                        AND A.drefee = 20260518
+            );
+2026-05-19 10:44:35 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.9
+2026-05-19 10:44:35 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE INCREMENTAL STATS proceso_enmascarado.conc_transporte_temp_depositos
+2026-05-19 10:44:36 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.4
+2026-05-19 10:44:36 - [INFO] - DRECO ejecutado exitosamente
+2026-05-19 10:44:36 - [INFO] - Finalizó la ejecucion de la tarea extract_info_depositos, duracion: 00:03.5
+2026-05-19 10:44:36 - [INFO] - Inicia la ejecucion de la tarea marcacion
+2026-05-19 10:44:36 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/marcacion.sql
+2026-05-19 10:44:36 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 10:44:36 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            WITH USOS_AGRUPADO AS (
+            SELECT 
+                        origen, 
+                        fecha_proceso, 
+                        LEFT(fecha_trx, 8) AS fecha_trx, 
+                        documento, 
+                        nro_cuenta, 
+                        tipo_cuenta,
+                        tarjeta_transporte,
+                        codigo_trx,
+                        SUM(valor) AS valor
+                FROM proceso_enmascarado.comprobantes_conc_transporte
+                WHERE ingestion_year = '2026'
+                AND ingestion_month = '5'
+                AND ingestion_day = '19'
+                GROUP BY origen,
+                        fecha_proceso,
+                        fecha_trx,
+                        documento,
+                        nro_cuenta,
+                        tipo_cuenta,
+                        tarjeta_transporte,
+                        codigo_trx
+            ),
+            DEPO_AGRUPADOS AS (
+                SELECT
+                origen,
+                fecha_proceso,
+                fecha_trx,
+                documento,
+                nro_cuenta,
+                tipo_cuenta,
+                tarjeta_transporte,
+                codigo_trx,
+                SUM(valor) AS valor,
+                GROUP_CONCAT(CONCAT(origen, CAST(codigo_trx AS STRING), ' ', CAST(valor AS STRING)), ' | ') AS detalle
+                FROM proceso_enmascarado.conc_transporte_temp_depositos
+                WHERE ingestion_year = 2026
+                AND ingestion_month = 5
+                AND ingestion_day = 19
+                GROUP BY origen,
+                fecha_proceso,
+                fecha_trx,
+                documento,
+                nro_cuenta,
+                tipo_cuenta,
+                tarjeta_transporte,
+                codigo_trx
+            )
+            INSERT OVERWRITE TABLE proceso_enmascarado.conc_transporte_temp_marcaciones PARTITION(ingestion_year=2026, ingestion_month=5) (
+                SELECT
+                    A.origen,
+                    A.fecha_proceso,
+                    A.fecha_trx,
+                    A.documento,
+                    A.nro_cuenta,
+                    A.tipo_cuenta,
+                    A.tarjeta_transporte,
+                    A.codigo_trx,
+                    IFNULL(A.valor, 0),
+                    B.origen AS origen_depositos,
+                    B.fecha_proceso AS fecha_proceso_depositos,
+                    B.fecha_trx AS fecha_trx_depositos,
+                    B.documento AS documento_depositos,
+                    IFNULL(B.valor, 0) AS valor_depositos,
+                    B.detalle AS detalle_depositos,
+                    IFNULL(A.valor,0) - IFNULL(B.valor,0) AS valor_conciliado,
+                    CASE WHEN (IFNULL(A.valor,0) - IFNULL(B.valor,0)) = 0 THEN 'CONCILIADO'
+                         ELSE 'NO CONCILIADO'
+                    END AS estado_conciliacion,
+                    CASE WHEN ((A.origen = 'MATFFTRHUS' AND A.codigo_trx IN ('P15', 'B15')) OR (IFNULL(A.valor,0) - IFNULL(B.valor,0)) <> 0) THEN 'NO CONCILIADO'
+                    ELSE 'CONCILIADO'
+                    END AS saldo_cuenta,
+                    19 AS ingestion_day
+                FROM USOS_AGRUPADO AS A
+                INNER JOIN DEPO_AGRUPADOS AS B
+                ON A.documento = B.documento
+                AND A.fecha_trx = B.fecha_trx
+                AND A.nro_cuenta = B.nro_cuenta
+                AND A.tipo_cuenta = B.tipo_cuenta
+            );
+2026-05-19 10:44:37 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.2
+2026-05-19 10:44:37 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE INCREMENTAL STATS proceso_enmascarado.conc_transporte_temp_marcaciones;
+2026-05-19 10:44:38 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.5
+2026-05-19 10:44:38 - [INFO] - Finalizó la ejecucion de la tarea marcacion, duracion: 00:01.9
+2026-05-19 10:44:38 - [INFO] - Paso Comprobante finalizado en 20.08s
+2026-05-19 10:44:38 - [INFO] - Finalizó la ejecucion de la tarea Comprobante, duracion: 00:20.0
+2026-05-19 10:44:38 - [INFO] - Inicia la ejecucion de la tarea SustentacionP
+2026-05-19 10:44:38 - [INFO] - ------------------------------------------------
+2026-05-19 10:44:38 - [INFO] - Ejecutando Paso ** SustentacionP **
+2026-05-19 10:44:38 - [INFO] - Se agregaron 7 consultas al plan de ejecucion
+2026-05-19 10:44:38 - [INFO] - Inicia la ejecucion de la tarea actualizar_fechas
+2026-05-19 10:44:38 - [INFO] - Finalizó la ejecucion de la tarea actualizar_fechas, duracion: 00:00.0
+2026-05-19 10:44:38 - [INFO] - Inicia la ejecucion de la tarea extract_info_usos
+2026-05-19 10:44:38 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/usos.sql
+2026-05-19 10:44:38 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 10:44:38 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            WITH BASE AS (
+                SELECT
+                    'MATFFTRHUS' AS origen,
+                    TREHUFEP AS fecha_proceso,
+                    TRHUSFEC AS fecha_trx,
+                    CASE
+                        WHEN TRHUSCBC = 'P15' THEN '2026-05-18 10:44:11.678902'
+                        WHEN TRHUSCBC = 'B15' THEN '2026-05-18 10:44:11.678902'
+                        ELSE '20260518'
+                    END AS fecha_contable,
+                    CASE
+                        WHEN TREHUSIDC = 0 THEN NULL
+                        ELSE TREHUSIDC
+                    END AS documento,
+                    TREHUSSET AS tarjeta_transporte,
+                    TRHUSCBC AS codigo_trx,
+                    TREHUSMT AS valor,
+                    'PAGO A EMPRESAS DE TRANSPORTES' AS descripcion
+                FROM proceso_enmascarado.MAT_MATLIBRAMD_MATFFTRHUS
+                WHERE (
+                        (
+                            TRHUSCBC = 'P15'
+                            AND TREHUFEP = 20260517
+                        )
+                     OR (
+                            TRHUSCBC = 'B15'
+                            AND TREHUFEP = 20260518
+                        )
+                        AND year = 2026 AND ingestion_month=5 AND ingestion_day=19 AND ingestion_year=2026
+                )
+            ),
+            USOS_COMPLETO AS (
+                SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+                FROM proceso_enmascarado.conc_transporte_temp_pagos_cta_banco
+                WHERE ingestion_year = 2026
+                AND ingestion_month = 5
+                AND ingestion_day = 19
+                UNION 
+                SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+                FROM BASE
+            ),
+            MDM_INFO AS (
+                SELECT DISTINCT
+                    A.origen, 
+                    CAST(A.fecha_proceso AS STRING) AS fecha_proceso, 
+                    A.fecha_trx, 
+                    A.fecha_contable,
+                    CAST(COALESCE(NULLIF(A.documento,0), E.tjnrodoc) AS STRING) AS documento, 
+                    C.nombre_o_razon_social AS nombre,
+                    CAST(COALESCE(NULLIF(B.TRNROCTA,0), B2.TRNROCTA) AS STRING) AS nro_cuenta,
+                    COALESCE(NULLIF(B.TRTPOCTA,'0'), B2.TRTPOCTA) AS tipo_cuenta,
+                    A.tarjeta_transporte, 
+                    A.codigo_trx, 
+                    A.valor, 
+                    A.descripcion
+                FROM USOS_COMPLETO AS A
+                LEFT JOIN proceso_enmascarado.MAT_MATLIBRAMD_MATFFTRMAE AS B ON A.tarjeta_transporte = B.TRNROTJT
+                                            AND A.codigo_trx = B.TRCODEMP
+                                            AND B.TRUSER02 = 'A'
+                                            AND B.year = 2026 AND B.ingestion_month=5 AND B.ingestion_day=19 AND B.ingestion_year=2026 AND B.month=5
+                LEFT JOIN proceso_enmascarado.MAT_MATLIBRAMD_MATFFTRMOR AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
+                                            AND A.documento IS NULL
+                LEFT JOIN proceso_enmascarado.CAB_CABLIBRAMD_CABFFTARJ AS E ON RIGHT(D.TRMORTB,10) = LPAD(CAST(E.TJNROTRJ AS STRING),10,'0')
+                                            AND A.documento IS NULL
+                                            AND E.year = 2026 AND E.month = 5 AND E.day = 19
+                LEFT JOIN proceso_enmascarado.MAT_MATLIBRAMD_MATFFTRMAE AS B2 ON A.documento = B2.TRNRODOC
+                                                AND A.codigo_trx = B2.TRCODEMP
+                                                AND B.TRNROCTA IS NULL
+                                                AND B2.TRUSER02 = 'A'
+                                                AND B2.year = 2026 AND B2.ingestion_month=5 AND B2.ingestion_day=19 AND B2.ingestion_year=2026 AND B2.month=5
+                LEFT JOIN proceso_enmascarado.fcr_mdm_datos_generales_clientes AS C ON CAST(A.documento AS STRING) = C.numero_id
+                                                        AND C.year = 2026 
+                                                        AND C.month=5 
+                                                        AND C.day=19
+            )
+            INSERT OVERWRITE TABLE proceso_enmascarado.conc_transporte_temp_usos_sustentacionP PARTITION(ingestion_year=2026, ingestion_month=5) (
+                SELECT 
+                        origen, 
+                        fecha_proceso, 
+                        fecha_trx, 
+                        fecha_contable, 
+                        documento, 
+                        nombre, 
+                        nro_cuenta, 
+                        tipo_cuenta,
+                        tarjeta_transporte,
+                        codigo_trx,
+                        valor,
+                        descripcion,
+                        19 AS ingestion_day
+                FROM MDM_INFO
+            );
+2026-05-19 10:44:41 - [INFO] - Finalizó la ejecucion del query, duracion: 00:03.1
+2026-05-19 10:44:41 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE INCREMENTAL STATS proceso_enmascarado.conc_transporte_temp_usos_sustentacionP;
+2026-05-19 10:44:42 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.5
+2026-05-19 10:44:42 - [INFO] - Finalizó la ejecucion de la tarea extract_info_usos, duracion: 00:03.9
+2026-05-19 10:44:42 - [INFO] - Inicia la ejecucion de la tarea validar_calidad_usos
+2026-05-19 10:44:42 - [INFO] - Validando calidad de usos
+2026-05-19 10:44:42 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/verificar_calidad.sql
+2026-05-19 10:44:42 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:42 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:42 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT 
+                origen, 
+                        fecha_proceso, 
+                        fecha_trx, 
+                        fecha_contable, 
+                        documento, 
+                        nombre, 
+                        nro_cuenta, 
+                        tipo_cuenta,
+                        tarjeta_transporte,
+                        codigo_trx,
+                        valor,
+                        descripcion,
+                        2026 AS ingestion_year,
+                        5 AS ingestion_month,
+                        19 AS ingestion_day
+                    FROM proceso_enmascarado.conc_transporte_temp_usos_sustentacionP
+            WHERE documento = '0' or documento = NULL OR
+                nro_cuenta = '0' or nro_cuenta = NULL;
+2026-05-19 10:44:43 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.8
+2026-05-19 10:44:43 - [INFO] - 0 filas, 15 columnas, 00:00.5 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
+2026-05-19 10:44:43 - [INFO] - Imprimiendo DataFrame calidad_20260519.xlsx
+2026-05-19 10:44:43 - [INFO] - Ruta de dataframe C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/debug\calidad_20260519.xlsx
+2026-05-19 10:44:43 - [INFO] - La calidad de la data es correcta
+2026-05-19 10:44:43 - [INFO] - Finalizó la ejecucion de la tarea validar_calidad_usos, duracion: 00:00.9
+2026-05-19 10:44:43 - [INFO] - Inicia la ejecucion de la tarea extract_info_pagos
+2026-05-19 10:44:43 - [INFO] - Realizando la consulta a pagos
+2026-05-19 10:44:43 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/pagos.sql
+2026-05-19 10:44:43 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:43 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT OVERWRITE TABLE proceso_enmascarado.conc_transporte_temp_pagos PARTITION(ingestion_year, ingestion_month) (
+            SELECT
+                CAST(fecha_transmision AS STRING) AS fecha_transmision,
+                CAST(fecha_envio AS STRING) AS fecha_envio,
+                nit_banco,
+                nomb_beneficiario,
+                nro_cta_beneficiario_original,
+                secuencia_lote,
+                nit_originador,
+                cod_respuesta,
+                valor_trx,
+                descripcion_respuesta,
+                CAST(nro_rastreo AS STRING) AS nro_rastreo,
+                estado_pago,
+                origen,
+                2026 AS ingestion_year, 
+                5 AS ingestion_month, 
+                19 AS ingestion_day
+                FROM proceso_enmascarado.fcr_pab_transacciones_pagos
+            WHERE fecha_transmision = 20260518
+              AND nit_originador = '000000890903938'
+              AND secuencia_lote in ('a0', 'A0')
+            );
+2026-05-19 10:44:44 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.1
+2026-05-19 10:44:44 - [INFO] - Pagos ejecutado exitosamente
+2026-05-19 10:44:44 - [INFO] - Finalizó la ejecucion de la tarea extract_info_pagos, duracion: 00:01.2
+2026-05-19 10:44:44 - [INFO] - Inicia la ejecucion de la tarea validar_pagos
+2026-05-19 10:44:44 - [INFO] - Realizando la validacion de pagos
+2026-05-19 10:44:44 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_data_pagos.sql
+2026-05-19 10:44:44 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:44 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:44 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT
+                fecha_transmision,
+                fecha_envio,
+                nit_banco,
+                nomb_beneficiario,
+                nro_cta_beneficiario_original,
+                secuencia_lote,
+                nit_originador,
+                cod_respuesta,
+                valor_trx,
+                descripcion_respuesta,
+                nro_rastreo,
+                estado_pago,
+                origen,
+                ingestion_year, 
+                ingestion_month, 
+                ingestion_day
+                FROM proceso_enmascarado.conc_transporte_temp_pagos
+                WHERE ingestion_year = 2026
+                AND ingestion_month = 5
+                AND ingestion_day = 19
+2026-05-19 10:44:46 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.9
+2026-05-19 10:44:46 - [INFO] - 50 filas, 16 columnas, 00:00.4 consultando, 00:01.3 descargando, 00:00.0 convirtiendo
+2026-05-19 10:44:48 - [INFO] - Correo enviado satisfactoriamente
+2026-05-19 10:44:48 - [INFO] - Reporte enviado exitosamente
+2026-05-19 10:44:48 - [INFO] - Finalizó la ejecucion de la tarea validar_pagos, duracion: 00:03.7
+2026-05-19 10:44:48 - [INFO] - Inicia la ejecucion de la tarea validar_pagos_acumulados
+2026-05-19 10:44:48 - [INFO] - Realizando la validacion de pagos acumulados
+2026-05-19 10:44:48 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_pagos_acumulados.sql
+2026-05-19 10:44:48 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:48 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:48 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT 
+                GNDTEN,
+                gndttr,
+                gnnoba,
+                gntram,
+                gndesc
+                FROM proceso_enmascarado.CCSAP_VISIONR_GLDYTD
+                WHERE SUBSTR(gnnoba,1, 4) = 'PETM'
+                AND gntram <> '0'
+                AND gndesc LIKE '%PAGO A EMPRESAS DE TRANSPORTES%'
+                AND gndttr = '20260518';
+2026-05-19 10:44:49 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.7
+2026-05-19 10:44:49 - [INFO] - 0 filas, 5 columnas, 00:00.4 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
+2026-05-19 10:44:49 - [INFO] - No se encontraron pagos para la fecha 20260518, retrocediendo fecha
+2026-05-19 10:44:49 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_pagos_acumulados.sql
+2026-05-19 10:44:49 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:49 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:49 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT 
+                GNDTEN,
+                gndttr,
+                gnnoba,
+                gntram,
+                gndesc
+                FROM proceso_enmascarado.CCSAP_VISIONR_GLDYTD
+                WHERE SUBSTR(gnnoba,1, 4) = 'PETM'
+                AND gntram <> '0'
+                AND gndesc LIKE '%PAGO A EMPRESAS DE TRANSPORTES%'
+                AND gndttr = '20260517';
+2026-05-19 10:44:50 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.8
+2026-05-19 10:44:50 - [INFO] - 0 filas, 5 columnas, 00:00.5 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
+2026-05-19 10:44:50 - [INFO] - No se encontraron pagos para la fecha 20260517, retrocediendo fecha
+2026-05-19 10:44:50 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_pagos_acumulados.sql
+2026-05-19 10:44:50 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:50 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:50 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT 
+                GNDTEN,
+                gndttr,
+                gnnoba,
+                gntram,
+                gndesc
+                FROM proceso_enmascarado.CCSAP_VISIONR_GLDYTD
+                WHERE SUBSTR(gnnoba,1, 4) = 'PETM'
+                AND gntram <> '0'
+                AND gndesc LIKE '%PAGO A EMPRESAS DE TRANSPORTES%'
+                AND gndttr = '20260516';
+2026-05-19 10:44:51 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.0
+2026-05-19 10:44:51 - [INFO] - 4 filas, 5 columnas, 00:00.5 consultando, 00:00.2 descargando, 00:00.0 convirtiendo
+2026-05-19 10:44:51 - [INFO] - Última fecha con registros encontrada: 20260516
+2026-05-19 10:44:51 - [INFO] - Adicionando información de pagos desde 20260516
+2026-05-19 10:44:51 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/pagos_acumular.sql
+2026-05-19 10:44:51 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 10:44:51 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT INTO proceso_enmascarado.conc_transporte_temp_pagos PARTITION(ingestion_year = 2026, ingestion_month = 5)
+            SELECT
+                CAST(fecha_transmision AS STRING) AS fecha_transmision,
+                CAST(fecha_envio AS STRING) AS fecha_envio,
+                nit_banco,
+                nomb_beneficiario,
+                nro_cta_beneficiario_original,
+                secuencia_lote,
+                nit_originador,
+                cod_respuesta,
+                valor_trx,
+                descripcion_respuesta,
+                cast(nro_rastreo as string) as nro_rastreo,
+                estado_pago,
+                origen,
+                19 AS ingestion_day
+                FROM proceso_enmascarado.fcr_pab_transacciones_pagos
+            WHERE fecha_transmision >= 20260516 AND fecha_transmision < 20260519
+              AND nit_originador = '000000890903938'
+              AND secuencia_lote in ('a0', 'A0');
+2026-05-19 10:44:52 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.2
+2026-05-19 10:44:52 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE STATS proceso_enmascarado.conc_transporte_temp_pagos;
+2026-05-19 10:44:54 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.5
+2026-05-19 10:44:54 - [INFO] - Hay pagos devueltos, acumulando ultimo pago
+2026-05-19 10:44:54 - [INFO] - Adicionando información de pagos desde 20260515
+2026-05-19 10:44:54 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/pagos_acumular.sql
+2026-05-19 10:44:54 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 10:44:54 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT INTO proceso_enmascarado.conc_transporte_temp_pagos PARTITION(ingestion_year = 2026, ingestion_month = 5)
+            SELECT
+                CAST(fecha_transmision AS STRING) AS fecha_transmision,
+                CAST(fecha_envio AS STRING) AS fecha_envio,
+                nit_banco,
+                nomb_beneficiario,
+                nro_cta_beneficiario_original,
+                secuencia_lote,
+                nit_originador,
+                cod_respuesta,
+                valor_trx,
+                descripcion_respuesta,
+                cast(nro_rastreo as string) as nro_rastreo,
+                estado_pago,
+                origen,
+                19 AS ingestion_day
+                FROM proceso_enmascarado.fcr_pab_transacciones_pagos
+            WHERE fecha_transmision >= 20260515 AND fecha_transmision < 20260519
+              AND nit_originador = '000000890903938'
+              AND secuencia_lote in ('a0', 'A0');
+2026-05-19 10:44:55 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.9
+2026-05-19 10:44:55 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE STATS proceso_enmascarado.conc_transporte_temp_pagos;
+2026-05-19 10:44:56 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.3
+2026-05-19 10:44:56 - [INFO] - Finalizó la ejecucion de la tarea validar_pagos_acumulados, duracion: 00:08.3
+2026-05-19 10:44:56 - [INFO] - Inicia la ejecucion de la tarea extract_info_gldytd
+2026-05-19 10:44:56 - [INFO] - Realizando la consulta al GLDYTD
+2026-05-19 10:44:56 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/contabilidad.sql
+2026-05-19 10:44:56 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:56 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT OVERWRITE TABLE proceso_enmascarado.conc_transporte_temp_contabilidad PARTITION(ingestion_year=2026, ingestion_month=5) (
+            SELECT
+                GNDTEN AS fecha_efectva,
+                gndttr AS fecha_contable,
+                gnnoac AS nro_cuenta,
+                gnnoba AS record,
+                SUM(CAST(gntram AS double)) AS valor,
+                gndesc AS descripcion,
+                GNTRCD AS naturaleza,
+                19 AS ingestion_day
+            FROM proceso_enmascarado.CCSAP_VISIONR_GLDYTD
+            WHERE gndttr = '20260518'
+                and gnnoac in ('279505328', '168795327')
+                and year = 2026 
+                and month = 5
+            GROUP BY fecha_efectva, fecha_contable, nro_cuenta, record, descripcion, naturaleza, ingestion_day);
+2026-05-19 10:44:57 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.0
+2026-05-19 10:44:57 - [INFO] - GLDYTD ejecutado exitosamente
+2026-05-19 10:44:57 - [INFO] - Finalizó la ejecucion de la tarea extract_info_gldytd, duracion: 00:01.1
+2026-05-19 10:44:57 - [INFO] - Paso SustentacionP finalizado en 19.49s
+2026-05-19 10:44:57 - [INFO] - Finalizó la ejecucion de la tarea SustentacionP, duracion: 00:19.5
+2026-05-19 10:44:57 - [INFO] - Registro de la Ejecución: {'nomb_paquete': 'an0010001_conc_transportes', 'nomb_proceso': 'an0010001-conc-transportes', 'fecha_inicio': 20260519, 'hora_inicio': '10:44:18', 'fecha_fin': 20260519, 'hora_fin': '10:44:57', 'duracion': 39.63, 'estado_fin': 'OK', 'texto_fin': 'Correcto'}
+2026-05-19 10:44:57 - [INFO] - ------------------------------------------------
+2026-05-19 10:44:57 - [INFO] - Finalizó Orquestador Satisfactoriamente
+2026-05-19 10:44:57 - [INFO] - Duración Total en 39.63s
+2026-05-19 10:44:57 - [INFO] - ------------------------------------------------
+2026-05-19 10:44:57 - [INFO] - Se detectó que zona_p y zona_r son iguales ('proceso_enmascarado'). Para evitar conflictos, la tabla temporal se renombró automáticamente de 'conctranspor_logs_transportes' a 'conctranspor_logs_transportes_temp'.
+2026-05-19 10:44:58 - [INFO] - ------------------------------------------------
+2026-05-19 10:44:58 - [INFO] - Inicia Respaldo de Logs
+2026-05-19 10:44:58 - [INFO] - ------------------------------------------------
+2026-05-19 10:44:58 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:58 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            use proceso_enmascarado;
+2026-05-19 10:44:58 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.4
+2026-05-19 10:44:58 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 10:44:58 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            show tables;
+2026-05-19 10:44:59 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.9
+2026-05-19 10:44:59 - [INFO] - 165 filas, 1 columnas, 00:00.4 consultando, 00:00.3 descargando, 00:00.0 convirtiendo
+2026-05-19 10:44:59 - [INFO] - --------------------------------------------------
+2026-05-19 10:44:59 - [INFO] - ORQUESTADOR
+2026-05-19 10:44:59 - [INFO] - --------------------------------------------------
+2026-05-19 10:44:59 - [INFO] - Guardado logs en: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\logs\20260519_104459_orquestador.log
+2026-05-19 10:44:59 - [INFO] - ------------------------------------------------
+2026-05-19 10:44:59 - [INFO] - Inicia envío de correos
+2026-05-19 10:44:59 - [INFO] - ------------------------------------------------
+2026-05-19 10:44:59 - [INFO] - Parámetros de Envío de Correo configurados desde config.json: activar=True, enviar_automatico=False
+2026-05-19 10:44:59 - [INFO] - La instancia 1 (Master_val) está desactivada y será omitida
+2026-05-19 10:44:59 - [INFO] - Instancia Respaldo_logs agregada correctamente
