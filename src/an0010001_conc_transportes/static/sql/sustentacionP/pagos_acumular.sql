@@ -18,6 +18,7 @@ SELECT
     FROM {zn_rf}.{pagos}
 WHERE fecha_transmision >= {fecha_revisar} AND fecha_transmision < {fecha_num}
   AND nit_originador = '000000890903938'
-  AND secuencia_lote in ('a0', 'A0');
+  AND secuencia_lote in ('a0', 'A0')
+  AND year = {year} AND month = {month};
 
 COMPUTE STATS {zn_r}.{acroni}_pagos;

@@ -30,7 +30,8 @@ SELECT 'dtrnp' AS origen,
         LEFT JOIN {zn_rf}.{relacion_c_p} AS B ON A.dtacct = B.num_prod
         LEFT JOIN {zn_rf}.{llavero} AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
         LEFT JOIN {zn_rf}.{datos_generales} AS D ON C.llave_mdm = D.llave_mdm
-        WHERE A.dttxcd IN (6071, 6072, 5784, 6075, 5785)
+        WHERE A.dttxcd IN (6071, 6072, 5784, 6075, 5785) 
+        AND A.year = {year} AND A.month= {month} AND A.day={day}
         AND A.DTPSDT = {fecha_ayer}
         AND A.dtamt <> 0
 
@@ -38,18 +39,3 @@ SELECT 'dtrnp' AS origen,
 
 COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos
 
-
-/*
-    CASE 
-dttxcd = 6071; "CR" 
-dttxcd = 6072; "DB" 
-dttxcd = 5784; "CR" 
-dttxcd = 6075; "CR" 
-dttxcd = 5785; "DB"
-
-6071	COBRO VIAJE TRANSPORTE MASIVO           
-6072	REV COBRO VIAJE TRANSPORTE MASIVO       
-5784	COBRO VIAJE DE TRANSPORTES              
-6075	COBRO VIAJE TRANSPORTE MASIVO CX
-
-*/

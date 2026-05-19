@@ -1,5 +1,5 @@
 
-INSERT INTO {zn_r}.{comprobantes} PARTITION (ingestion_year='{year}', ingestion_month='{month}')(
+INSERT INTO {zn_r}.{comprobantes} PARTITION (ingestion_year='{year}', ingestion_month='{month}', ingestion_day='{day}')(
 SELECT 
         origen, 
         fecha_proceso, 
@@ -12,8 +12,7 @@ SELECT
         tarjeta_transporte,
         codigo_trx,
         valor,
-        descripcion,
-        '{day}' AS ingestion_day
+        descripcion
 FROM {zn_r}.{comprobantes}
 WHERE CONCAT(
         ingestion_year,

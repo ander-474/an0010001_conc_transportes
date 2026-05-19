@@ -72,7 +72,10 @@ class Conciliador(Step):
         """
         self.log.info("Validando calidad de usos")
         tbl_calidad = self.params.get("comprobantes") if self.archivo_usos == "usos_comprobante" else self.params.get("acroni") + "_usos_sustentacionP"
-        self.params.update({"tbl_calidad": tbl_calidad})
+        ingestion_comprobantes = f"ingestion_year = '{self.params.get('year')}' AND ingestion_month = '{self.params.get('month')}' AND ingestion_day = '{self.params.get('day')}'"
+        ingestion_sustentacion = f"ingestion_year = {self.params.get('year')} AND ingestion_month = {self.params.get('month')} AND ingestion_day = {self.params.get('day')}"
+        ingestion = ingestion_comprobantes if self.archivo_usos == "usos_comprobante" else ingestion_sustentacion
+        self.params.update({"tbl_calidad": tbl_calidad, "ingestion": ingestion})
 
         calidad = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="verificar_calidad", carpeta=self.general), params=self.params)
         

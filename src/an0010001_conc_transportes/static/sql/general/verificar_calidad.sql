@@ -1,5 +1,5 @@
 SELECT 
-    origen, 
+            origen, 
             fecha_proceso, 
             fecha_trx, 
             fecha_contable, 
@@ -11,10 +11,10 @@ SELECT
             codigo_trx,
             valor,
             descripcion,
-            {year} AS ingestion_year,
-            {month} AS ingestion_month,
-            {day} AS ingestion_day
+            ingestion_year,
+            ingestion_month,
+            ingestion_day
         FROM {zn_r}.{tbl_calidad}
-WHERE documento = '0' or documento = NULL OR
-    nro_cuenta = '0' or nro_cuenta = NULL;
-    
+WHERE (documento = '0' or documento = NULL) OR
+    (nro_cuenta = '0' or nro_cuenta = NULL) AND
+    {ingestion};

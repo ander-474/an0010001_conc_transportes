@@ -1,12 +1,12 @@
-2026-05-19 10:44:11 - [INFO] - --------------------------------------------------
-2026-05-19 10:44:11 - [INFO] - AN0010001-CONC-TRANSPORTES
-2026-05-19 10:44:11 - [INFO] - --------------------------------------------------
-2026-05-19 10:44:11 - [INFO] - Guardado logs en: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\logs_calendarizacion\est_20260519_104411_an0010001-conc-transportes.log
-2026-05-19 10:44:18 - [INFO] - Versión de Orquestador: 1.4.0
-2026-05-19 10:44:18 - [INFO] - Plataforma de ejecución: CDP
-2026-05-19 10:44:18 - [INFO] - Ambiente de ejecución: Local
-2026-05-19 10:44:18 - [INFO] - Usuario conectado: jhagalea
-2026-05-19 10:44:18 - [INFO] - Versiones de dependencias instaladas en el ambiente de ejecución:
+2026-05-19 15:13:32 - [INFO] - --------------------------------------------------
+2026-05-19 15:13:32 - [INFO] - AN0010001-CONC-TRANSPORTES
+2026-05-19 15:13:32 - [INFO] - --------------------------------------------------
+2026-05-19 15:13:32 - [INFO] - Guardado logs en: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\logs_calendarizacion\est_20260519_151332_an0010001-conc-transportes.log
+2026-05-19 15:13:39 - [INFO] - Versión de Orquestador: 1.4.0
+2026-05-19 15:13:39 - [INFO] - Plataforma de ejecución: CDP
+2026-05-19 15:13:39 - [INFO] - Ambiente de ejecución: Local
+2026-05-19 15:13:39 - [INFO] - Usuario conectado: jhagalea
+2026-05-19 15:13:40 - [INFO] - Versiones de dependencias instaladas en el ambiente de ejecución:
    ImpalaHelper==1.37.20260303
  Jinja2==3.1.6
  MarkupSafe==3.0.3
@@ -15,6 +15,7 @@
  Pygments==2.20.0
  an0010001-conc-transportes==0+unknown
  an0010001-conc-transportes==0+untagged.2.g13044fe.dirty
+ astroid==3.3.11
  bcrypt==5.0.0
  certifi==2026.2.25
  cffi==1.17.1
@@ -24,6 +25,7 @@
  coverage==7.10.7
  cramjam==2.11.0
  cryptography==46.0.0
+ dill==0.4.1
  distlib==0.4.0
  docopt==0.6.2
  duckdb==1.4.4
@@ -39,9 +41,13 @@
  identify==2.6.15
  idna==3.11
  impala-helper==1.4.4
+ importlib_metadata==8.7.1
  iniconfig==2.1.0
  invoke==3.0.3
+ isort==6.1.0
+ junit-xml-2==1.9
  master-validation==3.5.1
+ mccabe==0.7.0
  nodeenv==1.10.0
  numpy==1.24.3
  openpyxl==3.1.5
@@ -56,6 +62,8 @@
  pyarrow==21.0.0
  pycparser==2.23
  pyfiglet==1.0.4
+ pylint==3.3.9
+ pylint_junit==0.3.5
  pyodbc==5.3.0
  pysftp==0.2.9
  pytest-cov==7.1.0
@@ -73,28 +81,30 @@
  sqlparse==0.5.5
  termcolor==3.1.0
  tomli==2.4.1
+ tomlkit==0.15.0
  typing_extensions==4.15.0
  tzdata==2026.1
  urllib3==1.26.18
  virtualenv==21.2.4
  vspc-config-utils==3.5.1
  vspc-respaldo-logs==2.5.0
+ zipp==3.23.1
 
-2026-05-19 10:44:18 - [INFO] - Inicializando Ejecución de Orquestador
-2026-05-19 10:44:18 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
-2026-05-19 10:44:18 - [INFO] - Inicia la ejecucion de la tarea Comprobante
-2026-05-19 10:44:18 - [INFO] - ------------------------------------------------
-2026-05-19 10:44:18 - [INFO] - Ejecutando Paso ** Comprobante **
-2026-05-19 10:44:18 - [INFO] - Se agregaron 9 consultas al plan de ejecucion
-2026-05-19 10:44:18 - [INFO] - Inicia la ejecucion de la tarea cargar_configuracion
-2026-05-19 10:44:18 - [INFO] - Finalizó la ejecucion de la tarea cargar_configuracion, duracion: 00:00.0
-2026-05-19 10:44:18 - [INFO] - Inicia la ejecucion de la tarea actualizar_fechas
-2026-05-19 10:44:18 - [INFO] - Finalizó la ejecucion de la tarea actualizar_fechas, duracion: 00:00.0
-2026-05-19 10:44:18 - [INFO] - Inicia la ejecucion de la tarea extract_comun_usos
-2026-05-19 10:44:18 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/usos.sql
-2026-05-19 10:44:18 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
-2026-05-19 10:44:18 - [INFO] - Transcurrido: 1779205458, Tiempo de Refresco = 1000
-2026-05-19 10:44:19 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:40 - [INFO] - Inicializando Ejecución de Orquestador
+2026-05-19 15:13:40 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 15:13:40 - [INFO] - Inicia la ejecucion de la tarea Comprobante
+2026-05-19 15:13:40 - [INFO] - ------------------------------------------------
+2026-05-19 15:13:40 - [INFO] - Ejecutando Paso ** Comprobante **
+2026-05-19 15:13:40 - [INFO] - Se agregaron 9 consultas al plan de ejecucion
+2026-05-19 15:13:40 - [INFO] - Inicia la ejecucion de la tarea cargar_configuracion
+2026-05-19 15:13:40 - [INFO] - Finalizó la ejecucion de la tarea cargar_configuracion, duracion: 00:00.0
+2026-05-19 15:13:40 - [INFO] - Inicia la ejecucion de la tarea actualizar_fechas
+2026-05-19 15:13:40 - [INFO] - Finalizó la ejecucion de la tarea actualizar_fechas, duracion: 00:00.0
+2026-05-19 15:13:40 - [INFO] - Inicia la ejecucion de la tarea extract_comun_usos
+2026-05-19 15:13:40 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/usos.sql
+2026-05-19 15:13:40 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 15:13:40 - [INFO] - Transcurrido: 1779221620, Tiempo de Refresco = 1000
+2026-05-19 15:13:41 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #1
@@ -120,19 +130,19 @@ INSERT OVERWRITE TABLE s_productos.conc_transporte_temp_pagos_cta_banco PARTITIO
                     AND TREHUFEP = 20260518
                     AND year = 2026 AND ingestion_month=5 AND ingestion_day=19 AND ingestion_year=2026
             );
-2026-05-19 10:44:20 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.0
-2026-05-19 10:44:20 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:42 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.7
+2026-05-19 15:13:42 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #2
 -- ==============================
 COMPUTE STATS s_productos.conc_transporte_temp_pagos_cta_banco;
-2026-05-19 10:44:21 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.9
-2026-05-19 10:44:21 - [INFO] - Finalizó la ejecucion de la tarea extract_comun_usos, duracion: 00:03.2
-2026-05-19 10:44:21 - [INFO] - Inicia la ejecucion de la tarea extract_info_usos
-2026-05-19 10:44:21 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/usos_comprobante.sql
-2026-05-19 10:44:21 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
-2026-05-19 10:44:21 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:43 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.9
+2026-05-19 15:13:43 - [INFO] - Finalizó la ejecucion de la tarea extract_comun_usos, duracion: 00:03.2
+2026-05-19 15:13:43 - [INFO] - Inicia la ejecucion de la tarea extract_info_usos
+2026-05-19 15:13:43 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/usos_comprobante.sql
+2026-05-19 15:13:43 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 15:13:43 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #3
@@ -208,7 +218,7 @@ WITH BASE AS (
                                                         AND C.month=5 
                                                         AND C.day=19
             )
-            INSERT OVERWRITE TABLE s_productos.comprobantes_conc_transporte PARTITION(ingestion_year='2026', ingestion_month='5') (
+            INSERT OVERWRITE TABLE s_productos.comprobantes_conc_transporte PARTITION(ingestion_year='2026', ingestion_month='5', ingestion_day = '19') (
                 SELECT 
                         origen, 
                         fecha_proceso, 
@@ -221,31 +231,30 @@ WITH BASE AS (
                         tarjeta_transporte,
                         codigo_trx,
                         valor,
-                        descripcion,
-                        '19' AS ingestion_day
+                        descripcion
                 FROM MDM_INFO
             );
-2026-05-19 10:44:26 - [INFO] - Finalizó la ejecucion del query, duracion: 00:05.2
-2026-05-19 10:44:26 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:45 - [INFO] - Finalizó la ejecucion del query, duracion: 00:02.0
+2026-05-19 15:13:45 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #4
 -- ==============================
 COMPUTE INCREMENTAL STATS s_productos.comprobantes_conc_transporte;
-2026-05-19 10:44:27 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.5
-2026-05-19 10:44:27 - [INFO] - Finalizó la ejecucion de la tarea extract_info_usos, duracion: 00:06.0
-2026-05-19 10:44:27 - [INFO] - Inicia la ejecucion de la tarea validar_calidad_usos
-2026-05-19 10:44:27 - [INFO] - Validando calidad de usos
-2026-05-19 10:44:27 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/verificar_calidad.sql
-2026-05-19 10:44:27 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:27 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:27 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:46 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.5
+2026-05-19 15:13:46 - [INFO] - Finalizó la ejecucion de la tarea extract_info_usos, duracion: 00:02.8
+2026-05-19 15:13:46 - [INFO] - Inicia la ejecucion de la tarea validar_calidad_usos
+2026-05-19 15:13:46 - [INFO] - Validando calidad de usos
+2026-05-19 15:13:46 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/verificar_calidad.sql
+2026-05-19 15:13:46 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:13:46 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:13:46 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #5
 -- ==============================
 SELECT 
-                origen, 
+                        origen, 
                         fecha_proceso, 
                         fecha_trx, 
                         fecha_contable, 
@@ -257,23 +266,24 @@ SELECT
                         codigo_trx,
                         valor,
                         descripcion,
-                        2026 AS ingestion_year,
-                        5 AS ingestion_month,
-                        19 AS ingestion_day
+                        ingestion_year,
+                        ingestion_month,
+                        ingestion_day
                     FROM s_productos.comprobantes_conc_transporte
-            WHERE documento = '0' or documento = NULL OR
-                nro_cuenta = '0' or nro_cuenta = NULL;
-2026-05-19 10:44:28 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.0
-2026-05-19 10:44:28 - [INFO] - 0 filas, 15 columnas, 00:00.7 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
-2026-05-19 10:44:28 - [INFO] - Imprimiendo DataFrame calidad_20260519.xlsx
-2026-05-19 10:44:28 - [INFO] - Ruta de dataframe C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/debug\calidad_20260519.xlsx
-2026-05-19 10:44:28 - [INFO] - La calidad de la data es correcta
-2026-05-19 10:44:28 - [INFO] - Finalizó la ejecucion de la tarea validar_calidad_usos, duracion: 00:01.1
-2026-05-19 10:44:28 - [INFO] - Inicia la ejecucion de la tarea control_comprobante_acumulado
-2026-05-19 10:44:28 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/comprobante_validar.sql
-2026-05-19 10:44:28 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:28 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:28 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            WHERE (documento = '0' or documento = NULL) OR
+                (nro_cuenta = '0' or nro_cuenta = NULL) AND
+                ingestion_year = '2026' AND ingestion_month = '5' AND ingestion_day = '19';
+2026-05-19 15:13:47 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.0
+2026-05-19 15:13:47 - [INFO] - 0 filas, 15 columnas, 00:00.6 consultando, 00:00.2 descargando, 00:00.0 convirtiendo
+2026-05-19 15:13:47 - [INFO] - Imprimiendo DataFrame calidad_20260519.xlsx
+2026-05-19 15:13:47 - [INFO] - Ruta de dataframe C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/debug\calidad_20260519.xlsx
+2026-05-19 15:13:47 - [INFO] - La calidad de la data es correcta
+2026-05-19 15:13:47 - [INFO] - Finalizó la ejecucion de la tarea validar_calidad_usos, duracion: 00:01.1
+2026-05-19 15:13:47 - [INFO] - Inicia la ejecucion de la tarea control_comprobante_acumulado
+2026-05-19 15:13:47 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/comprobante_validar.sql
+2026-05-19 15:13:47 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:13:47 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:13:47 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #6
@@ -293,13 +303,13 @@ SELECT
                 AND gntrcd = '2'
                 AND year = 2026 
                 AND month =5;
-2026-05-19 10:44:29 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.0
-2026-05-19 10:44:29 - [INFO] - 0 filas, 6 columnas, 00:00.7 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
-2026-05-19 10:44:29 - [INFO] - No se encontraron comprobantes para la fecha 20260518, retrocediendo fecha
-2026-05-19 10:44:29 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/comprobante_validar.sql
-2026-05-19 10:44:29 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:29 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:29 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:48 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.7
+2026-05-19 15:13:48 - [INFO] - 0 filas, 6 columnas, 00:00.4 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
+2026-05-19 15:13:48 - [INFO] - No se encontraron comprobantes para la fecha 20260518, retrocediendo fecha
+2026-05-19 15:13:48 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/comprobante_validar.sql
+2026-05-19 15:13:48 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:13:48 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:13:48 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #7
@@ -319,22 +329,22 @@ SELECT
                 AND gntrcd = '2'
                 AND year = 2026 
                 AND month =5;
-2026-05-19 10:44:31 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.5
-2026-05-19 10:44:31 - [INFO] - 2 filas, 6 columnas, 00:01.0 consultando, 00:00.2 descargando, 00:00.0 convirtiendo
-2026-05-19 10:44:31 - [INFO] - ultimo comprobante con saldo diferente de cero, su monto fue de: 0    15000
+2026-05-19 15:13:49 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.0
+2026-05-19 15:13:49 - [INFO] - 2 filas, 6 columnas, 00:00.5 consultando, 00:00.3 descargando, 00:00.0 convirtiendo
+2026-05-19 15:13:49 - [INFO] - ultimo comprobante con saldo diferente de cero, su monto fue de: 0    15000
 1    15000
 Name: gntram, dtype: object
-2026-05-19 10:44:31 - [INFO] - Finalizó la ejecucion de la tarea control_comprobante_acumulado, duracion: 00:02.6
-2026-05-19 10:44:31 - [INFO] - Inicia la ejecucion de la tarea consultar_comprobantes_pasados
-2026-05-19 10:44:31 - [INFO] - Realizando la consulta de comprobantes desde el dia 20260517
-2026-05-19 10:44:31 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/comprobantes_acumulados_pasados.sql
-2026-05-19 10:44:31 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
-2026-05-19 10:44:31 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:49 - [INFO] - Finalizó la ejecucion de la tarea control_comprobante_acumulado, duracion: 00:01.9
+2026-05-19 15:13:49 - [INFO] - Inicia la ejecucion de la tarea consultar_comprobantes_pasados
+2026-05-19 15:13:49 - [INFO] - Realizando la consulta de comprobantes desde el dia 20260517
+2026-05-19 15:13:49 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/comprobantes_acumulados_pasados.sql
+2026-05-19 15:13:49 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 15:13:49 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #8
 -- ==============================
-INSERT INTO s_productos.comprobantes_conc_transporte PARTITION (ingestion_year='2026', ingestion_month='5')(
+INSERT INTO s_productos.comprobantes_conc_transporte PARTITION (ingestion_year='2026', ingestion_month='5', ingestion_day='19')(
             SELECT 
                     origen, 
                     fecha_proceso, 
@@ -347,8 +357,7 @@ INSERT INTO s_productos.comprobantes_conc_transporte PARTITION (ingestion_year='
                     tarjeta_transporte,
                     codigo_trx,
                     valor,
-                    descripcion,
-                    '19' AS ingestion_day
+                    descripcion
             FROM s_productos.comprobantes_conc_transporte
             WHERE CONCAT(
                     ingestion_year,
@@ -363,20 +372,20 @@ INSERT INTO s_productos.comprobantes_conc_transporte PARTITION (ingestion_year='
                     AND ingestion_year = '2026' 
                     AND ingestion_month = '5'
             );
-2026-05-19 10:44:32 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.6
-2026-05-19 10:44:32 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:49 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.6
+2026-05-19 15:13:49 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #9
 -- ==============================
 COMPUTE INCREMENTAL STATS s_productos.comprobantes_conc_transporte;
-2026-05-19 10:44:32 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.6
-2026-05-19 10:44:32 - [INFO] - Finalizó la ejecucion de la tarea consultar_comprobantes_pasados, duracion: 00:01.4
-2026-05-19 10:44:32 - [INFO] - Inicia la ejecucion de la tarea extract_info_depositos
-2026-05-19 10:44:32 - [INFO] - Consultando DTRNP
-2026-05-19 10:44:32 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/dtrnp.sql
-2026-05-19 10:44:32 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
-2026-05-19 10:44:32 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:50 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.5
+2026-05-19 15:13:50 - [INFO] - Finalizó la ejecucion de la tarea consultar_comprobantes_pasados, duracion: 00:01.3
+2026-05-19 15:13:50 - [INFO] - Inicia la ejecucion de la tarea extract_info_depositos
+2026-05-19 15:13:50 - [INFO] - Consultando DTRNP
+2026-05-19 15:13:50 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/dtrnp.sql
+2026-05-19 15:13:50 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 15:13:50 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #10
@@ -412,23 +421,24 @@ INSERT OVERWRITE TABLE s_productos.conc_transporte_temp_depositos PARTITION(inge
                     LEFT JOIN s_productos.fcr_mdm_relacion_cliente_producto AS B ON A.dtacct = B.num_prod
                     LEFT JOIN s_productos.FCR_MDM_LLAVERO_CLIENTES AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
                     LEFT JOIN s_productos.fcr_mdm_datos_generales_clientes AS D ON C.llave_mdm = D.llave_mdm
-                    WHERE A.dttxcd IN (6071, 6072, 5784, 6075, 5785)
+                    WHERE A.dttxcd IN (6071, 6072, 5784, 6075, 5785) 
+                    AND A.year = 2026 AND A.month= 5 AND A.day=19
                     AND A.DTPSDT = 20260518
                     AND A.dtamt <> 0
             );
-2026-05-19 10:44:34 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.3
-2026-05-19 10:44:34 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:51 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.8
+2026-05-19 15:13:51 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #11
 -- ==============================
 COMPUTE INCREMENTAL STATS s_productos.conc_transporte_temp_depositos
-2026-05-19 10:44:34 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.4
-2026-05-19 10:44:34 - [INFO] - DTRNP ejecutado exitosamente
-2026-05-19 10:44:34 - [INFO] - Consultando DRECO
-2026-05-19 10:44:34 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/dreco.sql
-2026-05-19 10:44:34 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
-2026-05-19 10:44:34 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:51 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.4
+2026-05-19 15:13:52 - [INFO] - DTRNP ejecutado exitosamente
+2026-05-19 15:13:52 - [INFO] - Consultando DRECO
+2026-05-19 15:13:52 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/dreco.sql
+2026-05-19 15:13:52 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 15:13:52 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #12
@@ -456,21 +466,22 @@ INSERT INTO s_productos.conc_transporte_temp_depositos PARTITION(ingestion_year=
                     LEFT JOIN s_productos.fcr_mdm_datos_generales_clientes AS D ON C.llave_mdm = D.llave_mdm
                     WHERE A.drectr IN (2741, 932)
                         AND A.drefee = 20260518
+                        AND A.year = 2026
             );
-2026-05-19 10:44:35 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.9
-2026-05-19 10:44:35 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:53 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.0
+2026-05-19 15:13:53 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #13
 -- ==============================
 COMPUTE INCREMENTAL STATS s_productos.conc_transporte_temp_depositos
-2026-05-19 10:44:36 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.4
-2026-05-19 10:44:36 - [INFO] - DRECO ejecutado exitosamente
-2026-05-19 10:44:36 - [INFO] - Finalizó la ejecucion de la tarea extract_info_depositos, duracion: 00:03.5
-2026-05-19 10:44:36 - [INFO] - Inicia la ejecucion de la tarea marcacion
-2026-05-19 10:44:36 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/marcacion.sql
-2026-05-19 10:44:36 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
-2026-05-19 10:44:36 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:53 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.5
+2026-05-19 15:13:53 - [INFO] - DRECO ejecutado exitosamente
+2026-05-19 15:13:53 - [INFO] - Finalizó la ejecucion de la tarea extract_info_depositos, duracion: 00:03.1
+2026-05-19 15:13:53 - [INFO] - Inicia la ejecucion de la tarea marcacion
+2026-05-19 15:13:53 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/marcacion.sql
+2026-05-19 15:13:53 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 15:13:53 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #14
@@ -556,27 +567,27 @@ WITH USOS_AGRUPADO AS (
                 AND A.nro_cuenta = B.nro_cuenta
                 AND A.tipo_cuenta = B.tipo_cuenta
             );
-2026-05-19 10:44:37 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.2
-2026-05-19 10:44:37 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:55 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.1
+2026-05-19 15:13:55 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #15
 -- ==============================
 COMPUTE INCREMENTAL STATS s_productos.conc_transporte_temp_marcaciones;
-2026-05-19 10:44:38 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.5
-2026-05-19 10:44:38 - [INFO] - Finalizó la ejecucion de la tarea marcacion, duracion: 00:01.9
-2026-05-19 10:44:38 - [INFO] - Paso Comprobante finalizado en 20.08s
-2026-05-19 10:44:38 - [INFO] - Finalizó la ejecucion de la tarea Comprobante, duracion: 00:20.0
-2026-05-19 10:44:38 - [INFO] - Inicia la ejecucion de la tarea SustentacionP
-2026-05-19 10:44:38 - [INFO] - ------------------------------------------------
-2026-05-19 10:44:38 - [INFO] - Ejecutando Paso ** SustentacionP **
-2026-05-19 10:44:38 - [INFO] - Se agregaron 7 consultas al plan de ejecucion
-2026-05-19 10:44:38 - [INFO] - Inicia la ejecucion de la tarea actualizar_fechas
-2026-05-19 10:44:38 - [INFO] - Finalizó la ejecucion de la tarea actualizar_fechas, duracion: 00:00.0
-2026-05-19 10:44:38 - [INFO] - Inicia la ejecucion de la tarea extract_info_usos
-2026-05-19 10:44:38 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/usos.sql
-2026-05-19 10:44:38 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
-2026-05-19 10:44:38 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:55 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.5
+2026-05-19 15:13:55 - [INFO] - Finalizó la ejecucion de la tarea marcacion, duracion: 00:01.8
+2026-05-19 15:13:55 - [INFO] - Paso Comprobante finalizado en 15.59s
+2026-05-19 15:13:55 - [INFO] - Finalizó la ejecucion de la tarea Comprobante, duracion: 00:15.5
+2026-05-19 15:13:55 - [INFO] - Inicia la ejecucion de la tarea SustentacionP
+2026-05-19 15:13:55 - [INFO] - ------------------------------------------------
+2026-05-19 15:13:55 - [INFO] - Ejecutando Paso ** SustentacionP **
+2026-05-19 15:13:55 - [INFO] - Se agregaron 7 consultas al plan de ejecucion
+2026-05-19 15:13:55 - [INFO] - Inicia la ejecucion de la tarea actualizar_fechas
+2026-05-19 15:13:55 - [INFO] - Finalizó la ejecucion de la tarea actualizar_fechas, duracion: 00:00.0
+2026-05-19 15:13:55 - [INFO] - Inicia la ejecucion de la tarea extract_info_usos
+2026-05-19 15:13:55 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/usos.sql
+2026-05-19 15:13:55 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 15:13:55 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #16
@@ -587,8 +598,8 @@ WITH BASE AS (
                     TREHUFEP AS fecha_proceso,
                     TRHUSFEC AS fecha_trx,
                     CASE
-                        WHEN TRHUSCBC = 'P15' THEN '2026-05-18 10:44:11.678902'
-                        WHEN TRHUSCBC = 'B15' THEN '2026-05-18 10:44:11.678902'
+                        WHEN TRHUSCBC = 'P15' THEN '2026-05-18 15:13:32.773630'
+                        WHEN TRHUSCBC = 'B15' THEN '2026-05-18 15:13:32.773630'
                         ELSE '20260518'
                     END AS fecha_contable,
                     CASE
@@ -673,27 +684,27 @@ WITH BASE AS (
                         19 AS ingestion_day
                 FROM MDM_INFO
             );
-2026-05-19 10:44:41 - [INFO] - Finalizó la ejecucion del query, duracion: 00:03.1
-2026-05-19 10:44:41 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:57 - [INFO] - Finalizó la ejecucion del query, duracion: 00:02.2
+2026-05-19 15:13:57 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #17
 -- ==============================
 COMPUTE INCREMENTAL STATS s_productos.conc_transporte_temp_usos_sustentacionP;
-2026-05-19 10:44:42 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.5
-2026-05-19 10:44:42 - [INFO] - Finalizó la ejecucion de la tarea extract_info_usos, duracion: 00:03.9
-2026-05-19 10:44:42 - [INFO] - Inicia la ejecucion de la tarea validar_calidad_usos
-2026-05-19 10:44:42 - [INFO] - Validando calidad de usos
-2026-05-19 10:44:42 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/verificar_calidad.sql
-2026-05-19 10:44:42 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:42 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:42 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:13:58 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.5
+2026-05-19 15:13:58 - [INFO] - Finalizó la ejecucion de la tarea extract_info_usos, duracion: 00:02.9
+2026-05-19 15:13:58 - [INFO] - Inicia la ejecucion de la tarea validar_calidad_usos
+2026-05-19 15:13:58 - [INFO] - Validando calidad de usos
+2026-05-19 15:13:58 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/verificar_calidad.sql
+2026-05-19 15:13:58 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:13:58 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:13:58 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #18
 -- ==============================
 SELECT 
-                origen, 
+                        origen, 
                         fecha_proceso, 
                         fecha_trx, 
                         fecha_contable, 
@@ -705,28 +716,29 @@ SELECT
                         codigo_trx,
                         valor,
                         descripcion,
-                        2026 AS ingestion_year,
-                        5 AS ingestion_month,
-                        19 AS ingestion_day
+                        ingestion_year,
+                        ingestion_month,
+                        ingestion_day
                     FROM s_productos.conc_transporte_temp_usos_sustentacionP
-            WHERE documento = '0' or documento = NULL OR
-                nro_cuenta = '0' or nro_cuenta = NULL;
-2026-05-19 10:44:43 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.8
-2026-05-19 10:44:43 - [INFO] - 0 filas, 15 columnas, 00:00.5 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
-2026-05-19 10:44:43 - [INFO] - Imprimiendo DataFrame calidad_20260519.xlsx
-2026-05-19 10:44:43 - [INFO] - Ruta de dataframe C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/debug\calidad_20260519.xlsx
-2026-05-19 10:44:43 - [INFO] - La calidad de la data es correcta
-2026-05-19 10:44:43 - [INFO] - Finalizó la ejecucion de la tarea validar_calidad_usos, duracion: 00:00.9
-2026-05-19 10:44:43 - [INFO] - Inicia la ejecucion de la tarea extract_info_pagos
-2026-05-19 10:44:43 - [INFO] - Realizando la consulta a pagos
-2026-05-19 10:44:43 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/pagos.sql
-2026-05-19 10:44:43 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:43 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            WHERE (documento = '0' or documento = NULL) OR
+                (nro_cuenta = '0' or nro_cuenta = NULL) AND
+                ingestion_year = 2026 AND ingestion_month = 5 AND ingestion_day = 19;
+2026-05-19 15:14:00 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.3
+2026-05-19 15:14:00 - [INFO] - 0 filas, 15 columnas, 00:01.0 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
+2026-05-19 15:14:00 - [INFO] - Imprimiendo DataFrame calidad_20260519.xlsx
+2026-05-19 15:14:00 - [INFO] - Ruta de dataframe C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/debug\calidad_20260519.xlsx
+2026-05-19 15:14:00 - [INFO] - La calidad de la data es correcta
+2026-05-19 15:14:00 - [INFO] - Finalizó la ejecucion de la tarea validar_calidad_usos, duracion: 00:01.4
+2026-05-19 15:14:00 - [INFO] - Inicia la ejecucion de la tarea extract_info_pagos
+2026-05-19 15:14:00 - [INFO] - Realizando la consulta a pagos
+2026-05-19 15:14:00 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/pagos.sql
+2026-05-19 15:14:00 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:14:00 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #19
 -- ==============================
-INSERT OVERWRITE TABLE s_productos.conc_transporte_temp_pagos PARTITION(ingestion_year, ingestion_month) (
+INSERT OVERWRITE TABLE s_productos.conc_transporte_temp_pagos PARTITION(ingestion_year = 2026, ingestion_month = 5) (
             SELECT
                 CAST(fecha_transmision AS STRING) AS fecha_transmision,
                 CAST(fecha_envio AS STRING) AS fecha_envio,
@@ -741,23 +753,22 @@ INSERT OVERWRITE TABLE s_productos.conc_transporte_temp_pagos PARTITION(ingestio
                 CAST(nro_rastreo AS STRING) AS nro_rastreo,
                 estado_pago,
                 origen,
-                2026 AS ingestion_year, 
-                5 AS ingestion_month, 
                 19 AS ingestion_day
                 FROM s_productos.fcr_pab_transacciones_pagos
             WHERE fecha_transmision = 20260518
               AND nit_originador = '000000890903938'
               AND secuencia_lote in ('a0', 'A0')
+              AND year = 2026 AND month = 5
             );
-2026-05-19 10:44:44 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.1
-2026-05-19 10:44:44 - [INFO] - Pagos ejecutado exitosamente
-2026-05-19 10:44:44 - [INFO] - Finalizó la ejecucion de la tarea extract_info_pagos, duracion: 00:01.2
-2026-05-19 10:44:44 - [INFO] - Inicia la ejecucion de la tarea validar_pagos
-2026-05-19 10:44:44 - [INFO] - Realizando la validacion de pagos
-2026-05-19 10:44:44 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_data_pagos.sql
-2026-05-19 10:44:44 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:44 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:44 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:14:01 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.8
+2026-05-19 15:14:01 - [INFO] - Pagos ejecutado exitosamente
+2026-05-19 15:14:01 - [INFO] - Finalizó la ejecucion de la tarea extract_info_pagos, duracion: 00:00.8
+2026-05-19 15:14:01 - [INFO] - Inicia la ejecucion de la tarea validar_pagos
+2026-05-19 15:14:01 - [INFO] - Realizando la validacion de pagos
+2026-05-19 15:14:01 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_data_pagos.sql
+2026-05-19 15:14:01 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:14:01 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:14:01 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #20
@@ -783,17 +794,15 @@ SELECT
                 WHERE ingestion_year = 2026
                 AND ingestion_month = 5
                 AND ingestion_day = 19
-2026-05-19 10:44:46 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.9
-2026-05-19 10:44:46 - [INFO] - 50 filas, 16 columnas, 00:00.4 consultando, 00:01.3 descargando, 00:00.0 convirtiendo
-2026-05-19 10:44:48 - [INFO] - Correo enviado satisfactoriamente
-2026-05-19 10:44:48 - [INFO] - Reporte enviado exitosamente
-2026-05-19 10:44:48 - [INFO] - Finalizó la ejecucion de la tarea validar_pagos, duracion: 00:03.7
-2026-05-19 10:44:48 - [INFO] - Inicia la ejecucion de la tarea validar_pagos_acumulados
-2026-05-19 10:44:48 - [INFO] - Realizando la validacion de pagos acumulados
-2026-05-19 10:44:48 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_pagos_acumulados.sql
-2026-05-19 10:44:48 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:48 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:48 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:14:01 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.6
+2026-05-19 15:14:01 - [INFO] - 0 filas, 16 columnas, 00:00.3 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
+2026-05-19 15:14:01 - [INFO] - Finalizó la ejecucion de la tarea validar_pagos, duracion: 00:00.6
+2026-05-19 15:14:01 - [INFO] - Inicia la ejecucion de la tarea validar_pagos_acumulados
+2026-05-19 15:14:01 - [INFO] - Realizando la validacion de pagos acumulados
+2026-05-19 15:14:01 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_pagos_acumulados.sql
+2026-05-19 15:14:01 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:14:01 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:14:01 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #21
@@ -808,14 +817,15 @@ SELECT
                 WHERE SUBSTR(gnnoba,1, 4) = 'PETM'
                 AND gntram <> '0'
                 AND gndesc LIKE '%PAGO A EMPRESAS DE TRANSPORTES%'
-                AND gndttr = '20260518';
-2026-05-19 10:44:49 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.7
-2026-05-19 10:44:49 - [INFO] - 0 filas, 5 columnas, 00:00.4 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
-2026-05-19 10:44:49 - [INFO] - No se encontraron pagos para la fecha 20260518, retrocediendo fecha
-2026-05-19 10:44:49 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_pagos_acumulados.sql
-2026-05-19 10:44:49 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:49 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:49 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+                AND gndttr = '20260518'
+                AND year = 2026 AND month = 5;
+2026-05-19 15:14:02 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.8
+2026-05-19 15:14:02 - [INFO] - 0 filas, 5 columnas, 00:00.4 consultando, 00:00.2 descargando, 00:00.0 convirtiendo
+2026-05-19 15:14:02 - [INFO] - No se encontraron pagos para la fecha 20260518, retrocediendo fecha
+2026-05-19 15:14:02 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_pagos_acumulados.sql
+2026-05-19 15:14:02 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:14:02 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:14:02 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #22
@@ -830,14 +840,15 @@ SELECT
                 WHERE SUBSTR(gnnoba,1, 4) = 'PETM'
                 AND gntram <> '0'
                 AND gndesc LIKE '%PAGO A EMPRESAS DE TRANSPORTES%'
-                AND gndttr = '20260517';
-2026-05-19 10:44:50 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.8
-2026-05-19 10:44:50 - [INFO] - 0 filas, 5 columnas, 00:00.5 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
-2026-05-19 10:44:50 - [INFO] - No se encontraron pagos para la fecha 20260517, retrocediendo fecha
-2026-05-19 10:44:50 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_pagos_acumulados.sql
-2026-05-19 10:44:50 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:50 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:50 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+                AND gndttr = '20260517'
+                AND year = 2026 AND month = 5;
+2026-05-19 15:14:03 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.8
+2026-05-19 15:14:03 - [INFO] - 0 filas, 5 columnas, 00:00.5 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
+2026-05-19 15:14:03 - [INFO] - No se encontraron pagos para la fecha 20260517, retrocediendo fecha
+2026-05-19 15:14:03 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_pagos_acumulados.sql
+2026-05-19 15:14:03 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:14:03 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:14:03 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #23
@@ -852,14 +863,15 @@ SELECT
                 WHERE SUBSTR(gnnoba,1, 4) = 'PETM'
                 AND gntram <> '0'
                 AND gndesc LIKE '%PAGO A EMPRESAS DE TRANSPORTES%'
-                AND gndttr = '20260516';
-2026-05-19 10:44:51 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.0
-2026-05-19 10:44:51 - [INFO] - 4 filas, 5 columnas, 00:00.5 consultando, 00:00.2 descargando, 00:00.0 convirtiendo
-2026-05-19 10:44:51 - [INFO] - Última fecha con registros encontrada: 20260516
-2026-05-19 10:44:51 - [INFO] - Adicionando información de pagos desde 20260516
-2026-05-19 10:44:51 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/pagos_acumular.sql
-2026-05-19 10:44:51 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
-2026-05-19 10:44:51 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+                AND gndttr = '20260516'
+                AND year = 2026 AND month = 5;
+2026-05-19 15:14:04 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.0
+2026-05-19 15:14:04 - [INFO] - 4 filas, 5 columnas, 00:00.4 consultando, 00:00.3 descargando, 00:00.0 convirtiendo
+2026-05-19 15:14:04 - [INFO] - Última fecha con registros encontrada: 20260516
+2026-05-19 15:14:04 - [INFO] - Adicionando información de pagos desde 20260516
+2026-05-19 15:14:04 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/pagos_acumular.sql
+2026-05-19 15:14:04 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-19 15:14:04 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #24
@@ -883,61 +895,25 @@ INSERT INTO s_productos.conc_transporte_temp_pagos PARTITION(ingestion_year = 20
                 FROM s_productos.fcr_pab_transacciones_pagos
             WHERE fecha_transmision >= 20260516 AND fecha_transmision < 20260519
               AND nit_originador = '000000890903938'
-              AND secuencia_lote in ('a0', 'A0');
-2026-05-19 10:44:52 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.2
-2026-05-19 10:44:52 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+              AND secuencia_lote in ('a0', 'A0')
+              AND year = 2026 AND month = 5;
+2026-05-19 15:14:05 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.8
+2026-05-19 15:14:05 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #25
 -- ==============================
 COMPUTE STATS s_productos.conc_transporte_temp_pagos;
-2026-05-19 10:44:54 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.5
-2026-05-19 10:44:54 - [INFO] - Hay pagos devueltos, acumulando ultimo pago
-2026-05-19 10:44:54 - [INFO] - Adicionando información de pagos desde 20260515
-2026-05-19 10:44:54 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/pagos_acumular.sql
-2026-05-19 10:44:54 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
-2026-05-19 10:44:54 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:14:06 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.0
+2026-05-19 15:14:06 - [INFO] - Finalizó la ejecucion de la tarea validar_pagos_acumulados, duracion: 00:04.8
+2026-05-19 15:14:06 - [INFO] - Inicia la ejecucion de la tarea extract_info_gldytd
+2026-05-19 15:14:06 - [INFO] - Realizando la consulta al GLDYTD
+2026-05-19 15:14:06 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/contabilidad.sql
+2026-05-19 15:14:06 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:14:06 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
 -- QUERY #26
--- ==============================
-INSERT INTO s_productos.conc_transporte_temp_pagos PARTITION(ingestion_year = 2026, ingestion_month = 5)
-            SELECT
-                CAST(fecha_transmision AS STRING) AS fecha_transmision,
-                CAST(fecha_envio AS STRING) AS fecha_envio,
-                nit_banco,
-                nomb_beneficiario,
-                nro_cta_beneficiario_original,
-                secuencia_lote,
-                nit_originador,
-                cod_respuesta,
-                valor_trx,
-                descripcion_respuesta,
-                cast(nro_rastreo as string) as nro_rastreo,
-                estado_pago,
-                origen,
-                19 AS ingestion_day
-                FROM s_productos.fcr_pab_transacciones_pagos
-            WHERE fecha_transmision >= 20260515 AND fecha_transmision < 20260519
-              AND nit_originador = '000000890903938'
-              AND secuencia_lote in ('a0', 'A0');
-2026-05-19 10:44:55 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.9
-2026-05-19 10:44:55 - [INFO] - Inicia la ejecucion de la siguiente consulta:
-            
--- ==============================
--- QUERY #27
--- ==============================
-COMPUTE STATS s_productos.conc_transporte_temp_pagos;
-2026-05-19 10:44:56 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.3
-2026-05-19 10:44:56 - [INFO] - Finalizó la ejecucion de la tarea validar_pagos_acumulados, duracion: 00:08.3
-2026-05-19 10:44:56 - [INFO] - Inicia la ejecucion de la tarea extract_info_gldytd
-2026-05-19 10:44:56 - [INFO] - Realizando la consulta al GLDYTD
-2026-05-19 10:44:56 - [INFO] - ruta: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/contabilidad.sql
-2026-05-19 10:44:56 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:56 - [INFO] - Inicia la ejecucion de la siguiente consulta:
-            
--- ==============================
--- QUERY #28
 -- ==============================
 INSERT OVERWRITE TABLE s_productos.conc_transporte_temp_contabilidad PARTITION(ingestion_year=2026, ingestion_month=5) (
             SELECT
@@ -955,44 +931,44 @@ INSERT OVERWRITE TABLE s_productos.conc_transporte_temp_contabilidad PARTITION(i
                 and year = 2026 
                 and month = 5
             GROUP BY fecha_efectva, fecha_contable, nro_cuenta, record, descripcion, naturaleza, ingestion_day);
-2026-05-19 10:44:57 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.0
-2026-05-19 10:44:57 - [INFO] - GLDYTD ejecutado exitosamente
-2026-05-19 10:44:57 - [INFO] - Finalizó la ejecucion de la tarea extract_info_gldytd, duracion: 00:01.1
-2026-05-19 10:44:57 - [INFO] - Paso SustentacionP finalizado en 19.49s
-2026-05-19 10:44:57 - [INFO] - Finalizó la ejecucion de la tarea SustentacionP, duracion: 00:19.5
-2026-05-19 10:44:57 - [INFO] - Registro de la Ejecución: {'nomb_paquete': 'an0010001_conc_transportes', 'nomb_proceso': 'an0010001-conc-transportes', 'fecha_inicio': 20260519, 'hora_inicio': '10:44:18', 'fecha_fin': 20260519, 'hora_fin': '10:44:57', 'duracion': 39.63, 'estado_fin': 'OK', 'texto_fin': 'Correcto'}
-2026-05-19 10:44:57 - [INFO] - ------------------------------------------------
-2026-05-19 10:44:57 - [INFO] - Finalizó Orquestador Satisfactoriamente
-2026-05-19 10:44:57 - [INFO] - Duración Total en 39.63s
-2026-05-19 10:44:57 - [INFO] - ------------------------------------------------
-2026-05-19 10:44:57 - [INFO] - Se detectó que zona_p y zona_r son iguales ('proceso_enmascarado'). Para evitar conflictos, la tabla temporal se renombró automáticamente de 'conctranspor_logs_transportes' a 'conctranspor_logs_transportes_temp'.
-2026-05-19 10:44:58 - [INFO] - ------------------------------------------------
-2026-05-19 10:44:58 - [INFO] - Inicia Respaldo de Logs
-2026-05-19 10:44:58 - [INFO] - ------------------------------------------------
-2026-05-19 10:44:58 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:58 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:14:07 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.1
+2026-05-19 15:14:07 - [INFO] - GLDYTD ejecutado exitosamente
+2026-05-19 15:14:07 - [INFO] - Finalizó la ejecucion de la tarea extract_info_gldytd, duracion: 00:01.1
+2026-05-19 15:14:07 - [INFO] - Paso SustentacionP finalizado en 12.06s
+2026-05-19 15:14:07 - [INFO] - Finalizó la ejecucion de la tarea SustentacionP, duracion: 00:12.0
+2026-05-19 15:14:07 - [INFO] - Registro de la Ejecución: {'nomb_paquete': 'an0010001_conc_transportes', 'nomb_proceso': 'an0010001-conc-transportes', 'fecha_inicio': 20260519, 'hora_inicio': '15:13:40', 'fecha_fin': 20260519, 'hora_fin': '15:14:07', 'duracion': 27.68, 'estado_fin': 'OK', 'texto_fin': 'Correcto'}
+2026-05-19 15:14:07 - [INFO] - ------------------------------------------------
+2026-05-19 15:14:07 - [INFO] - Finalizó Orquestador Satisfactoriamente
+2026-05-19 15:14:07 - [INFO] - Duración Total en 27.77s
+2026-05-19 15:14:07 - [INFO] - ------------------------------------------------
+2026-05-19 15:14:07 - [INFO] - Se detectó que zona_p y zona_r son iguales ('proceso_enmascarado'). Para evitar conflictos, la tabla temporal se renombró automáticamente de 'conctranspor_logs_transportes' a 'conctranspor_logs_transportes_temp'.
+2026-05-19 15:14:07 - [INFO] - ------------------------------------------------
+2026-05-19 15:14:07 - [INFO] - Inicia Respaldo de Logs
+2026-05-19 15:14:07 - [INFO] - ------------------------------------------------
+2026-05-19 15:14:07 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:14:07 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
--- QUERY #29
+-- QUERY #27
 -- ==============================
 use s_productos;
-2026-05-19 10:44:58 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.4
-2026-05-19 10:44:58 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
-2026-05-19 10:44:58 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+2026-05-19 15:14:08 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.3
+2026-05-19 15:14:08 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-19 15:14:08 - [INFO] - Inicia la ejecucion de la siguiente consulta:
             
 -- ==============================
--- QUERY #30
+-- QUERY #28
 -- ==============================
 show tables;
-2026-05-19 10:44:59 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.9
-2026-05-19 10:44:59 - [INFO] - 165 filas, 1 columnas, 00:00.4 consultando, 00:00.3 descargando, 00:00.0 convirtiendo
-2026-05-19 10:44:59 - [INFO] - --------------------------------------------------
-2026-05-19 10:44:59 - [INFO] - ORQUESTADOR
-2026-05-19 10:44:59 - [INFO] - --------------------------------------------------
-2026-05-19 10:44:59 - [INFO] - Guardado logs en: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\logs\20260519_104459_orquestador.log
-2026-05-19 10:44:59 - [INFO] - ------------------------------------------------
-2026-05-19 10:44:59 - [INFO] - Inicia envío de correos
-2026-05-19 10:44:59 - [INFO] - ------------------------------------------------
-2026-05-19 10:44:59 - [INFO] - Parámetros de Envío de Correo configurados desde config.json: activar=True, enviar_automatico=False
-2026-05-19 10:44:59 - [INFO] - La instancia 1 (Master_val) está desactivada y será omitida
-2026-05-19 10:44:59 - [INFO] - Instancia Respaldo_logs agregada correctamente
+2026-05-19 15:14:09 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.0
+2026-05-19 15:14:09 - [INFO] - 165 filas, 1 columnas, 00:00.5 consultando, 00:00.3 descargando, 00:00.0 convirtiendo
+2026-05-19 15:14:09 - [INFO] - --------------------------------------------------
+2026-05-19 15:14:09 - [INFO] - ORQUESTADOR
+2026-05-19 15:14:09 - [INFO] - --------------------------------------------------
+2026-05-19 15:14:09 - [INFO] - Guardado logs en: C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\logs\20260519_151409_orquestador.log
+2026-05-19 15:14:09 - [INFO] - ------------------------------------------------
+2026-05-19 15:14:09 - [INFO] - Inicia envío de correos
+2026-05-19 15:14:09 - [INFO] - ------------------------------------------------
+2026-05-19 15:14:09 - [INFO] - Parámetros de Envío de Correo configurados desde config.json: activar=True, enviar_automatico=False
+2026-05-19 15:14:09 - [INFO] - La instancia 1 (Master_val) está desactivada y será omitida
+2026-05-19 15:14:09 - [INFO] - Instancia Respaldo_logs agregada correctamente

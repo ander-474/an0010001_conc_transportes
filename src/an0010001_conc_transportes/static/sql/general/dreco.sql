@@ -25,6 +25,8 @@ SELECT 'dreco' AS origen,
         LEFT JOIN {zn_rf}.{datos_generales} AS D ON C.llave_mdm = D.llave_mdm
         WHERE A.drectr IN (2741, 932)
             AND A.drefee = {fecha_ayer}
+            AND A.year = {year}
+            
 
 );
 
