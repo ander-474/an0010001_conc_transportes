@@ -215,36 +215,41 @@ STORED AS PARQUET;
 
 -- para guardar la contabilidad:
 CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_contabilidad (
-
     fecha_efectiva STRING COMMENT 'Fecha efectiva de la transacción (gndten)',
-
     fecha_contable STRING COMMENT 'Fecha contable del registro (gndttr)',
-
     nro_cuenta STRING COMMENT 'Número de la cuenta SAP (gnnoac)',
-
     record STRING COMMENT 'Campo de registro/referencia (gnnoba)',
-
     valor DOUBLE COMMENT 'Valor acumulado de la transacción (gntram)',
-
     descripcion STRING COMMENT 'Descripción del movimiento SAP (gndesc)',
-
     naturaleza STRING COMMENT 'Naturaleza del movimiento / código de registro (gntrcd)',
     ingestion_day INT COMMENT 'Día lógico de partición'
-
 )
 
 PARTITIONED BY (
-
     ingestion_year INT COMMENT 'Año lógico de partición',
-
     ingestion_month INT COMMENT 'Mes lógico de partición'
-
-   
-
 )
-
 COMMENT 'Tabla temporal de contabilidad para conciliación de transporte'
+STORED AS PARQUET;
 
+--los comprobantes que sube el usuario desde la interfaz
+CREATE TABLE proceso_enmascarado.comprobantes_conc_transporte_manual (
+  tarjeta_td STRING,
+  cedula STRING,
+  empresa STRING,
+  tarjeta_transporte STRING,
+  fecha STRING,
+  valor BIGINT,
+  cod_rechazo INT,
+  descripcion STRING,
+  estado STRING,
+    ingestion_day STRING
+)
+PARTITIONED BY (
+  ingestion_year STRING,
+  ingestion_month STRING
+  
+)
 STORED AS PARQUET;
 
 ```

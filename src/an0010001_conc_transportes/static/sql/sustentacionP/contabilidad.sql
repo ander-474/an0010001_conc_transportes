@@ -1,7 +1,7 @@
 
 INSERT OVERWRITE TABLE {zn_r}.{acroni}_contabilidad PARTITION(ingestion_year={year}, ingestion_month={month}) (
 SELECT
-    GNDTEN AS fecha_efectva,
+    GNDTEN AS fecha_efectiva,
     gndttr AS fecha_contable,
     gnnoac AS nro_cuenta,
     gnnoba AS record,
@@ -14,4 +14,4 @@ WHERE gndttr = '{fecha_ayer}'
     and gnnoac in ('279505328', '168795327')
     and year = {year} --particiones
     and month = {month}
-GROUP BY fecha_efectva, fecha_contable, nro_cuenta, record, descripcion, naturaleza, ingestion_day);
+GROUP BY fecha_efectiva, fecha_contable, nro_cuenta, record, descripcion, naturaleza, ingestion_day);
