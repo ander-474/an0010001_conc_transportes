@@ -13,7 +13,6 @@ SELECT
     descripcion_respuesta,
     nro_rastreo,
     estado_pago,
-    origen,
     {day} AS ingestion_day
     FROM {zn_rf}.{pagos}
 WHERE fecha_transmision >= {fecha_revisar} AND fecha_transmision < {fecha_num}
