@@ -1,8 +1,8 @@
 
 INSERT INTO {zn_r}.{acroni}_pagos PARTITION(ingestion_year = {year}, ingestion_month = {month})
 SELECT
-    CAST(fecha_transmision AS STRING) AS fecha_transmision,
-    CAST(fecha_envio AS STRING) AS fecha_envio,
+    fecha_transmision,
+    fecha_envio,
     nit_banco,
     nomb_beneficiario,
     nro_cta_beneficiario_original,
@@ -11,7 +11,7 @@ SELECT
     cod_respuesta,
     valor_trx,
     descripcion_respuesta,
-    cast(nro_rastreo as string) as nro_rastreo,
+    nro_rastreo,
     estado_pago,
     origen,
     {day} AS ingestion_day
@@ -22,3 +22,10 @@ WHERE fecha_transmision >= {fecha_revisar} AND fecha_transmision < {fecha_num}
   AND year = {year} AND month = {month};
 
 COMPUTE STATS {zn_r}.{acroni}_pagos;
+
+
+
+
+--EJEMPLO para el 27 de mayo 2026, entonces el rango a consultar el HRE seria
+-- desde el 3 de marzo 2026 hasta el 26 mayo 2026, y todo lo menor al 3 de abril de 2026 se marca como fuera de temporalidad
+--

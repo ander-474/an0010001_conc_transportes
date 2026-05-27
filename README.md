@@ -99,21 +99,21 @@ Para que el pipeline pueda escribir los resultados usando `INSERT OVERWRITE` o `
 ```sql
 
 -- 1. Tabla Temporal de Usos
-CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_pagos_cta_banco_20260512 (
+CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos_cta_banco (
     origen STRING,
-    fecha_proceso STRING,
+    fecha_proceso DECIMAL(8,0),
     fecha_trx STRING,
     fecha_contable STRING,
-    documento STRING,
+    documento DECIMAL(16,0),
     tarjeta_transporte STRING,
     codigo_trx STRING,
-    valor DOUBLE,
+    valor DECIMAL(7,0),
     descripcion STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
 
 -- 2. Tabla Consolidada de Depósitos
-CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_depositos (
+CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_depositos (
     origen STRING,
     fecha_proceso STRING,
     fecha_trx STRING,
@@ -133,25 +133,24 @@ CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_depositos (
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
 
 -- 3. Tabla de Pagos Procesados
-CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_pagos (
-    fecha_transmision STRING,
-    fecha_envio STRING,
+CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos (
+    fecha_transmision BIGINT,
+    fecha_envio BIGINT,
     nit_banco STRING,
     nomb_beneficiario STRING,
     nro_cta_beneficiario_original STRING,
     secuencia_lote STRING,
     nit_originador STRING,
     cod_respuesta STRING,
-    valor_trx DOUBLE,
+    valor_trx DECIMAL(18,2),
     descripcion_respuesta STRING,
-    nro_rastreo STRING,
+    nro_rastreo BIGINT,
     estado_pago STRING,
-    origen STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
 
 -- 4. Tabla Usos Sustentación
-CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_usos_sustentacionP (
+CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_usos_sustentacionP (
     origen STRING, 
     fecha_proceso STRING, 
     fecha_trx STRING, 
@@ -168,7 +167,7 @@ CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_usos_sustent
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
 
 -- 5. Tabla de Marcación / Conciliación
-CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_marcaciones (
+CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     origen STRING,
     fecha_proceso STRING,
     fecha_trx STRING,
@@ -191,7 +190,7 @@ CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_marcaciones 
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
 
 -- 6. TABLA DONDE SE ALMACENAN LOS COMBROBANTES QUE ARROJA LA CONCILIACIÓN
-CREATE TABLE IF NOT EXISTS {zn_r}.comprobantes_conc_transporte (
+CREATE TABLE IF NOT EXISTS proceso.comprobantes_conc_transporte (
     origen STRING,
     fecha_proceso STRING,
     fecha_trx STRING,
@@ -214,12 +213,12 @@ STORED AS PARQUET;
 
 
 -- para guardar la contabilidad:
-CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_contabilidad (
-    fecha_efectiva STRING COMMENT 'Fecha efectiva de la transacción (gndten)',
-    fecha_contable STRING COMMENT 'Fecha contable del registro (gndttr)',
-    nro_cuenta STRING COMMENT 'Número de la cuenta SAP (gnnoac)',
+CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_contabilidad (
+    fecha_efectiva DECIMAL(8,0) COMMENT 'Fecha efectiva de la transacción (gndten)',
+    fecha_contable DECIMAL(8,0) COMMENT 'Fecha contable del registro (gndttr)',
+    nro_cuenta DECIMAL(12,0) COMMENT 'Número de la cuenta SAP (gnnoac)',
     record STRING COMMENT 'Campo de registro/referencia (gnnoba)',
-    valor DOUBLE COMMENT 'Valor acumulado de la transacción (gntram)',
+    valor DECIMAL(15,2) COMMENT 'Valor acumulado de la transacción (gntram)',
     descripcion STRING COMMENT 'Descripción del movimiento SAP (gndesc)',
     naturaleza STRING COMMENT 'Naturaleza del movimiento / código de registro (gntrcd)',
     ingestion_day INT COMMENT 'Día lógico de partición'
@@ -233,7 +232,7 @@ COMMENT 'Tabla temporal de contabilidad para conciliación de transporte'
 STORED AS PARQUET;
 
 --los comprobantes que sube el usuario desde la interfaz
-CREATE TABLE proceso_enmascarado.comprobantes_conc_transporte_manual (
+CREATE TABLE proceso.comprobantes_conc_transporte_manual (
   tarjeta_td STRING,
   cedula STRING,
   empresa STRING,
@@ -243,6 +242,7 @@ CREATE TABLE proceso_enmascarado.comprobantes_conc_transporte_manual (
   cod_rechazo INT,
   descripcion STRING,
   estado STRING,
+  naturaleza INT,
     ingestion_day STRING
 )
 PARTITIONED BY (

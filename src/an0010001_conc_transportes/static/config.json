@@ -3,8 +3,8 @@
         "cdp_endpoint": "https://bancolombia-de-prd03-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-de-prd03/cdp-proxy-ldap",
         "useSparky": true,
         "nube": true,
-        "dsn": "impala-prod-cdppc",
-        "username": "jhagalea",
+        "dsn": "impala-prod-cdp",
+        "username": "campatin",
         "logs_calendarizacion": {
             "compilacion": {
                 "porcentaje_limit": 5,
@@ -17,8 +17,8 @@
         "parametros_lz": {
             "nom_proyecto": "an0010001-conc-transportes",
             "indice": "conctranspor",
-            "enmascarado": true,
-            "debug": true,
+            "enmascarado": false,
+            "debug": false,
             "acroni": "conc_transporte_temp",
             "zonas": {
                 "enmas": {
@@ -33,21 +33,21 @@
                     "zn_sp": "s_productos",
                     "zn_sc": "s_canales",
                     "zn_saf": "S_APOYO_FINANCIERO",
-                    "zn_r": "resultados_vspc_medios_de_pago",
+                    "zn_r": "proceso",
                     "zn_rf": "resultados_fcr",
                     "zn_p": "proceso"
                 }
             },
             "tablas": {
                 "usos": "MAT_MATLIBRAMD_MATFFTRHUS",
-                "dtrnp": "BVD_VISIONR_DTRNP",
+                "dtrnp": "BVD_VISIONRY_DTRNP",
                 "dreco": "BVD_VISIONR_DRECO",
                 "dbar": "BVD_VISIONR_DBAR",
                 "mae": "MAT_MATLIBRAMD_MATFFTRMAE",
                 "rec": "MAT_MATLIBRAMD_MATFFTRREC",
                 "mor": "MAT_MATLIBRAMD_MATFFTRMOR",
                 "tarj": "CAB_CABLIBRAMD_CABFFTARJ",
-                "gldytd": "CCSAP_VISIONR_GLDYTD",
+                "gldytd": "bks_ccsap_visionr_gldytd",
                 "pagos": "fcr_pab_transacciones_pagos",
                 "llavero": "FCR_MDM_LLAVERO_CLIENTES",
                 "datos_generales": "fcr_mdm_datos_generales_clientes",
@@ -57,10 +57,10 @@
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
             },
-            "fecha_num": 20260521,
+            "fecha_num": 20260522,
             "year": 2026,
             "month": 5,
-            "day": 21
+            "day": 22
         },
         "maestro": {
             "activar": false,

@@ -2,8 +2,8 @@
 
 INSERT OVERWRITE TABLE {zn_r}.{acroni}_pagos PARTITION(ingestion_year = {year}, ingestion_month = {month}) (
 SELECT
-    CAST(fecha_transmision AS STRING) AS fecha_transmision,
-    CAST(fecha_envio AS STRING) AS fecha_envio,
+    fecha_transmision,
+    fecha_envio,
     nit_banco,
     nomb_beneficiario,
     nro_cta_beneficiario_original,
@@ -12,9 +12,8 @@ SELECT
     cod_respuesta,
     valor_trx,
     descripcion_respuesta,
-    CAST(nro_rastreo AS STRING) AS nro_rastreo,
+    nro_rastreo,
     estado_pago,
-    origen,
     {day} AS ingestion_day
     FROM {zn_rf}.{pagos}
 WHERE fecha_transmision = {fecha_ayer}
