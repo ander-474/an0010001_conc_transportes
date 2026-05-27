@@ -218,7 +218,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_contabilidad (
     fecha_contable DECIMAL(8,0) COMMENT 'Fecha contable del registro (gndttr)',
     nro_cuenta DECIMAL(12,0) COMMENT 'Número de la cuenta SAP (gnnoac)',
     record STRING COMMENT 'Campo de registro/referencia (gnnoba)',
-    valor DECIMAL(15,2) COMMENT 'Valor acumulado de la transacción (gntram)',
+    valor DOUBLE COMMENT 'Valor acumulado de la transacción (gntram)',
     descripcion STRING COMMENT 'Descripción del movimiento SAP (gndesc)',
     naturaleza STRING COMMENT 'Naturaleza del movimiento / código de registro (gntrcd)',
     ingestion_day INT COMMENT 'Día lógico de partición'

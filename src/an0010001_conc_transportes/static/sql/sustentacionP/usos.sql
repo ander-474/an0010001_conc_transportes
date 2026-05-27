@@ -78,7 +78,7 @@ MDM_INFO AS (
     LEFT JOIN {zn_sp}.{mae} AS B ON A.tarjeta_transporte = B.TRNROTJT
                                 AND A.codigo_trx = B.TRCODEMP
                                 AND B.TRUSER02 = 'A'
-                                AND B.year = {year} AND B.ingestion_month={month} AND B.ingestion_day={day} AND B.ingestion_year={year} AND B.month={month}
+                                AND B.year = {year} AND B.ingestion_day={day} AND B.month={month}
 
     
     --Validaciones calidad de datos

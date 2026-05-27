@@ -7,7 +7,7 @@ SELECT
     gnnoba AS record,
     SUM(gntram) AS valor,
     gndesc AS descripcion,
-    GNTRCD AS naturaleza,
+    cast(GNTRCD as string) AS naturaleza,
     {day} AS ingestion_day
 FROM {zn_saf}.{gldytd}
 WHERE gndttr = {fecha_ayer}
