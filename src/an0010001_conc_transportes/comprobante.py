@@ -1,6 +1,6 @@
 from an0010001_conc_transportes.conciliador import Conciliador
-from datetime import timedelta, date, datetime
-import pandas as pd
+from datetime import timedelta, date
+
 
 
 class Comprobante(Conciliador):
