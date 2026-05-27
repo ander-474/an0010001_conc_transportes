@@ -28,8 +28,17 @@ SELECT 'dtrnp' AS origen,
         {day} AS ingestion_day
         FROM {zn_sp}.{dtrnp} AS A
         LEFT JOIN {zn_rf}.{relacion_c_p} AS B ON A.dtacct = B.num_prod
+                                             AND D.year = {year} 
+                                             AND D.month={month}
+                                             AND D.day={day}
         LEFT JOIN {zn_rf}.{llavero} AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
+                                             AND D.year = {year} 
+                                             AND D.month={month}
+                                             AND D.day={day}
         LEFT JOIN {zn_rf}.{datos_generales} AS D ON C.llave_mdm = D.llave_mdm
+                                             AND D.year = {year} 
+                                             AND D.month={month}
+                                             AND D.day={day}
         WHERE A.dttxcd IN (6071, 6072, 5784, 6075, 5785) 
         AND A.year = {year} AND A.month= {month} AND A.day={day}
         AND A.DTPSDT = {fecha_ayer}

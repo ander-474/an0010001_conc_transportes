@@ -84,10 +84,6 @@ MDM_INFO AS (
                                     AND B.TRNROCTA IS NULL
                                     AND B2.TRUSER02 = 'A'
                                     AND B2.year = {year} AND B2.ingestion_month={month} AND B2.ingestion_day={day} AND B2.ingestion_year={year} AND B2.month={month}
-
-
-    --sacamos el numero de documento
-
     LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(A.documento AS STRING) = C.numero_id
                                             AND C.year = {year} 
                                             AND C.month={month} 

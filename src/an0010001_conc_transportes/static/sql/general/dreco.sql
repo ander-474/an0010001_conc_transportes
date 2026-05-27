@@ -30,8 +30,17 @@ SELECT 'dreco' AS origen,
         {day} AS ingestion_day
         FROM {zn_sp}.{dreco} AS A
         LEFT JOIN {zn_rf}.{relacion_c_p} AS B ON A.drenct = B.num_prod
+                                             AND D.year = {year} 
+                                             AND D.month={month}
+                                             AND D.day={day}
         LEFT JOIN {zn_rf}.{llavero} AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
+                                             AND D.year = {year} 
+                                             AND D.month={month}
+                                             AND D.day={day}
         LEFT JOIN {zn_rf}.{datos_generales} AS D ON C.llave_mdm = D.llave_mdm
+                                                AND D.year = {year} 
+                                                AND D.month={month}
+                                                AND D.day={day}
         WHERE A.drectr IN (2741, 932)
             AND A.drefee = {fecha_ayer}
             AND A.year = {year}
