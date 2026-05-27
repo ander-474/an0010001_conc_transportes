@@ -63,7 +63,7 @@ class Scheduler():
         fechas = {
             "fecha_pereira": fecha_pereira.strftime("%Y%m%d"), 
             "fecha_otras": fecha_otras.strftime("%Y%m%d"), 
-            "fecha_ayer": fecha_ayer.strftime("%Y%m%d"), 
+            "fecha_ayer": fecha_ayer, 
             "fecha_contable_pereira": fecha_pereira_contable, 
             "fecha_contable_bogota": fecha_contable_bogota,
             "fecha_bogota": fecha_bogota.strftime("%Y%m%d"),

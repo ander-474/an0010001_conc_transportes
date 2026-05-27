@@ -11,7 +11,6 @@ SELECT
     descripcion_respuesta,
     nro_rastreo,
     estado_pago,
-    origen,
     ingestion_year, 
     ingestion_month, 
     ingestion_day

@@ -17,6 +17,10 @@ class Comprobante(Conciliador):
     
     def actualizar_fechas(self):
         fechas =self.scheduler.fn_fechas_sustentacion()
+        fechas["year_ayer"] = fechas["fecha_ayer"].year
+        fechas["month_ayer"] = fechas["fecha_ayer"].month
+        fechas["day_ayer"] = fechas["fecha_ayer"].day
+        fechas["fecha_ayer"] = fechas["fecha_ayer"].strftime("%Y%m%d")
         self.params.update(fechas)
         self.setPayload(self.params)
 

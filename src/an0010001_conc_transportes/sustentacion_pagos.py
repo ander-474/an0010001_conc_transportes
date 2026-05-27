@@ -1,7 +1,7 @@
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from .conciliador import Conciliador
-import pandas as pd
-import os
+
+
 # from utilidades import ConsultarTablas
 # INSERT OVERWRITE TABLE {zona_r}.{t_tabla_temp} PARTITION (year = {year}, month = {month})
 class SustentacionP(Conciliador):
@@ -18,9 +18,7 @@ class SustentacionP(Conciliador):
         super().__init__(**kwargs)
 
     def actualizar_fechas(self):
-        fechas = self.scheduler.fn_fechas_sustentacion()
         self.params = self.getPayload()
-        self.params.update(fechas)
 
     def extract_info_gldytd(self):
         self.log.info("Realizando la consulta al GLDYTD")
