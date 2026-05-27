@@ -85,7 +85,7 @@ MDM_INFO AS (
     LEFT JOIN {zn_sp}.{mor} AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
                                 AND A.documento IS NULL
                                 AND D.year = {year} AND D.month = {month} AND D.ingestion_day = {day}
-    LEFT JOIN {zn_sc}.{tarj} AS E ON RIGHT(CAST(D.TRMORTB as string),10 = LPAD(CAST(E.TJNROTRJ AS STRING),10,'0')
+    LEFT JOIN {zn_sc}.{tarj} AS E ON RIGHT(CAST(D.TRMORTB as string),10) = LPAD(CAST(E.TJNROTRJ AS STRING),10,'0')
                                 AND A.documento IS NULL
                                 AND E.year = {year} AND E.month = {month} AND E.day = {day}
     LEFT JOIN {zn_sp}.{mae} AS B2 ON A.documento = B2.TRNRODOC
