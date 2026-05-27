@@ -15,7 +15,7 @@ SELECT
     ingestion_year, 
     ingestion_month, 
     ingestion_day
-    FROM {zn_rf}.{acroni}_pagos
+    FROM {zn_r}.{acroni}_pagos
     WHERE ingestion_year = {year}
     AND ingestion_month = {month}
     AND ingestion_day = {day}
