@@ -1,0 +1,1181 @@
+2026-05-29 14:11:17 - [INFO] - --------------------------------------------------
+2026-05-29 14:11:17 - [INFO] - AN0010001-CONC-TRANSPORTES
+2026-05-29 14:11:17 - [INFO] - --------------------------------------------------
+2026-05-29 14:11:17 - [INFO] - Guardado logs en: C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\logs\20260529_141117_an0010001-conc-transportes.log
+2026-05-29 14:11:24 - [INFO] - Versión de Orquestador: 1.4.0
+2026-05-29 14:11:24 - [INFO] - Plataforma de ejecución: CDP
+2026-05-29 14:11:24 - [INFO] - Ambiente de ejecución: Local
+2026-05-29 14:11:24 - [INFO] - Usuario conectado: campatin
+2026-05-29 14:11:25 - [INFO] - Versiones de dependencias instaladas en el ambiente de ejecución:
+   ImpalaHelper==1.38.20260423
+ Jinja2==3.1.6
+ MarkupSafe==3.0.3
+ PyNaCl==1.6.0
+ PyYAML==6.0.3
+ an0010001-conc-transportes==0+untagged.1.gbeeb0c0
+ bcrypt==5.0.0
+ certifi==2026.5.20
+ cffi==1.17.1
+ cfgv==3.4.0
+ charset-normalizer==3.4.7
+ colorama==0.4.6
+ cramjam==2.11.0
+ cryptography==46.0.0
+ distlib==0.4.0
+ docopt==0.6.2
+ et_xmlfile==2.0.0
+ fastparquet==2024.11.0
+ filelock==3.19.1
+ filetype==1.2.0
+ fsspec==2025.10.0
+ future-fstrings==1.2.0
+ hdfs==2.7.3
+ holidays-co==1.0.0
+ identify==2.6.15
+ idna==3.16
+ impala-helper==1.4.4
+ invoke==3.0.3
+ master-validation==3.5.1
+ nodeenv==1.10.0
+ numpy==1.24.3
+ openpyxl==3.1.5
+ orquestador2==1.4.0
+ packaging==26.2
+ pandas==2.0.2
+ paramiko==5.0.0
+ pip==22.0.4
+ platformdirs==4.4.0
+ pre_commit==4.3.0
+ pyarrow==21.0.0
+ pycparser==2.23
+ pyfiglet==1.0.4
+ pyodbc==5.3.0
+ pysftp==0.2.9
+ python-dateutil==2.9.0.post0
+ python-discovery==1.3.1
+ pytz==2026.2
+ pywin32==311
+ requests-toolbelt==1.0.0
+ requests==2.32.5
+ s3hue==1.0.20260427
+ scipy==1.13.1
+ setuptools==58.1.0
+ six==1.17.0
+ sparky-bc==2.11.7
+ sqlparse==0.5.5
+ termcolor==3.1.0
+ tqdm==4.67.3
+ typing_extensions==4.15.0
+ tzdata==2026.2
+ urllib3==1.26.18
+ virtualenv==21.3.3
+ vspc-config-utils==3.5.1
+ vspc-respaldo-logs==2.5.0
+
+2026-05-29 14:11:25 - [INFO] - Inicializando Ejecución de Orquestador
+2026-05-29 14:11:25 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-29 14:11:25 - [INFO] - Inicia la ejecucion de la tarea Comprobante
+2026-05-29 14:11:25 - [INFO] - ------------------------------------------------
+2026-05-29 14:11:25 - [INFO] - Ejecutando Paso ** Comprobante **
+2026-05-29 14:11:25 - [INFO] - Se agregaron 9 consultas al plan de ejecucion
+2026-05-29 14:11:25 - [INFO] - Inicia la ejecucion de la tarea cargar_configuracion
+2026-05-29 14:11:25 - [INFO] - Finalizó la ejecucion de la tarea cargar_configuracion, duracion: 00:00.0
+2026-05-29 14:11:25 - [INFO] - Inicia la ejecucion de la tarea actualizar_fechas
+2026-05-29 14:11:25 - [INFO] - Finalizó la ejecucion de la tarea actualizar_fechas, duracion: 00:00.0
+2026-05-29 14:11:25 - [INFO] - Inicia la ejecucion de la tarea extract_comun_usos
+2026-05-29 14:11:25 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/usos.sql
+2026-05-29 14:11:25 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-29 14:11:25 - [INFO] - Transcurrido: 1780081885, Tiempo de Refresco = 1000
+2026-05-29 14:11:26 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT OVERWRITE TABLE proceso.conc_transporte_temp_pagos_cta_banco PARTITION(ingestion_year=2026, ingestion_month=5) (
+                SELECT
+                    'MATFFTRHUS' AS origen,
+                    TREHUFEP AS fecha_proceso,
+                    TRHUSFEC AS fecha_trx,
+                    '20260528' AS fecha_contable,
+                    CASE
+                        WHEN TREHUSIDC = 0 THEN NULL
+                        ELSE TREHUSIDC
+                    END AS documento,
+                    TREHUSSET AS tarjeta_transporte,
+                    TRHUSCBC AS codigo_trx,
+                    TREHUSMT AS valor,
+                    'ABONO A EMPRESAS DE TRANSPORTES' AS descripcion,
+                    29 AS ingestion_day
+                FROM s_productos.MAT_MATLIBRAMD_MATFFTRHUS
+                WHERE 
+                    TRHUSCBC IN ('M15','T15')
+                    AND TREHUFEP = 20260528
+                    AND year = 2026 AND ingestion_month=5 AND ingestion_day=29 AND ingestion_year=2026
+            );
+2026-05-29 14:11:34 - [INFO] - Finalizó la ejecucion del query, duracion: 00:07.4
+2026-05-29 14:11:34 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE STATS proceso.conc_transporte_temp_pagos_cta_banco;
+2026-05-29 14:11:41 - [INFO] - Finalizó la ejecucion del query, duracion: 00:06.6
+2026-05-29 14:11:41 - [INFO] - Finalizó la ejecucion de la tarea extract_comun_usos, duracion: 00:16.4
+2026-05-29 14:11:41 - [INFO] - Inicia la ejecucion de la tarea extract_info_usos
+2026-05-29 14:11:41 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/usos_comprobante.sql
+2026-05-29 14:11:41 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-29 14:11:41 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            WITH BASE AS (
+                SELECT
+                    'MATFFTRHUS' AS origen,
+                    TREHUFEP AS fecha_proceso,
+                    TRHUSFEC AS fecha_trx,
+                    '' AS fecha_contable,
+                    CASE
+                        WHEN TREHUSIDC = 0 THEN NULL
+                        ELSE TREHUSIDC
+                    END AS documento,
+                    TREHUSSET AS tarjeta_transporte,
+                    TRHUSCBC AS codigo_trx,
+                    TREHUSMT AS valor,
+                    'PAGO A EMPRESAS DE TRANSPORTES' AS descripcion
+                FROM s_productos.MAT_MATLIBRAMD_MATFFTRHUS
+                WHERE (
+                        (
+                            TRHUSCBC = 'P15'
+                            AND TREHUFEP = 20260528
+                        )
+                     OR (
+                            TRHUSCBC = 'B15'
+                            AND TREHUFEP = 20260529
+                        )
+                        AND year = 2026 AND ingestion_month=5 AND ingestion_day=29 AND ingestion_year=2026
+                )
+            ),
+            USOS_COMPLETO AS (
+                SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+                FROM proceso.conc_transporte_temp_pagos_cta_banco
+                WHERE ingestion_year = 2026
+                AND ingestion_month = 5
+                AND ingestion_day = 29
+                UNION 
+                SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+                FROM BASE
+            ),
+            MDM_INFO AS (
+                SELECT DISTINCT
+                    A.origen, 
+                    CAST(A.fecha_proceso AS STRING) AS fecha_proceso, 
+                    A.fecha_trx, 
+                    A.fecha_contable,
+                    CAST(COALESCE(NULLIF(A.documento,0), E.tjnrodoc) AS STRING) AS documento, 
+                    C.nombre_o_razon_social AS nombre,
+                    CAST(COALESCE(NULLIF(B.TRNROCTA,0), B2.TRNROCTA) AS STRING) AS nro_cuenta,
+                    COALESCE(NULLIF(B.TRTPOCTA,'0'), B2.TRTPOCTA) AS tipo_cuenta,
+                    A.tarjeta_transporte, 
+                    A.codigo_trx, 
+                    A.valor, 
+                    A.descripcion
+                FROM USOS_COMPLETO AS A
+                LEFT JOIN s_productos.MAT_MATLIBRAMD_MATFFTRMAE AS B ON A.tarjeta_transporte = B.TRNROTJT
+                                            AND A.codigo_trx = B.TRCODEMP
+                                            AND B.year = 2026 AND B.ingestion_day=29 AND B.month=5
+                LEFT JOIN s_productos.MAT_MATLIBRAMD_MATFFTRMOR AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
+                                            AND A.documento IS NULL
+                                            AND D.year = 2026 AND D.month = 5 AND D.ingestion_day = 29
+                LEFT JOIN s_canales.CAB_CABLIBRAMD_CABFFTARJ AS E ON RIGHT(CAST(D.TRMORTB as string),10) = LPAD(CAST(E.TJNROTRJ AS STRING),10,'0')
+                                            AND A.documento IS NULL
+                                            AND E.year = 2026 AND E.month = 5 AND E.day = 29
+                LEFT JOIN s_productos.MAT_MATLIBRAMD_MATFFTRMAE AS B2 ON A.documento = B2.TRNRODOC
+                                                AND A.codigo_trx = B2.TRCODEMP
+                                                AND B.TRNROCTA IS NULL
+                                                AND B2.year = 2026 AND B2.ingestion_day=29 AND B2.month=5
+                LEFT JOIN resultados_fcr.fcr_mdm_datos_generales_clientes AS C ON CAST(A.documento AS STRING) = C.numero_id
+                                                        AND C.year = 2026 
+                                                        AND C.month=5 
+                                                        AND C.day=29
+            )
+            INSERT OVERWRITE TABLE proceso.comprobantes_conc_transporte PARTITION(ingestion_year='2026', ingestion_month='5', ingestion_day = '29') (
+                SELECT 
+                        origen, 
+                        fecha_proceso, 
+                        fecha_trx,
+                        fecha_contable, 
+                        documento, 
+                        nombre, 
+                        nro_cuenta, 
+                        tipo_cuenta,
+                        tarjeta_transporte,
+                        codigo_trx,
+                        valor,
+                        descripcion
+                FROM MDM_INFO
+            );
+2026-05-29 14:12:00 - [INFO] - Finalizó la ejecucion del query, duracion: 00:18.6
+2026-05-29 14:12:00 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE INCREMENTAL STATS proceso.comprobantes_conc_transporte;
+2026-05-29 14:12:01 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.5
+2026-05-29 14:12:02 - [INFO] - Finalizó la ejecucion de la tarea extract_info_usos, duracion: 00:20.3
+2026-05-29 14:12:02 - [INFO] - Inicia la ejecucion de la tarea validar_calidad_usos
+2026-05-29 14:12:02 - [INFO] - Validando calidad de usos
+2026-05-29 14:12:02 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/verificar_calidad.sql
+2026-05-29 14:12:02 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:12:02 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:12:02 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT 
+                        origen, 
+                        fecha_proceso, 
+                        fecha_trx, 
+                        fecha_contable, 
+                        documento, 
+                        nombre, 
+                        nro_cuenta, 
+                        tipo_cuenta,
+                        tarjeta_transporte,
+                        codigo_trx,
+                        valor,
+                        descripcion,
+                        ingestion_year,
+                        ingestion_month,
+                        ingestion_day
+                    FROM proceso.comprobantes_conc_transporte
+            WHERE (documento = '0' or documento = NULL) OR
+                (nro_cuenta = '0' or nro_cuenta = NULL) OR
+                (nombre = '0' or nombre = NULL)
+                 AND
+                ingestion_year = '2026' AND ingestion_month = '5' AND ingestion_day = '29';
+2026-05-29 14:12:05 - [INFO] - Finaliza obtener_dataframe, duracion: 00:03.4
+2026-05-29 14:12:05 - [INFO] - 0 filas, 15 columnas, 00:03.1 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
+2026-05-29 14:12:05 - [INFO] - La calidad de la data es correcta
+2026-05-29 14:12:05 - [INFO] - Finalizó la ejecucion de la tarea validar_calidad_usos, duracion: 00:03.5
+2026-05-29 14:12:05 - [INFO] - Inicia la ejecucion de la tarea control_comprobante_acumulado
+2026-05-29 14:12:05 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/comprobante/comprobante_validar.sql
+2026-05-29 14:12:05 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:12:05 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:12:05 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT 
+                GNDTEN,
+                gndttr,
+                gnnoba,
+                gntram,
+                gndesc,
+                gntrcd
+                FROM S_APOYO_FINANCIERO.bks_ccsap_visionr_gldytd
+                WHERE LEFT(gnnoba, 4) = 'TC0H'
+                AND gntram != 0
+                AND gndesc LIKE '%PAGOS POR UTILIZACIONES TRANSP%'
+                AND gndttr = 20260528
+                AND gntrcd = 2
+                AND year = 2026 
+                AND month =5;
+2026-05-29 14:12:07 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.5
+2026-05-29 14:12:07 - [INFO] - 1 filas, 6 columnas, 00:01.1 consultando, 00:00.2 descargando, 00:00.0 convirtiendo
+2026-05-29 14:12:07 - [INFO] - ultimo comprobante con saldo diferente de cero, su monto fue de: 0    -731310.00
+Name: gntram, dtype: object
+2026-05-29 14:12:07 - [INFO] - Finalizó la ejecucion de la tarea control_comprobante_acumulado, duracion: 00:01.6
+2026-05-29 14:12:07 - [INFO] - Inicia la ejecucion de la tarea consultar_comprobantes_pasados
+2026-05-29 14:12:07 - [INFO] - Los comprobantes estan al día así que acumulamos
+2026-05-29 14:12:07 - [INFO] - Finalizó la ejecucion de la tarea consultar_comprobantes_pasados, duracion: 00:00.0
+2026-05-29 14:12:07 - [INFO] - Inicia la ejecucion de la tarea extract_info_depositos
+2026-05-29 14:12:07 - [INFO] - Consultando DTRNP
+2026-05-29 14:12:07 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/dtrnp.sql
+2026-05-29 14:12:07 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-29 14:12:07 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT OVERWRITE TABLE proceso.conc_transporte_temp_depositos PARTITION(ingestion_year=2026, ingestion_month=5) (
+            SELECT 'dtrnp' AS origen,
+                    CAST(A.DTPSDT AS STRING) AS fecha_proceso, 
+                    CAST(A.DTDATE AS STRING) AS fecha_trx,
+                    'N/A' AS fecha_contable,
+                    D.numero_id AS documento,
+                    D.nombre_o_razon_social AS nombre,
+                    CAST(A.dtacct AS STRING) AS nro_cuenta,
+                    A.dttapc AS tipo_cuenta,
+                    'N/A' AS tarjeta_transporte,
+                    CAST(A.dttxcd AS STRING) AS codigo_trx,
+                    CASE WHEN A.dttxcd = 6071 THEN "CR"
+                         WHEN A.dttxcd = 6072 THEN "DB"
+                         WHEN A.dttxcd = 5784 THEN "CR"
+                         WHEN A.dttxcd = 6075 THEN "CR"
+                         WHEN A.dttxcd = 5785 THEN "DB"
+                    END AS naturaleza,
+                    CAST(A.dtpodn AS STRING) AS nro_rastreo,
+                    A.dtamt AS valor,
+                    CASE WHEN A.dttxcd = 6071 THEN "COBRO VIAJE TRANSPORTE MASIVO"
+                         WHEN A.dttxcd = 6072 THEN "REV COBRO VIAJE TRANSPORTE MASIVO"
+                         WHEN A.dttxcd = 5784 THEN "COBRO VIAJE DE TRANSPORTES"
+                         WHEN A.dttxcd = 6075 THEN "COBRO VIAJE TRANSPORTE MASIVO CX"
+                         WHEN A.dttxcd = 5785 THEN "REV COBRO VIAJE DE TRANSPORTES"
+                    END AS descripcion,
+                    'N/A' AS serie_tarjeta,
+                    29 AS ingestion_day
+                    FROM s_productos.BVD_VISIONRY_DTRNP AS A
+                    LEFT JOIN resultados_fcr.fcr_mdm_relacion_cliente_producto AS B ON A.dtacct = B.num_prod
+                                                         AND B.year = 2026 
+                                                         AND B.month=5
+                                                         AND B.day=28
+                    LEFT JOIN resultados_fcr.FCR_MDM_LLAVERO_CLIENTES AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
+                                                         AND C.year = 2026 
+                                                         AND C.month=5
+                                                         AND C.day=28
+                    LEFT JOIN resultados_fcr.fcr_mdm_datos_generales_clientes AS D ON C.llave_mdm = D.llave_mdm
+                                                         AND D.year = 2026 
+                                                         AND D.month=5
+                                                         AND D.day=28
+                    WHERE A.dttxcd IN (6071, 6072, 5784, 6075, 5785) 
+                    AND A.year = 2026 AND A.month= 5 AND A.day=29
+                    AND A.DTPSDT = 20260528
+                    AND A.dtamt <> 0
+            );
+2026-05-29 14:12:23 - [INFO] - Finalizó la ejecucion del query, duracion: 00:15.7
+2026-05-29 14:12:23 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE INCREMENTAL STATS proceso.conc_transporte_temp_depositos
+2026-05-29 14:12:23 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.3
+2026-05-29 14:12:23 - [INFO] - DTRNP ejecutado exitosamente
+2026-05-29 14:12:23 - [INFO] - Consultando DRECO
+2026-05-29 14:12:23 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/dreco.sql
+2026-05-29 14:12:23 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-29 14:12:23 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT INTO proceso.conc_transporte_temp_depositos PARTITION(ingestion_year=2026, ingestion_month=5) (
+            SELECT 'dreco' AS origen,
+                    CAST(A.drefee AS STRING) AS fecha_proceso, 
+                    CAST(A.drefev AS STRING) AS fecha_trx,
+                    'N/A' AS fecha_contable,
+                    D.numero_id AS documento,
+                    D.nombre_o_razon_social AS nombre,
+                    CAST(A.drenct AS STRING) AS nro_cuenta,
+                    A.drecap AS tipo_cuenta,
+                    'N/A' AS tarjeta_transporte,
+                    CAST(A.drectr AS STRING) AS codigo_trx,
+                    'DB' AS naturaleza,
+                    'N/A' AS nro_rastreo,
+                    A.drevlr AS valor,
+                    'N/A' AS descripcion,
+                    'N/A' AS serie_tarjeta,
+                    29 AS ingestion_day
+                    FROM s_productos.BVD_VISIONR_DRECO AS A
+                    LEFT JOIN resultados_fcr.fcr_mdm_relacion_cliente_producto AS B ON A.drenct = B.num_prod
+                                                         AND B.year = 2026 
+                                                         AND B.month=5
+                                                         AND B.day=28
+                    LEFT JOIN resultados_fcr.FCR_MDM_LLAVERO_CLIENTES AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
+                                                         AND C.year = 2026 
+                                                         AND C.month=5
+                                                         AND C.day=28
+                    LEFT JOIN resultados_fcr.fcr_mdm_datos_generales_clientes AS D ON C.llave_mdm = D.llave_mdm
+                                                            AND D.year = 2026 
+                                                            AND D.month=5
+                                                            AND D.day=28
+                    WHERE A.drectr IN (2741, 932)
+                        AND A.drefee = 20260528
+                        AND A.year = 2026
+            );
+2026-05-29 14:12:57 - [INFO] - Finalizó la ejecucion del query, duracion: 00:33.6
+2026-05-29 14:12:57 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE INCREMENTAL STATS proceso.conc_transporte_temp_depositos
+2026-05-29 14:12:57 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.3
+2026-05-29 14:12:57 - [INFO] - DRECO ejecutado exitosamente
+2026-05-29 14:12:57 - [INFO] - Finalizó la ejecucion de la tarea extract_info_depositos, duracion: 00:50.4
+2026-05-29 14:12:57 - [INFO] - Inicia la ejecucion de la tarea marcacion
+2026-05-29 14:12:57 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/marcacion.sql
+2026-05-29 14:12:57 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-29 14:12:57 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            WITH USOS_AGRUPADO AS (
+            SELECT 
+                        origen, 
+                        fecha_proceso, 
+                        LEFT(fecha_trx, 8) AS fecha_trx, 
+                        documento, 
+                        nro_cuenta, 
+                        tipo_cuenta,
+                        tarjeta_transporte,
+                        codigo_trx,
+                        SUM(valor) AS valor
+                FROM proceso.comprobantes_conc_transporte
+                WHERE ingestion_year = '2026'
+                AND ingestion_month = '5'
+                AND ingestion_day = '29'
+                GROUP BY origen,
+                        fecha_proceso,
+                        fecha_trx,
+                        documento,
+                        nro_cuenta,
+                        tipo_cuenta,
+                        tarjeta_transporte,
+                        codigo_trx
+            ),
+            DEPO_AGRUPADOS AS (
+                SELECT
+                origen,
+                fecha_proceso,
+                fecha_trx,
+                documento,
+                nro_cuenta,
+                tipo_cuenta,
+                tarjeta_transporte,
+                codigo_trx,
+                SUM(valor) AS valor,
+                GROUP_CONCAT(CONCAT(origen, CAST(codigo_trx AS STRING), ' ', CAST(valor AS STRING)), ' | ') AS detalle
+                FROM proceso.conc_transporte_temp_depositos
+                WHERE ingestion_year = 2026
+                AND ingestion_month = 5
+                AND ingestion_day = 29
+                GROUP BY origen,
+                fecha_proceso,
+                fecha_trx,
+                documento,
+                nro_cuenta,
+                tipo_cuenta,
+                tarjeta_transporte,
+                codigo_trx
+            )
+            INSERT OVERWRITE TABLE proceso.conc_transporte_temp_marcaciones PARTITION(ingestion_year=2026, ingestion_month=5) (
+                SELECT
+                    A.origen,
+                    A.fecha_proceso,
+                    A.fecha_trx,
+                    A.documento,
+                    A.nro_cuenta,
+                    A.tipo_cuenta,
+                    A.tarjeta_transporte,
+                    A.codigo_trx,
+                    IFNULL(A.valor, 0),
+                    B.origen AS origen_depositos,
+                    B.fecha_proceso AS fecha_proceso_depositos,
+                    B.fecha_trx AS fecha_trx_depositos,
+                    B.documento AS documento_depositos,
+                    IFNULL(B.valor, 0) AS valor_depositos,
+                    B.detalle AS detalle_depositos,
+                    IFNULL(A.valor,0) - IFNULL(B.valor,0) AS valor_conciliado,
+                    CASE WHEN (IFNULL(A.valor,0) - IFNULL(B.valor,0)) = 0 THEN 'CONCILIADO'
+                         ELSE 'NO CONCILIADO'
+                    END AS estado_conciliacion,
+                    CASE WHEN ((A.origen = 'MATFFTRHUS' AND A.codigo_trx IN ('P15', 'B15')) OR (IFNULL(A.valor,0) - IFNULL(B.valor,0)) <> 0) THEN 'NO CONCILIADO'
+                    ELSE 'CONCILIADO'
+                    END AS saldo_cuenta,
+                    29 AS ingestion_day
+                FROM USOS_AGRUPADO AS A
+                INNER JOIN DEPO_AGRUPADOS AS B
+                ON A.documento = B.documento
+                AND A.fecha_trx = B.fecha_trx
+                AND A.nro_cuenta = B.nro_cuenta
+                AND A.tipo_cuenta = B.tipo_cuenta
+            );
+2026-05-29 14:12:59 - [INFO] - Finalizó la ejecucion del query, duracion: 00:01.8
+2026-05-29 14:12:59 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE INCREMENTAL STATS proceso.conc_transporte_temp_marcaciones;
+2026-05-29 14:13:00 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.4
+2026-05-29 14:13:00 - [INFO] - Finalizó la ejecucion de la tarea marcacion, duracion: 00:02.4
+2026-05-29 14:13:00 - [INFO] - Paso Comprobante finalizado en 94.98s
+2026-05-29 14:13:00 - [INFO] - Finalizó la ejecucion de la tarea Comprobante, duracion: 01:35.0
+2026-05-29 14:13:00 - [INFO] - Inicia la ejecucion de la tarea SustentacionP
+2026-05-29 14:13:00 - [INFO] - ------------------------------------------------
+2026-05-29 14:13:00 - [INFO] - Ejecutando Paso ** SustentacionP **
+2026-05-29 14:13:00 - [INFO] - Se agregaron 7 consultas al plan de ejecucion
+2026-05-29 14:13:00 - [INFO] - Inicia la ejecucion de la tarea actualizar_fechas
+2026-05-29 14:13:00 - [INFO] - Finalizó la ejecucion de la tarea actualizar_fechas, duracion: 00:00.0
+2026-05-29 14:13:00 - [INFO] - Inicia la ejecucion de la tarea extract_info_usos
+2026-05-29 14:13:00 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/usos.sql
+2026-05-29 14:13:00 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-29 14:13:00 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            WITH BASE AS (
+                SELECT
+                    'MATFFTRHUS' AS origen,
+                    TREHUFEP AS fecha_proceso,
+                    TRHUSFEC AS fecha_trx,
+                    CASE
+                        WHEN TRHUSCBC = 'P15' THEN '2026-05-28 14:11:17.189619'
+                        WHEN TRHUSCBC = 'B15' THEN '2026-05-28 14:11:17.189619'
+                        ELSE '20260528'
+                    END AS fecha_contable,
+                    CASE
+                        WHEN TREHUSIDC = 0 THEN NULL
+                        ELSE TREHUSIDC
+                    END AS documento,
+                    TREHUSSET AS tarjeta_transporte,
+                    TRHUSCBC AS codigo_trx,
+                    TREHUSMT AS valor,
+                    'PAGO A EMPRESAS DE TRANSPORTES' AS descripcion
+                FROM s_productos.MAT_MATLIBRAMD_MATFFTRHUS
+                WHERE (
+                        (
+                            TRHUSCBC = 'P15'
+                            AND TREHUFEP = 20260527
+                        )
+                     OR (
+                            TRHUSCBC = 'B15'
+                            AND TREHUFEP = 20260528
+                        )
+                        AND year = 2026 AND ingestion_month=5 AND ingestion_day=29 AND ingestion_year=2026
+                )
+            ),
+            USOS_COMPLETO AS (
+                SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+                FROM proceso.conc_transporte_temp_pagos_cta_banco
+                WHERE ingestion_year = 2026
+                AND ingestion_month = 5
+                AND ingestion_day = 29
+                UNION 
+                SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+                FROM BASE
+            ),
+            MDM_INFO AS (
+                SELECT DISTINCT
+                    A.origen, 
+                    CAST(A.fecha_proceso AS STRING) AS fecha_proceso, 
+                    A.fecha_trx, 
+                    A.fecha_contable,
+                    CAST(COALESCE(NULLIF(A.documento,0), E.tjnrodoc) AS STRING) AS documento, 
+                    C.nombre_o_razon_social AS nombre,
+                    CAST(COALESCE(NULLIF(B.TRNROCTA,0), B2.TRNROCTA) AS STRING) AS nro_cuenta,
+                    COALESCE(NULLIF(B.TRTPOCTA,'0'), B2.TRTPOCTA) AS tipo_cuenta,
+                    A.tarjeta_transporte, 
+                    A.codigo_trx, 
+                    A.valor, 
+                    A.descripcion
+                FROM USOS_COMPLETO AS A
+                LEFT JOIN s_productos.MAT_MATLIBRAMD_MATFFTRMAE AS B ON A.tarjeta_transporte = B.TRNROTJT
+                                            AND A.codigo_trx = B.TRCODEMP
+                                            AND B.year = 2026 AND B.ingestion_day=29 AND B.month=5
+                LEFT JOIN s_productos.MAT_MATLIBRAMD_MATFFTRMOR AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
+                                            AND A.documento IS NULL
+                                            AND D.year = 2026 AND D.month = 5 AND D.ingestion_day = 29
+                LEFT JOIN s_canales.CAB_CABLIBRAMD_CABFFTARJ AS E ON RIGHT(CAST(D.TRMORTB as string),10) = LPAD(CAST(E.TJNROTRJ AS STRING),10,'0')
+                                            AND A.documento IS NULL
+                                            AND E.year = 2026 AND E.month = 5 AND E.day = 29
+                LEFT JOIN s_productos.MAT_MATLIBRAMD_MATFFTRMAE AS B2 ON A.documento = B2.TRNRODOC
+                                                AND A.codigo_trx = B2.TRCODEMP
+                                                AND B.TRNROCTA IS NULL
+                                                AND B2.year = 2026 AND B2.ingestion_day=29 AND B2.month=5
+                LEFT JOIN resultados_fcr.fcr_mdm_datos_generales_clientes AS C ON CAST(A.documento AS STRING) = C.numero_id
+                                                        AND C.year = 2026 
+                                                        AND C.month=5 
+                                                        AND C.day=29
+            )
+            INSERT OVERWRITE TABLE proceso.conc_transporte_temp_usos_sustentacionP PARTITION(ingestion_year=2026, ingestion_month=5) (
+                SELECT 
+                        origen, 
+                        fecha_proceso, 
+                        fecha_trx, 
+                        fecha_contable, 
+                        documento, 
+                        nombre, 
+                        nro_cuenta, 
+                        tipo_cuenta,
+                        tarjeta_transporte,
+                        codigo_trx,
+                        valor,
+                        descripcion,
+                        29 AS ingestion_day
+                FROM MDM_INFO
+            );
+2026-05-29 14:13:18 - [INFO] - Finalizó la ejecucion del query, duracion: 00:18.1
+2026-05-29 14:13:18 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE INCREMENTAL STATS proceso.conc_transporte_temp_usos_sustentacionP;
+2026-05-29 14:13:18 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.5
+2026-05-29 14:13:19 - [INFO] - Finalizó la ejecucion de la tarea extract_info_usos, duracion: 00:18.8
+2026-05-29 14:13:19 - [INFO] - Inicia la ejecucion de la tarea validar_calidad_usos
+2026-05-29 14:13:19 - [INFO] - Validando calidad de usos
+2026-05-29 14:13:19 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/general/verificar_calidad.sql
+2026-05-29 14:13:19 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:19 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:19 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT 
+                        origen, 
+                        fecha_proceso, 
+                        fecha_trx, 
+                        fecha_contable, 
+                        documento, 
+                        nombre, 
+                        nro_cuenta, 
+                        tipo_cuenta,
+                        tarjeta_transporte,
+                        codigo_trx,
+                        valor,
+                        descripcion,
+                        ingestion_year,
+                        ingestion_month,
+                        ingestion_day
+                    FROM proceso.conc_transporte_temp_usos_sustentacionP
+            WHERE (documento = '0' or documento = NULL) OR
+                (nro_cuenta = '0' or nro_cuenta = NULL) OR
+                (nombre = '0' or nombre = NULL)
+                 AND
+                ingestion_year = 2026 AND ingestion_month = 5 AND ingestion_day = 29;
+2026-05-29 14:13:20 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.1
+2026-05-29 14:13:20 - [INFO] - 0 filas, 15 columnas, 00:00.8 consultando, 00:00.1 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:20 - [INFO] - La calidad de la data es correcta
+2026-05-29 14:13:20 - [INFO] - Finalizó la ejecucion de la tarea validar_calidad_usos, duracion: 00:01.1
+2026-05-29 14:13:20 - [INFO] - Inicia la ejecucion de la tarea extract_info_pagos
+2026-05-29 14:13:20 - [INFO] - Realizando la consulta a pagos
+2026-05-29 14:13:20 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/pagos.sql
+2026-05-29 14:13:20 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:20 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT OVERWRITE TABLE proceso.conc_transporte_temp_pagos PARTITION(ingestion_year = 2026, ingestion_month = 5) (
+            SELECT
+                fecha_transmision,
+                fecha_envio,
+                nit_banco,
+                nomb_beneficiario,
+                nro_cta_beneficiario_original,
+                secuencia_lote,
+                nit_originador,
+                cod_respuesta,
+                valor_trx,
+                descripcion_respuesta,
+                nro_rastreo,
+                estado_pago,
+                29 AS ingestion_day
+                FROM resultados_fcr.fcr_pab_transacciones_pagos
+            WHERE fecha_transmision = 20260528
+              AND nit_originador = '000000890903938'
+              AND secuencia_lote in ('a0', 'A0')
+              AND year = 2026 AND month = 5
+            );
+2026-05-29 14:13:24 - [INFO] - Finalizó la ejecucion del query, duracion: 00:04.0
+2026-05-29 14:13:24 - [INFO] - Pagos ejecutado exitosamente
+2026-05-29 14:13:24 - [INFO] - Finalizó la ejecucion de la tarea extract_info_pagos, duracion: 00:04.0
+2026-05-29 14:13:24 - [INFO] - Inicia la ejecucion de la tarea validar_pagos
+2026-05-29 14:13:24 - [INFO] - Realizando la validacion de pagos
+2026-05-29 14:13:24 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_data_pagos.sql
+2026-05-29 14:13:24 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:24 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:24 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT
+                fecha_transmision,
+                fecha_envio,
+                nit_banco,
+                nomb_beneficiario,
+                nro_cta_beneficiario_original,
+                secuencia_lote,
+                nit_originador,
+                cod_respuesta,
+                valor_trx,
+                descripcion_respuesta,
+                nro_rastreo,
+                estado_pago,
+                ingestion_year, 
+                ingestion_month, 
+                ingestion_day
+                FROM proceso.conc_transporte_temp_pagos
+                WHERE ingestion_year = 2026
+                AND ingestion_month = 5
+                AND ingestion_day = 29
+2026-05-29 14:13:29 - [INFO] - Finaliza obtener_dataframe, duracion: 00:04.7
+2026-05-29 14:13:29 - [INFO] - 0 filas, 15 columnas, 00:01.1 consultando, 00:02.5 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:29 - [INFO] - Finalizó la ejecucion de la tarea validar_pagos, duracion: 00:04.8
+2026-05-29 14:13:29 - [INFO] - Inicia la ejecucion de la tarea validar_pagos_acumulados
+2026-05-29 14:13:29 - [INFO] - Realizando la validacion de pagos acumulados
+2026-05-29 14:13:29 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/validar_pagos_acumulados.sql
+2026-05-29 14:13:29 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:29 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:29 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            SELECT 
+                GNDTEN,
+                gndttr,
+                gnnoba,
+                gntram,
+                gndesc
+                FROM S_APOYO_FINANCIERO.bks_ccsap_visionr_gldytd
+                WHERE SUBSTR(gnnoba,1, 4) = 'PETM'
+                AND gntram <> 0
+                AND gndesc LIKE '%PAGO A EMPRESAS DE TRANSPORTES%'
+                AND gndttr = 20260528
+                AND year = 2026 AND month = 5;
+2026-05-29 14:13:31 - [INFO] - Finaliza obtener_dataframe, duracion: 00:02.4
+2026-05-29 14:13:31 - [INFO] - 2 filas, 5 columnas, 00:01.8 consultando, 00:00.2 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:31 - [INFO] - Última fecha con registros encontrada: 20260528
+2026-05-29 14:13:31 - [INFO] - Adicionando información de pagos desde 20260528
+2026-05-29 14:13:31 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/pagos_acumular.sql
+2026-05-29 14:13:31 - [INFO] - Se agregaron 2 consultas al plan de ejecucion
+2026-05-29 14:13:31 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT INTO proceso.conc_transporte_temp_pagos PARTITION(ingestion_year = 2026, ingestion_month = 5)
+            SELECT
+                fecha_transmision,
+                fecha_envio,
+                nit_banco,
+                nomb_beneficiario,
+                nro_cta_beneficiario_original,
+                secuencia_lote,
+                nit_originador,
+                cod_respuesta,
+                valor_trx,
+                descripcion_respuesta,
+                nro_rastreo,
+                estado_pago,
+                29 AS ingestion_day
+                FROM resultados_fcr.fcr_pab_transacciones_pagos
+            WHERE fecha_transmision >= 20260528 AND fecha_transmision < 20260529
+              AND nit_originador = '000000890903938'
+              AND secuencia_lote in ('a0', 'A0')
+              AND year = 2026 AND month = 5;
+2026-05-29 14:13:32 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.7
+2026-05-29 14:13:32 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            COMPUTE STATS proceso.conc_transporte_temp_pagos;
+2026-05-29 14:13:33 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.7
+2026-05-29 14:13:33 - [INFO] - Finalizó la ejecucion de la tarea validar_pagos_acumulados, duracion: 00:04.2
+2026-05-29 14:13:33 - [INFO] - Inicia la ejecucion de la tarea extract_info_gldytd
+2026-05-29 14:13:33 - [INFO] - Realizando la consulta al GLDYTD
+2026-05-29 14:13:33 - [INFO] - ruta: c:\users\campatin\documents\anderson\an0010001-conc-transportes\src\an0010001_conc_transportes\static/sql/sustentacionP/contabilidad.sql
+2026-05-29 14:13:33 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:33 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            INSERT OVERWRITE TABLE proceso.conc_transporte_temp_contabilidad PARTITION(ingestion_year=2026, ingestion_month=5) (
+            SELECT
+                GNDTEN AS fecha_efectiva,
+                gndttr AS fecha_contable,
+                gnnoac AS nro_cuenta,
+                gnnoba AS record,
+                SUM(gntram) AS valor,
+                gndesc AS descripcion,
+                cast(GNTRCD as string) AS naturaleza,
+                29 AS ingestion_day
+            FROM S_APOYO_FINANCIERO.bks_ccsap_visionr_gldytd
+            WHERE gndttr = 20260528
+                and gnnoac in (279505328, 168795327)
+                and year = 2026 
+                and ingestion_month =5
+                and ingestion_day = 29
+            GROUP BY fecha_efectiva, fecha_contable, nro_cuenta, record, descripcion, naturaleza, ingestion_day);
+2026-05-29 14:13:38 - [INFO] - Finalizó la ejecucion del query, duracion: 00:05.4
+2026-05-29 14:13:38 - [INFO] - GLDYTD ejecutado exitosamente
+2026-05-29 14:13:38 - [INFO] - Finalizó la ejecucion de la tarea extract_info_gldytd, duracion: 00:05.5
+2026-05-29 14:13:38 - [INFO] - Paso SustentacionP finalizado en 38.78s
+2026-05-29 14:13:39 - [INFO] - Finalizó la ejecucion de la tarea SustentacionP, duracion: 00:38.7
+2026-05-29 14:13:39 - [INFO] - Registro de la Ejecución: {'nomb_paquete': 'an0010001_conc_transportes', 'nomb_proceso': 'an0010001-conc-transportes', 'fecha_inicio': 20260529, 'hora_inicio': '14:11:25', 'fecha_fin': 20260529, 'hora_fin': '14:13:39', 'duracion': 133.83, 'estado_fin': 'OK', 'texto_fin': 'Correcto'}
+2026-05-29 14:13:39 - [INFO] - ------------------------------------------------
+2026-05-29 14:13:39 - [INFO] - Finalizó Orquestador Satisfactoriamente
+2026-05-29 14:13:39 - [INFO] - Duración Total en 134.0s
+2026-05-29 14:13:39 - [INFO] - ------------------------------------------------
+2026-05-29 14:13:39 - [INFO] - Se detectó que zona_p y zona_r son iguales ('proceso'). Para evitar conflictos, la tabla temporal se renombró automáticamente de 'conctranspor_logs_transportes' a 'conctranspor_logs_transportes_temp'.
+2026-05-29 14:13:39 - [INFO] - ------------------------------------------------
+2026-05-29 14:13:39 - [INFO] - Inicia Respaldo de Logs
+2026-05-29 14:13:39 - [INFO] - ------------------------------------------------
+2026-05-29 14:13:39 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:39 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            use proceso;
+2026-05-29 14:13:39 - [INFO] - Finalizó la ejecucion del query, duracion: 00:00.4
+2026-05-29 14:13:39 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:39 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            show tables;
+2026-05-29 14:13:40 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.9
+2026-05-29 14:13:40 - [INFO] - 1,042 filas, 1 columnas, 00:00.4 consultando, 00:00.3 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:40 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:40 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            select count(*) as cantidad from proceso.conc_transporte_temp_pagos_cta_banco;
+            
+2026-05-29 14:13:41 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.9
+2026-05-29 14:13:41 - [INFO] - 1 filas, 1 columnas, 00:00.3 consultando, 00:00.4 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:41 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:41 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            select count(*) as cantidad from proceso.comprobantes_conc_transporte;
+            
+2026-05-29 14:13:42 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.0
+2026-05-29 14:13:42 - [INFO] - 1 filas, 1 columnas, 00:00.7 consultando, 00:00.2 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:42 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:42 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            select count(*) as cantidad from proceso.conc_transporte_temp_depositos;
+            
+2026-05-29 14:13:46 - [INFO] - Finaliza obtener_dataframe, duracion: 00:03.5
+2026-05-29 14:13:46 - [INFO] - 1 filas, 1 columnas, 00:03.1 consultando, 00:00.2 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:46 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:46 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            select count(*) as cantidad from proceso.conc_transporte_temp_depositos;
+            
+2026-05-29 14:13:47 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.7
+2026-05-29 14:13:47 - [INFO] - 1 filas, 1 columnas, 00:00.3 consultando, 00:00.2 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:47 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:47 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            select count(*) as cantidad from proceso.conc_transporte_temp_marcaciones;
+            
+2026-05-29 14:13:48 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.9
+2026-05-29 14:13:48 - [INFO] - 1 filas, 1 columnas, 00:00.5 consultando, 00:00.2 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:48 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:48 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            select count(*) as cantidad from proceso.conc_transporte_temp_usos_sustentacionP;
+            
+2026-05-29 14:13:53 - [INFO] - Finaliza obtener_dataframe, duracion: 00:05.7
+2026-05-29 14:13:53 - [INFO] - 1 filas, 1 columnas, 00:05.2 consultando, 00:00.3 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:54 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:54 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            select count(*) as cantidad from proceso.conc_transporte_temp_pagos;
+            
+2026-05-29 14:13:55 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.3
+2026-05-29 14:13:55 - [INFO] - 1 filas, 1 columnas, 00:00.6 consultando, 00:00.5 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:55 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:55 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            select count(*) as cantidad from proceso.conc_transporte_temp_pagos;
+            
+2026-05-29 14:13:56 - [INFO] - Finaliza obtener_dataframe, duracion: 00:00.9
+2026-05-29 14:13:56 - [INFO] - 1 filas, 1 columnas, 00:00.4 consultando, 00:00.3 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:56 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:56 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            select count(*) as cantidad from proceso.conc_transporte_temp_contabilidad;
+            
+2026-05-29 14:13:57 - [INFO] - Finaliza obtener_dataframe, duracion: 00:01.2
+2026-05-29 14:13:57 - [INFO] - 1 filas, 1 columnas, 00:00.6 consultando, 00:00.3 descargando, 00:00.0 convirtiendo
+2026-05-29 14:13:57 - [INFO] - Se agregaron los registros generales a la tabla de logs de forma exitosa.
+2026-05-29 14:13:58 - [INFO] - Se agregaron los registros de soporte a la tabla de logs de forma exitosa.
+2026-05-29 14:13:58 - [INFO] - Se agregaron los registros de parámetros de configuración a la tabla de logs de forma exitosa.
+2026-05-29 14:13:58 - [INFO] - La tabla de logs fue creada de forma exitosa
+2026-05-29 14:13:58 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:13:58 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            
+2026-05-29 14:13:58 - [INFO] - Intento 1 de 3
+2026-05-29 14:13:58 - [INFO] - Creando /user/campatin/sparky_bc_KwUBTTXqLI/...
+2026-05-29 14:14:11 - [INFO] - Directorio /user/campatin/sparky_bc_KwUBTTXqLI/ creado con éxito.
+2026-05-29 14:14:11 - [INFO] - Intento 1 de 3
+2026-05-29 14:14:15 - [INFO] - Subiendo archivo C:\Users\campatin\AppData\Local\Temp\tmpnnz9tbu4\tabla_an0010001_conc_transportes.parq...
+2026-05-29 14:14:25 - [INFO] - Archivo C:\Users\campatin\AppData\Local\Temp\tmpnnz9tbu4\tabla_an0010001_conc_transportes.parq cargado con éxito en /user/campatin/sparky_bc_KwUBTTXqLI.
+2026-05-29 14:14:25 - [INFO] - Subiendo archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py...
+2026-05-29 14:14:34 - [INFO] - Archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py cargado con éxito en /user/campatin/sparky_bc_KwUBTTXqLI.
+2026-05-29 14:14:48 - [INFO] - Eliminando /user/campatin/sparky_bc_KwUBTTXqLI/...
+2026-05-29 14:14:52 - [INFO] - Directorio /user/campatin/sparky_bc_KwUBTTXqLI/ eliminado con éxito.
+2026-05-29 14:14:52 - [ERROR] - Falla el intento 1 de 3
+2026-05-29 14:14:52 - [ERROR] - 
+            'list' object has no attribute 'encode'
+2026-05-29 14:14:52 - [INFO] - Intento 2 de 3
+2026-05-29 14:14:52 - [INFO] - Subiendo archivo C:\Users\campatin\AppData\Local\Temp\tmpd7mo2yjk\tabla_an0010001_conc_transportes.parq...
+2026-05-29 14:14:54 - [ERROR] - Fallo al subir el archivo C:\Users\campatin\AppData\Local\Temp\tmpd7mo2yjk\tabla_an0010001_conc_transportes.parq: Error con directorio destino: /user/campatin/sparky_bc_KwUBTTXqLI. Error al listar: 500 Server Error: Server Error for url: https://bancolombia-sp3-prd2-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-sp3-prd2/cdp-proxy-ldap/hue/filebrowser/view=s3a://cdp-bcl-prd/user/campatin/sparky_bc_KwUBTTXqLI?pagesize=1000&pagenum=1&filter=&sortby=name&descending=false&format=json
+2026-05-29 14:14:54 - [INFO] - Subiendo archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py...
+2026-05-29 14:14:56 - [ERROR] - Fallo al subir el archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py: Error con directorio destino: /user/campatin/sparky_bc_KwUBTTXqLI. Error al listar: 500 Server Error: Server Error for url: https://bancolombia-sp3-prd2-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-sp3-prd2/cdp-proxy-ldap/hue/filebrowser/view=s3a://cdp-bcl-prd/user/campatin/sparky_bc_KwUBTTXqLI?pagesize=1000&pagenum=1&filter=&sortby=name&descending=false&format=json
+2026-05-29 14:15:00 - [WARNING] - No se lograron limpiar los archivos del servidor
+2026-05-29 14:15:00 - [ERROR] - Falla el intento 2 de 3
+2026-05-29 14:15:00 - [ERROR] - 
+            'list' object has no attribute 'encode'
+2026-05-29 14:15:00 - [INFO] - Intento 3 de 3
+2026-05-29 14:15:00 - [INFO] - Subiendo archivo C:\Users\campatin\AppData\Local\Temp\tmpz5_q7d1c\tabla_an0010001_conc_transportes.parq...
+2026-05-29 14:15:02 - [ERROR] - Fallo al subir el archivo C:\Users\campatin\AppData\Local\Temp\tmpz5_q7d1c\tabla_an0010001_conc_transportes.parq: Error con directorio destino: /user/campatin/sparky_bc_KwUBTTXqLI. Error al listar: 500 Server Error: Server Error for url: https://bancolombia-sp3-prd2-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-sp3-prd2/cdp-proxy-ldap/hue/filebrowser/view=s3a://cdp-bcl-prd/user/campatin/sparky_bc_KwUBTTXqLI?pagesize=1000&pagenum=1&filter=&sortby=name&descending=false&format=json
+2026-05-29 14:15:02 - [INFO] - Subiendo archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py...
+2026-05-29 14:15:04 - [ERROR] - Fallo al subir el archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py: Error con directorio destino: /user/campatin/sparky_bc_KwUBTTXqLI. Error al listar: 500 Server Error: Server Error for url: https://bancolombia-sp3-prd2-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-sp3-prd2/cdp-proxy-ldap/hue/filebrowser/view=s3a://cdp-bcl-prd/user/campatin/sparky_bc_KwUBTTXqLI?pagesize=1000&pagenum=1&filter=&sortby=name&descending=false&format=json
+2026-05-29 14:15:07 - [WARNING] - No se lograron limpiar los archivos del servidor
+2026-05-29 14:15:07 - [ERROR] - Falla el intento 3 de 3
+2026-05-29 14:15:07 - [ERROR] - 
+            'list' object has no attribute 'encode'
+2026-05-29 14:15:07 - [INFO] - Intento 1 de 3
+2026-05-29 14:15:10 - [ERROR] - Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky.py", line 1367, in subir_df
+    self._subir_df(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 765, in _subir_df
+    self._subir_parquet(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 684, in _subir_parquet
+    self._submit(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 465, in _submit
+    application_arguments = base64.b64encode(application_arguments.encode("utf-8")).decode()
+AttributeError: 'list' object has no attribute 'encode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 140, in rm
+    raise Exception(f"{path} no existe.")
+Exception: /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 202, in _delete_self_folders
+    self.s3client.rm(self.folder_s3)
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 156, in rm
+    raise Exception(f"Error al eliminar {path}. {e}")
+Exception: Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+2026-05-29 14:15:10 - [INFO] - Intento 2 de 3
+2026-05-29 14:15:13 - [ERROR] - Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky.py", line 1367, in subir_df
+    self._subir_df(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 765, in _subir_df
+    self._subir_parquet(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 684, in _subir_parquet
+    self._submit(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 465, in _submit
+    application_arguments = base64.b64encode(application_arguments.encode("utf-8")).decode()
+AttributeError: 'list' object has no attribute 'encode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 140, in rm
+    raise Exception(f"{path} no existe.")
+Exception: /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 202, in _delete_self_folders
+    self.s3client.rm(self.folder_s3)
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 156, in rm
+    raise Exception(f"Error al eliminar {path}. {e}")
+Exception: Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+2026-05-29 14:15:13 - [INFO] - Intento 3 de 3
+2026-05-29 14:15:17 - [ERROR] - Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky.py", line 1367, in subir_df
+    self._subir_df(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 765, in _subir_df
+    self._subir_parquet(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 684, in _subir_parquet
+    self._submit(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 465, in _submit
+    application_arguments = base64.b64encode(application_arguments.encode("utf-8")).decode()
+AttributeError: 'list' object has no attribute 'encode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 140, in rm
+    raise Exception(f"{path} no existe.")
+Exception: /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 202, in _delete_self_folders
+    self.s3client.rm(self.folder_s3)
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 156, in rm
+    raise Exception(f"Error al eliminar {path}. {e}")
+Exception: Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+2026-05-29 14:15:17 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:15:17 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            
+2026-05-29 14:15:17 - [INFO] - Intento 1 de 3
+2026-05-29 14:15:17 - [INFO] - Creando /user/campatin/sparky_bc_KwUBTTXqLI/...
+2026-05-29 14:15:29 - [INFO] - Directorio /user/campatin/sparky_bc_KwUBTTXqLI/ creado con éxito.
+2026-05-29 14:15:29 - [INFO] - Intento 1 de 3
+2026-05-29 14:15:29 - [INFO] - Subiendo archivo C:\Users\campatin\AppData\Local\Temp\tmpw2jqwhcg\tabla_an0010001_conc_transportes.parq...
+2026-05-29 14:15:40 - [INFO] - Archivo C:\Users\campatin\AppData\Local\Temp\tmpw2jqwhcg\tabla_an0010001_conc_transportes.parq cargado con éxito en /user/campatin/sparky_bc_KwUBTTXqLI.
+2026-05-29 14:15:40 - [INFO] - Subiendo archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py...
+2026-05-29 14:15:50 - [INFO] - Archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py cargado con éxito en /user/campatin/sparky_bc_KwUBTTXqLI.
+2026-05-29 14:15:58 - [INFO] - Eliminando /user/campatin/sparky_bc_KwUBTTXqLI/...
+2026-05-29 14:16:02 - [INFO] - Directorio /user/campatin/sparky_bc_KwUBTTXqLI/ eliminado con éxito.
+2026-05-29 14:16:02 - [ERROR] - Falla el intento 1 de 3
+2026-05-29 14:16:02 - [ERROR] - 
+            'list' object has no attribute 'encode'
+2026-05-29 14:16:02 - [INFO] - Intento 2 de 3
+2026-05-29 14:16:02 - [INFO] - Subiendo archivo C:\Users\campatin\AppData\Local\Temp\tmpd47_afr2\tabla_an0010001_conc_transportes.parq...
+2026-05-29 14:16:04 - [ERROR] - Fallo al subir el archivo C:\Users\campatin\AppData\Local\Temp\tmpd47_afr2\tabla_an0010001_conc_transportes.parq: Error con directorio destino: /user/campatin/sparky_bc_KwUBTTXqLI. Error al listar: 500 Server Error: Server Error for url: https://bancolombia-sp3-prd2-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-sp3-prd2/cdp-proxy-ldap/hue/filebrowser/view=s3a://cdp-bcl-prd/user/campatin/sparky_bc_KwUBTTXqLI?pagesize=1000&pagenum=1&filter=&sortby=name&descending=false&format=json
+2026-05-29 14:16:04 - [INFO] - Subiendo archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py...
+2026-05-29 14:16:05 - [ERROR] - Fallo al subir el archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py: Error con directorio destino: /user/campatin/sparky_bc_KwUBTTXqLI. Error al listar: 500 Server Error: Server Error for url: https://bancolombia-sp3-prd2-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-sp3-prd2/cdp-proxy-ldap/hue/filebrowser/view=s3a://cdp-bcl-prd/user/campatin/sparky_bc_KwUBTTXqLI?pagesize=1000&pagenum=1&filter=&sortby=name&descending=false&format=json
+2026-05-29 14:16:09 - [WARNING] - No se lograron limpiar los archivos del servidor
+2026-05-29 14:16:09 - [ERROR] - Falla el intento 2 de 3
+2026-05-29 14:16:09 - [ERROR] - 
+            'list' object has no attribute 'encode'
+2026-05-29 14:16:09 - [INFO] - Intento 3 de 3
+2026-05-29 14:16:09 - [INFO] - Subiendo archivo C:\Users\campatin\AppData\Local\Temp\tmpe_xs__rb\tabla_an0010001_conc_transportes.parq...
+2026-05-29 14:16:11 - [ERROR] - Fallo al subir el archivo C:\Users\campatin\AppData\Local\Temp\tmpe_xs__rb\tabla_an0010001_conc_transportes.parq: Error con directorio destino: /user/campatin/sparky_bc_KwUBTTXqLI. Error al listar: 500 Server Error: Server Error for url: https://bancolombia-sp3-prd2-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-sp3-prd2/cdp-proxy-ldap/hue/filebrowser/view=s3a://cdp-bcl-prd/user/campatin/sparky_bc_KwUBTTXqLI?pagesize=1000&pagenum=1&filter=&sortby=name&descending=false&format=json
+2026-05-29 14:16:11 - [INFO] - Subiendo archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py...
+2026-05-29 14:16:14 - [ERROR] - Fallo al subir el archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py: Error con directorio destino: /user/campatin/sparky_bc_KwUBTTXqLI. Error al listar: 500 Server Error: Server Error for url: https://bancolombia-sp3-prd2-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-sp3-prd2/cdp-proxy-ldap/hue/filebrowser/view=s3a://cdp-bcl-prd/user/campatin/sparky_bc_KwUBTTXqLI?pagesize=1000&pagenum=1&filter=&sortby=name&descending=false&format=json
+2026-05-29 14:16:17 - [WARNING] - No se lograron limpiar los archivos del servidor
+2026-05-29 14:16:17 - [ERROR] - Falla el intento 3 de 3
+2026-05-29 14:16:17 - [ERROR] - 
+            'list' object has no attribute 'encode'
+2026-05-29 14:16:17 - [INFO] - Intento 1 de 3
+2026-05-29 14:16:20 - [ERROR] - Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky.py", line 1367, in subir_df
+    self._subir_df(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 765, in _subir_df
+    self._subir_parquet(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 684, in _subir_parquet
+    self._submit(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 465, in _submit
+    application_arguments = base64.b64encode(application_arguments.encode("utf-8")).decode()
+AttributeError: 'list' object has no attribute 'encode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 140, in rm
+    raise Exception(f"{path} no existe.")
+Exception: /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 202, in _delete_self_folders
+    self.s3client.rm(self.folder_s3)
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 156, in rm
+    raise Exception(f"Error al eliminar {path}. {e}")
+Exception: Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+2026-05-29 14:16:20 - [INFO] - Intento 2 de 3
+2026-05-29 14:16:24 - [ERROR] - Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky.py", line 1367, in subir_df
+    self._subir_df(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 765, in _subir_df
+    self._subir_parquet(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 684, in _subir_parquet
+    self._submit(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 465, in _submit
+    application_arguments = base64.b64encode(application_arguments.encode("utf-8")).decode()
+AttributeError: 'list' object has no attribute 'encode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 140, in rm
+    raise Exception(f"{path} no existe.")
+Exception: /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 202, in _delete_self_folders
+    self.s3client.rm(self.folder_s3)
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 156, in rm
+    raise Exception(f"Error al eliminar {path}. {e}")
+Exception: Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+2026-05-29 14:16:24 - [INFO] - Intento 3 de 3
+2026-05-29 14:16:27 - [ERROR] - Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky.py", line 1367, in subir_df
+    self._subir_df(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 765, in _subir_df
+    self._subir_parquet(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 684, in _subir_parquet
+    self._submit(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 465, in _submit
+    application_arguments = base64.b64encode(application_arguments.encode("utf-8")).decode()
+AttributeError: 'list' object has no attribute 'encode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 140, in rm
+    raise Exception(f"{path} no existe.")
+Exception: /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 202, in _delete_self_folders
+    self.s3client.rm(self.folder_s3)
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 156, in rm
+    raise Exception(f"Error al eliminar {path}. {e}")
+Exception: Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+2026-05-29 14:16:27 - [INFO] - Se agregaron 1 consultas al plan de ejecucion
+2026-05-29 14:16:27 - [INFO] - Inicia la ejecucion de la siguiente consulta:
+            
+2026-05-29 14:16:27 - [INFO] - Intento 1 de 3
+2026-05-29 14:16:27 - [INFO] - Creando /user/campatin/sparky_bc_KwUBTTXqLI/...
+2026-05-29 14:16:40 - [INFO] - Directorio /user/campatin/sparky_bc_KwUBTTXqLI/ creado con éxito.
+2026-05-29 14:16:40 - [INFO] - Intento 1 de 3
+2026-05-29 14:16:41 - [INFO] - Subiendo archivo C:\Users\campatin\AppData\Local\Temp\tmpyvkr7n3u\tabla_an0010001_conc_transportes.parq...
+2026-05-29 14:16:51 - [INFO] - Archivo C:\Users\campatin\AppData\Local\Temp\tmpyvkr7n3u\tabla_an0010001_conc_transportes.parq cargado con éxito en /user/campatin/sparky_bc_KwUBTTXqLI.
+2026-05-29 14:16:51 - [INFO] - Subiendo archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py...
+2026-05-29 14:17:02 - [INFO] - Archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py cargado con éxito en /user/campatin/sparky_bc_KwUBTTXqLI.
+2026-05-29 14:17:12 - [INFO] - Eliminando /user/campatin/sparky_bc_KwUBTTXqLI/...
+2026-05-29 14:17:16 - [INFO] - Directorio /user/campatin/sparky_bc_KwUBTTXqLI/ eliminado con éxito.
+2026-05-29 14:17:16 - [ERROR] - Falla el intento 1 de 3
+2026-05-29 14:17:16 - [ERROR] - 
+            'list' object has no attribute 'encode'
+2026-05-29 14:17:16 - [INFO] - Intento 2 de 3
+2026-05-29 14:17:16 - [INFO] - Subiendo archivo C:\Users\campatin\AppData\Local\Temp\tmpe9my95mc\tabla_an0010001_conc_transportes.parq...
+2026-05-29 14:17:18 - [ERROR] - Fallo al subir el archivo C:\Users\campatin\AppData\Local\Temp\tmpe9my95mc\tabla_an0010001_conc_transportes.parq: Error con directorio destino: /user/campatin/sparky_bc_KwUBTTXqLI. Error al listar: 500 Server Error: Server Error for url: https://bancolombia-sp3-prd2-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-sp3-prd2/cdp-proxy-ldap/hue/filebrowser/view=s3a://cdp-bcl-prd/user/campatin/sparky_bc_KwUBTTXqLI?pagesize=1000&pagenum=1&filter=&sortby=name&descending=false&format=json
+2026-05-29 14:17:18 - [INFO] - Subiendo archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py...
+2026-05-29 14:17:21 - [ERROR] - Fallo al subir el archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py: Error con directorio destino: /user/campatin/sparky_bc_KwUBTTXqLI. Error al listar: 500 Server Error: Server Error for url: https://bancolombia-sp3-prd2-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-sp3-prd2/cdp-proxy-ldap/hue/filebrowser/view=s3a://cdp-bcl-prd/user/campatin/sparky_bc_KwUBTTXqLI?pagesize=1000&pagenum=1&filter=&sortby=name&descending=false&format=json
+2026-05-29 14:17:24 - [WARNING] - No se lograron limpiar los archivos del servidor
+2026-05-29 14:17:24 - [ERROR] - Falla el intento 2 de 3
+2026-05-29 14:17:24 - [ERROR] - 
+            'list' object has no attribute 'encode'
+2026-05-29 14:17:24 - [INFO] - Intento 3 de 3
+2026-05-29 14:17:24 - [INFO] - Subiendo archivo C:\Users\campatin\AppData\Local\Temp\tmpxtl33irr\tabla_an0010001_conc_transportes.parq...
+2026-05-29 14:17:26 - [ERROR] - Fallo al subir el archivo C:\Users\campatin\AppData\Local\Temp\tmpxtl33irr\tabla_an0010001_conc_transportes.parq: Error con directorio destino: /user/campatin/sparky_bc_KwUBTTXqLI. Error al listar: 500 Server Error: Server Error for url: https://bancolombia-sp3-prd2-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-sp3-prd2/cdp-proxy-ldap/hue/filebrowser/view=s3a://cdp-bcl-prd/user/campatin/sparky_bc_KwUBTTXqLI?pagesize=1000&pagenum=1&filter=&sortby=name&descending=false&format=json
+2026-05-29 14:17:26 - [INFO] - Subiendo archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py...
+2026-05-29 14:17:29 - [ERROR] - Fallo al subir el archivo C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\static/sparky_subir_tabla_livy.py: Error con directorio destino: /user/campatin/sparky_bc_KwUBTTXqLI. Error al listar: 500 Server Error: Server Error for url: https://bancolombia-sp3-prd2-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-sp3-prd2/cdp-proxy-ldap/hue/filebrowser/view=s3a://cdp-bcl-prd/user/campatin/sparky_bc_KwUBTTXqLI?pagesize=1000&pagenum=1&filter=&sortby=name&descending=false&format=json
+2026-05-29 14:17:33 - [WARNING] - No se lograron limpiar los archivos del servidor
+2026-05-29 14:17:33 - [ERROR] - Falla el intento 3 de 3
+2026-05-29 14:17:33 - [ERROR] - 
+            'list' object has no attribute 'encode'
+2026-05-29 14:17:33 - [INFO] - Intento 1 de 3
+2026-05-29 14:17:36 - [ERROR] - Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky.py", line 1367, in subir_df
+    self._subir_df(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 765, in _subir_df
+    self._subir_parquet(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 684, in _subir_parquet
+    self._submit(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 465, in _submit
+    application_arguments = base64.b64encode(application_arguments.encode("utf-8")).decode()
+AttributeError: 'list' object has no attribute 'encode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 140, in rm
+    raise Exception(f"{path} no existe.")
+Exception: /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 202, in _delete_self_folders
+    self.s3client.rm(self.folder_s3)
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 156, in rm
+    raise Exception(f"Error al eliminar {path}. {e}")
+Exception: Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+2026-05-29 14:17:36 - [INFO] - Intento 2 de 3
+2026-05-29 14:17:40 - [ERROR] - Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky.py", line 1367, in subir_df
+    self._subir_df(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 765, in _subir_df
+    self._subir_parquet(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 684, in _subir_parquet
+    self._submit(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 465, in _submit
+    application_arguments = base64.b64encode(application_arguments.encode("utf-8")).decode()
+AttributeError: 'list' object has no attribute 'encode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 140, in rm
+    raise Exception(f"{path} no existe.")
+Exception: /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 202, in _delete_self_folders
+    self.s3client.rm(self.folder_s3)
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 156, in rm
+    raise Exception(f"Error al eliminar {path}. {e}")
+Exception: Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+2026-05-29 14:17:40 - [INFO] - Intento 3 de 3
+2026-05-29 14:17:43 - [ERROR] - Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky.py", line 1367, in subir_df
+    self._subir_df(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 765, in _subir_df
+    self._subir_parquet(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 684, in _subir_parquet
+    self._submit(
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 465, in _submit
+    application_arguments = base64.b64encode(application_arguments.encode("utf-8")).decode()
+AttributeError: 'list' object has no attribute 'encode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 140, in rm
+    raise Exception(f"{path} no existe.")
+Exception: /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\sparky_bc\sparky_cdp.py", line 202, in _delete_self_folders
+    self.s3client.rm(self.folder_s3)
+  File "C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\venv\lib\site-packages\s3hue\S3Hue.py", line 156, in rm
+    raise Exception(f"Error al eliminar {path}. {e}")
+Exception: Error al eliminar /user/campatin/sparky_bc_KwUBTTXqLI/. /user/campatin/sparky_bc_KwUBTTXqLI/ no existe.
+2026-05-29 14:17:43 - [ERROR] - Error al cargar la tabla temporal: proceso.conctranspor_logs_transportes_temp en la LZ
+2026-05-29 14:17:43 - [ERROR] - Error al ejecutar modulo Respaldo-Logs
+2026-05-29 14:17:43 - [INFO] - ------------------------------------------------
+2026-05-29 14:17:43 - [INFO] - Finaliza respaldo de Logs
+2026-05-29 14:17:43 - [INFO] - ------------------------------------------------
+2026-05-29 14:17:43 - [INFO] - --------------------------------------------------
+2026-05-29 14:17:43 - [INFO] - ORQUESTADOR
+2026-05-29 14:17:43 - [INFO] - --------------------------------------------------
+2026-05-29 14:17:43 - [INFO] - Guardado logs en: C:\Users\campatin\Documents\anderson\AN0010001-conc-transportes\logs\20260529_141743_orquestador.log
+2026-05-29 14:17:43 - [INFO] - ------------------------------------------------
+2026-05-29 14:17:43 - [INFO] - Inicia envío de correos
+2026-05-29 14:17:43 - [INFO] - ------------------------------------------------
+2026-05-29 14:17:43 - [INFO] - Parámetros de Envío de Correo configurados desde config.json: activar=True, enviar_automatico=False
+2026-05-29 14:17:43 - [INFO] - La instancia 1 (Master_val) está desactivada y será omitida
+2026-05-29 14:17:43 - [INFO] - Instancia Respaldo_logs agregada correctamente
+2026-05-29 14:17:43 - [INFO] - Usando configuración desde tabla y config.json.
+2026-05-29 14:17:45 - [INFO] - Correo enviado satisfactoriamente
