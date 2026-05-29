@@ -57,10 +57,10 @@
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
             },
-            "fecha_num": 20260527,
+            "fecha_num": 20260529,
             "year": 2026,
             "month": 5,
-            "day": 27
+            "day": 29
         },
         "maestro": {
             "activar": false,
