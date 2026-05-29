@@ -69,7 +69,7 @@ MDM_INFO AS (
     FROM USOS_COMPLETO AS A
     LEFT JOIN {zn_sp}.{mae} AS B ON A.tarjeta_transporte = B.TRNROTJT
                                 AND A.codigo_trx = B.TRCODEMP
-                                AND B.TRUSER02 = 'A'
+                                --AND B.TRUSER02 = 'A'
                                 AND B.year = {year} AND B.ingestion_day={day} AND B.month={month}
     
     --Validaciones calidad de datos
@@ -82,7 +82,7 @@ MDM_INFO AS (
     LEFT JOIN {zn_sp}.{mae} AS B2 ON A.documento = B2.TRNRODOC
                                     AND A.codigo_trx = B2.TRCODEMP
                                     AND B.TRNROCTA IS NULL
-                                    AND B2.TRUSER02 = 'A'
+                                    --AND B2.TRUSER02 = 'A'
                                     AND B2.year = {year} AND B2.ingestion_month={month} AND B2.ingestion_day={day} AND B2.ingestion_year={year} AND B2.month={month}
     LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(A.documento AS STRING) = C.numero_id
                                             AND C.year = {year} 
