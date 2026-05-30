@@ -78,28 +78,26 @@ MDM_INFO AS (
     LEFT JOIN {zn_sp}.{mae} AS B ON A.tarjeta_transporte = B.TRNROTJT
                                 AND A.codigo_trx = B.TRCODEMP
                                 --AND B.TRUSER02 = 'A'
-                                AND B.year = {year} AND B.ingestion_day={day} AND B.month={month}
-
-    
+                                AND B.year = {year_ayer} AND B.ingestion_day={day_ayer} AND B.month={month_ayer}
     --Validaciones calidad de datos
     LEFT JOIN {zn_sp}.{mor} AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
                                 AND A.documento IS NULL
-                                AND D.year = {year} AND D.month = {month} AND D.ingestion_day = {day}
+                                AND D.year = {year_ayer} AND D.month = {month_ayer} AND D.ingestion_day = {day_ayer}
     LEFT JOIN {zn_sc}.{tarj} AS E ON RIGHT(CAST(D.TRMORTB as string),10) = LPAD(CAST(E.TJNROTRJ AS STRING),10,'0')
                                 AND A.documento IS NULL
-                                AND E.year = {year} AND E.month = {month} AND E.day = {day}
+                                AND E.year = {year_ayer} AND E.month = {month_ayer} AND E.day = {day_ayer}
     LEFT JOIN {zn_sp}.{mae} AS B2 ON A.documento = B2.TRNRODOC
                                     AND A.codigo_trx = B2.TRCODEMP
                                     AND B.TRNROCTA IS NULL
                                     --AND B2.TRUSER02 = 'A'
-                                    AND B2.year = {year} AND B2.ingestion_day={day} AND B2.month={month}
+                                    AND B2.year = {year_ayer} AND B2.ingestion_day={day_ayer} AND B2.month={month_ayer}
 
     --sacamos el numero de documento
 
     LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(A.documento AS STRING) = C.numero_id
-                                            AND C.year = {year} 
-                                            AND C.month={month} 
-                                            AND C.day={day}
+                                            AND C.year = {year_ayer} 
+                                            AND C.month={month_ayer} 
+                                            AND C.day={day_ayer}
 
 )
 
