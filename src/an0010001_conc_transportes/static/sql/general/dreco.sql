@@ -12,7 +12,7 @@
 INSERT INTO {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}) (
 
 
-SELECT 'dreco' AS origen,
+SELECT DISTINCT 'dreco' AS origen,
         CAST(A.drefee AS STRING) AS fecha_proceso, 
         CAST(A.drefev AS STRING) AS fecha_trx,
         'N/A' AS fecha_contable,

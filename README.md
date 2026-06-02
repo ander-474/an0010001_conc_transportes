@@ -176,6 +176,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     tipo_cuenta STRING,
     tarjeta_transporte STRING,
     codigo_trx STRING,
+    detalle_horas STRING,
     valor DOUBLE,
     origen_depositos STRING,
     fecha_proceso_depositos STRING,
@@ -251,6 +252,51 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
+
+
+CREATE TABLE proceso.conc_transporte_temp_pendientes_detalle (
+  fecha_proceso STRING,
+  fecha_trx STRING,
+  fecha_contable STRING,
+  documento STRING,
+  nombre STRING,
+  nro_cuenta STRING,
+  tipo_cuenta STRING,
+  tarjeta_transporte STRING,
+  codigo_trx STRING,
+  valor DOUBLE,
+  valor_saldado DOUBLE,
+  valor_pendiente DOUBLE,
+    ingestion_day INT
+)
+PARTITIONED BY (
+  ingestion_year INT,
+  ingestion_month INT
+  
+)
+STORED AS PARQUET;
+
+
+
+
+--DROP TABLES:
+DROP TABLE IF EXISTS proceso.conc_transporte_temp_pagos_cta_banco;
+
+DROP TABLE IF EXISTS proceso.conc_transporte_temp_depositos;
+
+DROP TABLE IF EXISTS proceso.conc_transporte_temp_pagos;
+
+DROP TABLE IF EXISTS proceso.conc_transporte_temp_usos_sustentacionP;
+
+DROP TABLE IF EXISTS proceso.conc_transporte_temp_marcaciones;
+
+DROP TABLE IF EXISTS proceso.comprobantes_conc_transporte;
+
+DROP TABLE IF EXISTS proceso.conc_transporte_temp_contabilidad;
+
+DROP TABLE IF EXISTS proceso.comprobantes_conc_transporte_manual;
+
+DROP TABLE IF EXISTS proceso.conc_transporte_temp_pendientes_detalle;
 
 ```
 

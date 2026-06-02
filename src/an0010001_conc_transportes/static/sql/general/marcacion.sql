@@ -3,12 +3,16 @@ WITH USOS_AGRUPADO AS (
 SELECT 
             origen, 
             fecha_proceso, 
+            fecha_contable,
             LEFT(fecha_trx, 8) AS fecha_trx, 
             documento, 
             nro_cuenta, 
             tipo_cuenta,
             tarjeta_transporte,
             codigo_trx,
+            GROUP_CONCAT(CONCAT(SUBSTR(fecha_trx,9,2), ':',
+                                SUBSTR(fecha_trx,11,2), ':',
+                                SUBSTR(fecha_trx,13,2), ' ($', CAST(valor AS STRING), ')', CAST(valor AS STRING)), ' | ') AS detalle_horas,
             SUM(valor) AS valor
             
     FROM {zn_r}.{comprobantes}
@@ -17,8 +21,9 @@ SELECT
     AND ingestion_day = '{day}'
     GROUP BY origen,
             fecha_proceso,
-            fecha_trx,
+            LEFT(fecha_trx, 8),
             documento,
+            fecha_contable,
             nro_cuenta,
             tipo_cuenta,
             tarjeta_transporte,
@@ -36,7 +41,7 @@ DEPO_AGRUPADOS AS (
     tarjeta_transporte,
     codigo_trx,
     SUM(valor) AS valor,
-    GROUP_CONCAT(CONCAT(origen, CAST(codigo_trx AS STRING), ' ', CAST(valor AS STRING)), ' | ') AS detalle
+    GROUP_CONCAT(CONCAT(origen, CAST(codigo_trx AS STRING), ':', CAST(valor AS STRING)), ' | ') AS detalle
     FROM {zn_r}.{acroni}_depositos
     WHERE ingestion_year = {year}
     AND ingestion_month = {month}
@@ -51,17 +56,19 @@ DEPO_AGRUPADOS AS (
     codigo_trx
 )
 
-INSERT OVERWRITE TABLE {zn_r}.{acroni}_marcaciones PARTITION(ingestion_year={year}, ingestion_month={month}) (
+INSERT INTO {zn_r}.{acroni}_marcaciones PARTITION(ingestion_year={year}, ingestion_month={month}) (
     SELECT
         A.origen,
         A.fecha_proceso,
         A.fecha_trx,
+        A.fecha_contable,
         A.documento,
         A.nro_cuenta,
         A.tipo_cuenta,
         A.tarjeta_transporte,
+        A.detalle_horas,
         A.codigo_trx,
-        IFNULL(A.valor, 0),
+        IFNULL(A.valor, 0) AS valor_uso,
         B.origen AS origen_depositos,
         B.fecha_proceso AS fecha_proceso_depositos,
         B.fecha_trx AS fecha_trx_depositos,

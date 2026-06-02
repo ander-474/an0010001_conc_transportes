@@ -1,4 +1,4 @@
-INSERT OVERWRITE TABLE {zn_r}.{acroni}_pagos_cta_banco PARTITION(ingestion_year={year}, ingestion_month={month}) (
+INSERT INTO {zn_r}.{acroni}_pagos_cta_banco PARTITION(ingestion_year={year}, ingestion_month={month}) (
 
     SELECT
         'MATFFTRHUS' AS origen,

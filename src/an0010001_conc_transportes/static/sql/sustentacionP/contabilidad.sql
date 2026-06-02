@@ -1,5 +1,5 @@
 
-INSERT OVERWRITE TABLE {zn_r}.{acroni}_contabilidad PARTITION(ingestion_year={year}, ingestion_month={month}) (
+INSERT INTO {zn_r}.{acroni}_contabilidad PARTITION(ingestion_year={year}, ingestion_month={month}) (
 SELECT
     GNDTEN AS fecha_efectiva,
     gndttr AS fecha_contable,

@@ -1,6 +1,6 @@
 
 INSERT INTO {zn_r}.{comprobantes} PARTITION (ingestion_year='{year}', ingestion_month='{month}', ingestion_day='{day}')(
-SELECT 
+SELECT DISTINCT
         origen, 
         fecha_proceso, 
         fecha_trx, 

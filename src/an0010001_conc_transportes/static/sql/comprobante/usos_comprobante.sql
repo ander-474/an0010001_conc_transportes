@@ -93,7 +93,7 @@ MDM_INFO AS (
 
 )
 --TODO: Cambiar de OVERWRITE a insert into cuando se terminen las pruebas
-INSERT OVERWRITE TABLE {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_month='{month}', ingestion_day = '{day}') (
+INSERT INTO {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_month='{month}', ingestion_day = '{day}') (
     SELECT 
             origen, 
             fecha_proceso, 

@@ -1,6 +1,6 @@
 
-INSERT OVERWRITE TABLE {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}) (
-SELECT 'dtrnp' AS origen,
+INSERT INTO {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}) (
+SELECT DISTINCT 'dtrnp' AS origen,
         CAST(A.DTPSDT AS STRING) AS fecha_proceso, 
         CAST(A.DTDATE AS STRING) AS fecha_trx,
         'N/A' AS fecha_contable,
