@@ -126,7 +126,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_depositos (
     codigo_trx STRING,
     naturaleza STRING,
     nro_rastreo STRING,
-    valor DOUBLE,
+    valor DECIMAL(15,2),
     descripcion STRING,
     serie_tarjeta STRING,
     ingestion_day INT
@@ -182,7 +182,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     fecha_proceso_depositos STRING,
     fecha_trx_depositos STRING,
     documento_depositos STRING,
-    valor_depositos DOUBLE,
+    valor_depositos DECIMAL(15,2),
     detalle_depositos STRING,
     valor_conciliado DOUBLE,
     estado_conciliacion STRING,
@@ -255,19 +255,20 @@ STORED AS PARQUET;
 
 
 CREATE TABLE proceso.conc_transporte_temp_pendientes_detalle (
+  origen STRING,
   fecha_proceso STRING,
   fecha_trx STRING,
-  fecha_contable STRING,
   documento STRING,
   nombre STRING,
   nro_cuenta STRING,
   tipo_cuenta STRING,
-  tarjeta_transporte STRING,
   codigo_trx STRING,
+  naturaleza STRING,
+  nro_rastreo STRING,
   valor DOUBLE,
-  valor_saldado DOUBLE,
-  valor_pendiente DOUBLE,
-    ingestion_day INT
+  descripcion STRING,
+  serie_tarjeta STRING,
+  ingestion_day INT
 )
 PARTITIONED BY (
   ingestion_year INT,
@@ -297,6 +298,76 @@ DROP TABLE IF EXISTS proceso.conc_transporte_temp_contabilidad;
 DROP TABLE IF EXISTS proceso.comprobantes_conc_transporte_manual;
 
 DROP TABLE IF EXISTS proceso.conc_transporte_temp_pendientes_detalle;
+
+
+
+-- ///////////////RECHAZOS ///////////////////////////
+
+CREATE TABLE proceso.conc_transporte_temp_p&g (
+  tipo_fecha STRING, -- SOLO puede ser FECHA_CONSULTA o FECHA_CORTE
+  fecha INT,
+  registro INT,
+  ingestion_day INT
+)
+PARTITIONED BY (
+  ingestion_year INT,
+  ingestion_month INT
+  
+)
+STORED AS PARQUET;
+
+
+CREATE TABLE proceso.conc_transporte_temp_depositos_rechazos (
+  
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+STORED AS PARQUET;
+
+
+CREATE TABLE proceso.conc_transporte_temp_recuperaciones ( --TODO:
+
+)
+
+CREATE TABLE proceso.conc_transporte_temp_hist_rechazos(
+  origen STRING,
+  fecha_proceso DECIMAL(8,0),
+  fecha_trx DECIMAL(8,0),
+  dias DECIMAL(5,0),
+  intentos DECIMAL(5,0),
+  msg_error STRING,
+  documento STRING,
+  nombre STRING,
+  nro_cuenta STRING,
+  tipo_cuenta STRING,
+  tarjeta_banco BIGINT,
+  tarjeta_trnas BIGINT,
+  codigo_trx STRING,
+  valor DECIMAL(15,2),
+  nro_rastreo STRING,
+  descripcion STRING,
+  ingestion_day INT
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+STORED AS PARQUET;
+
+
+ORIGEN
+FECHA_PROCESO
+FECHA_TRX
+DIAS
+INTENTOS
+MSG_ERROR
+DOCUMENTO            
+NOMBRE
+NRO_CUENTA
+TIPO_CUENTA
+TARJETA_BANCO
+TARJETA_TRANS
+CODIGO_TRX
+VALOR
+NATURALEZA
+ESTADO
+DESCRIPCION_ESTADO
+OBSERVACION
+
 
 ```
 

@@ -1,19 +1,9 @@
 import json
-from datetime import datetime, timedelta,date
+from datetime import datetime, timedelta
 from jinja2 import Environment, FileSystemLoader
 from orquestador2.emailer import Emailer
-from orquestador2.logger import Logger
-import pandas as pd
 import holidays_co
 import os
-
-
-
-
-
-
-
-
 
 class Scheduler():
     """
@@ -68,7 +58,18 @@ class Scheduler():
             "fecha_contable_bogota": fecha_contable_bogota,
             "fecha_bogota": fecha_bogota.strftime("%Y%m%d"),
             }
-        return fechas    
+        return fechas 
+
+    def fn_fechas_rechazos(self) -> dict:
+        fecha = self.fecha
+        mes_anetrior = fecha - timedelta(days=30)
+        meses_fecha_consulta = (mes_anetrior.month, fecha.month)
+        if mes_anetrior.year != fecha.year:
+            anios_fecha_consulta = f"IN {(mes_anetrior.year, fecha.year)}"
+        else:
+            anios_fecha_consulta = f"= {fecha.year}"
+
+        return {"ingestion_month": meses_fecha_consulta, "ingestion_year": anios_fecha_consulta}
 
 
 

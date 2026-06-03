@@ -1,5 +1,4 @@
 import os
-import pandas as pd
 from orquestador2.step import Step
 from vspc_config_utils import Config_utils
 from .utilidades import Debug, Scheduler, EnviarReporte
@@ -19,7 +18,7 @@ class Conciliador(Step):
         self.archivo_usos = kwargs["archivo_usos"]
         self.nombre_carpeta = kwargs["nombre_carpeta"]
         self.general = "general"
-        self.scheduler = Scheduler(fecha = self.fecha_arg)# fecha que puede ver en rgumento del command line
+        self.scheduler = Scheduler(fecha = self.fecha_arg)# fecha que puede ver el argumento del command line
 
     def __validar_ambiente(self):
         # se ajusta el parametro de zonas dependiendo del parametro enmascarado
@@ -37,7 +36,6 @@ class Conciliador(Step):
         es enmascarado o producción, y parsea las fechas proporcionadas en los argumentos.
         """
         self.__validar_ambiente()
-        # actualizamos los parametros de fecha segun si es en pruebas o no
         if self.fecha_arg:
             self.params.update({"year": self.fecha_arg[0:4], "month": self.fecha_arg[4:6], "day": self.fecha_arg[6:8]}) #20260301
             self.params.update({"fecha_num": int(self.fecha_arg)})
@@ -49,7 +47,7 @@ class Conciliador(Step):
         carpeta = kwargs.get("carpeta", None)
 
         if carpeta:
-            ruta = os.path.join(self.getSQLPath(), f"{carpeta}/{nombre}.sql")
+            ruta = os.path.join(self.getSQLPath(), f"{carpeta}/{nombre}.sql") 
         else:
             ruta = os.path.join(self.getSQLPath(), f"{self.nombre_carpeta}/{nombre}.sql")
         self.log.info(f"ruta: {ruta}")
