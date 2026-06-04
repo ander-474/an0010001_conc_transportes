@@ -12,7 +12,7 @@ SELECT
             codigo_trx,
             GROUP_CONCAT(CONCAT(SUBSTR(fecha_trx,9,2), ':',
                                 SUBSTR(fecha_trx,11,2), ':',
-                                SUBSTR(fecha_trx,13,2), ' ($', CAST(valor AS STRING), ')', CAST(valor AS STRING)), ' | ') AS detalle_horas,
+                                SUBSTR(fecha_trx,13,2), ' ($', CAST(valor AS STRING), ')'), ' | ') AS detalle_horas,
             SUM(valor) AS valor
             
     FROM {zn_r}.{comprobantes}

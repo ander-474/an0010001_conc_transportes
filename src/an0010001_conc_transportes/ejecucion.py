@@ -132,19 +132,19 @@ def ejecutar(args):
         orquestador.log.error(msg=e)
         raise
 
-    finally:
-        rl = ejecutar_respaldo(
-            orquestador,
-            ruta_config,
-            config,
-            start,
-            excepcion
-        )
+    # finally:
+    #     rl = ejecutar_respaldo(
+    #         orquestador,
+    #         ruta_config,
+    #         config,
+    #         start,
+    #         excepcion
+    #     )
 
-        EnvioCorreos(
-            ruta_config=ruta_config,
-            instancias=[mv, rl]
-        ).enviar_correo()
+    #     EnvioCorreos(
+    #         ruta_config=ruta_config,
+    #         instancias=[mv, rl]
+    #     ).enviar_correo()
 
 if __name__ == '__main__':
     """
