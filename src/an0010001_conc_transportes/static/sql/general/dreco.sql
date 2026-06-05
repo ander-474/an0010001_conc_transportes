@@ -33,6 +33,8 @@ SELECT DISTINCT 'dreco' AS origen,
                                              AND B.year = {year_ayer} 
                                              AND B.month={month_ayer}
                                              AND B.day={day_ayer}
+                                             AND (TRIM(B.desc_cod_prod) = 'CUENTA DE AHORROS' OR  TRIM(B.desc_cod_prod) = 'CUENTA CORRIENTE')
+                                             AND TRIM(B.desc_tipo_relacion) = 'TITULAR'
         LEFT JOIN {zn_rf}.{llavero} AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
                                              AND C.year = {year_ayer} 
                                              AND C.month={month_ayer}
