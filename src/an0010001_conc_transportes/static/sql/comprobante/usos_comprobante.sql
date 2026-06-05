@@ -59,7 +59,7 @@ MDM_INFO AS (
         A.fecha_trx, 
         A.fecha_contable,
         CAST(COALESCE(NULLIF(A.documento,0), E.tjnrodoc) AS STRING) AS documento, 
-        coalesce(CONCAT(B.trnombth, B.trape1th, B.trape2th), C.nombre_o_razon_social) AS nombre,
+        COALESCE(CONCAT(TRIM(B.trnombth), ' ', TRIM(B.trape1th), ' ', TRIM(B.trape2th)), C.nombre_o_razon_social) AS nombre,
         CAST(COALESCE(NULLIF(B.TRNROCTA,0), B2.TRNROCTA) AS STRING) AS nro_cuenta,
         COALESCE(NULLIF(B.TRTPOCTA,'0'), B2.TRTPOCTA) AS tipo_cuenta,
         A.tarjeta_transporte, 
