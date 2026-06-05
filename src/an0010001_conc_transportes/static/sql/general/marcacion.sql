@@ -39,7 +39,6 @@ DEPO_AGRUPADOS AS (
     nro_cuenta,
     tipo_cuenta,
     tarjeta_transporte,
-    codigo_trx,
     SUM(valor) AS valor,
     GROUP_CONCAT(CONCAT(origen, CAST(codigo_trx AS STRING), ':', CAST(valor AS STRING)), ' | ') AS detalle
     FROM {zn_r}.{acroni}_depositos
@@ -52,8 +51,7 @@ DEPO_AGRUPADOS AS (
     documento,
     nro_cuenta,
     tipo_cuenta,
-    tarjeta_transporte,
-    codigo_trx
+    tarjeta_transporte
 )
 
 INSERT INTO {zn_r}.{acroni}_marcaciones PARTITION(ingestion_year={year}, ingestion_month={month}) (
@@ -84,7 +82,7 @@ INSERT INTO {zn_r}.{acroni}_marcaciones PARTITION(ingestion_year={year}, ingesti
         END AS saldo_cuenta,
         {day} AS ingestion_day
     FROM USOS_AGRUPADO AS A
-    INNER JOIN DEPO_AGRUPADOS AS B
+    LEFT JOIN DEPO_AGRUPADOS AS B
     ON A.documento = B.documento
     AND A.fecha_trx = B.fecha_trx
     AND A.nro_cuenta = B.nro_cuenta
