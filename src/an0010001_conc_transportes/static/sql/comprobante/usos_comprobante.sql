@@ -92,7 +92,7 @@ MDM_INFO AS (
                                             AND C.day={day_ayer}
 
 )
---TODO: Cambiar de OVERWRITE a insert into cuando se terminen las pruebas
+
 INSERT INTO {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_month='{month}', ingestion_day = '{day}') (
     SELECT 
             origen, 
