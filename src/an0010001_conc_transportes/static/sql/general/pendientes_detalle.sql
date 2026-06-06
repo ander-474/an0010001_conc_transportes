@@ -27,13 +27,13 @@ WITH PENDIENTES AS (
                                             AND C.tipo_cuenta = M.tipo_cuenta 
                                             AND C.tarjeta_transporte = M.tarjeta_transporte 
                                             AND C.codigo_trx = M.codigo_trx
-                                            AND CAST(C.fecha_trx, 8) = M.fecha_trx
+                                            AND LEFT(C.fecha_trx, 8) = M.fecha_trx
                                             AND M.ingestion_year = {year}
                                             AND M.ingestion_month = {month}
                                             AND M.ingestion_day = {day}
-    WHERE ingestion_year = '{year}'
-    AND ingestion_month = '{month}'
-    AND ingestion_day = '{day}'
+    WHERE C.ingestion_year = '{year}'
+    AND C.ingestion_month = '{month}'
+    AND C.ingestion_day = '{day}'
 )
 
 

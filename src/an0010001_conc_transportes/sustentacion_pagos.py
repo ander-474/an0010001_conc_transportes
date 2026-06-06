@@ -87,13 +87,13 @@ class SustentacionP(Conciliador):
             max_retries -= 1
             self.log.info(f"No se encontraron pagos para la fecha {self.params['fecha_revisar']}, retrocediendo fecha")
             fecha_revisar -= timedelta(days=1)
+        if fecha_encontrada:
+            self.log.info(
+                f"Última fecha con registros encontrada: "
+                f"{fecha_encontrada.strftime('%Y%m%d')}"
+            )
 
-        self.log.info(
-            f"Última fecha con registros encontrada: "
-            f"{fecha_encontrada.strftime('%Y%m%d')}"
-        )
-        
-        self.__traer_datos_acumulados(fecha_encontrada)
+            self.__traer_datos_acumulados(fecha_encontrada)
 
         if self.estado_pago == "R":
             self.log.info("Hay pagos devueltos, acumulando ultimo pago")

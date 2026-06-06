@@ -90,7 +90,7 @@ class Conciliador(Step):
                 )
 
     def ejecutar(self):
-        self.setGlobalConfig(self.initGlobalConfiguration())
+        #self.setGlobalConfig(self.initGlobalConfiguration())
         self.params = self.getGlobalConfiguration()["parametros_lz"]
         nube = self.getGlobalConfiguration()["nube"]
         self.hp = self.getHelper()
