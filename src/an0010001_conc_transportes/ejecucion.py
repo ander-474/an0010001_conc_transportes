@@ -26,6 +26,7 @@ from vspc_config_utils.envio import EnvioCorreos
 
 from an0010001_conc_transportes.sustentacion_pagos import SustentacionP
 from an0010001_conc_transportes.comprobante import Comprobante
+from an0010001_conc_transportes.rechazos import Rechazos
 from an0010001_conc_transportes.utils import actualizar_fechas_ejecucion, leer_argumentos_command_line, establecer_logs, registrar_plataforma_ejecucion, registrar_versiones_librerias
 
 warnings.simplefilter(action='ignore', category=UserWarning)
@@ -57,7 +58,8 @@ def crear_orquestador(args, ruta_static, config):
 
     steps = [
         Comprobante(**kw),
-        SustentacionP(**kw)
+        SustentacionP(**kw),
+        Rechazos(**kw)
     ]
 
     nom_proyecto = config["global"]["parametros_lz"]["nom_proyecto"]

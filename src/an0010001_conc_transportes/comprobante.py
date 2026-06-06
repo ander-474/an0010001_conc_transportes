@@ -45,7 +45,7 @@ class Comprobante(Conciliador):
 
             self.log.info(f"No se encontraron comprobantes para la fecha {self.params['fecha_revisar']}, retrocediendo fecha")
             fecha_revisar -= timedelta(days=1)
-
+        self.setPayload(self.params)
         self.log.info(f"ultimo comprobante con saldo diferente de cero, su monto fue de: {comprobante_ant['gntram']}")
 
     def consultar_comprobantes_pasados(self):
