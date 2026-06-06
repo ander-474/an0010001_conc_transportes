@@ -304,7 +304,7 @@ DROP TABLE IF EXISTS proceso.conc_transporte_temp_pendientes_detalle;
 
 -- ///////////////RECHAZOS ///////////////////////////
 
-CREATE TABLE proceso.conc_transporte_temp_p&g (
+CREATE TABLE proceso.conc_transporte_temp_p_g (
   tipo_fecha STRING, -- SOLO puede ser FECHA_CONSULTA o FECHA_CORTE
   fecha INT,
   registro INT,
@@ -328,25 +328,26 @@ CREATE TABLE proceso.conc_transporte_temp_recuperaciones ( --TODO:
 
 )
 
-CREATE TABLE proceso.conc_transporte_temp_hist_rechazos(
+CREATE TABLE proceso_enmascarado.conc_transporte_temp_hist_rechazos(
   origen STRING,
   fecha_proceso DECIMAL(8,0),
   fecha_trx DECIMAL(8,0),
   dias DECIMAL(5,0),
   intentos DECIMAL(5,0),
   msg_error STRING,
-  documento STRING,
+  documento DECIMAL(15,0),
   nombre STRING,
-  nro_cuenta STRING,
+  nro_cuenta DECIMAL(11,0),
   tipo_cuenta STRING,
-  tarjeta_banco BIGINT,
-  tarjeta_trnas BIGINT,
+  tarjeta_banco DECIMAL(16,0),
+  tarjeta_trans STRING,
   codigo_trx STRING,
   valor DECIMAL(15,2),
-  nro_rastreo STRING,
-  descripcion STRING,
+  estado STRING,
+  descripcion_estado STRING,
+  observacion STRING,
   ingestion_day INT
-) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT)
 STORED AS PARQUET;
 
 

@@ -151,5 +151,17 @@
                 "kwargs": []
             }
         ]
+    },
+    "Rechazos": {
+        "tareas": [
+            {
+                "nombre": "consulta_fecha_consulta",
+                "kwargs": []
+            },
+            {
+                "nombre": "consulta_hist_rechazos",
+                "kwargs": []
+            }
+        ]
     }
 }

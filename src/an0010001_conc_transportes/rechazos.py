@@ -10,6 +10,7 @@ class Rechazos(Conciliador):
     def consulta_fecha_consulta(self):
         fechas = self.scheduler.fn_fechas_rechazos()
         self.params.update(fechas)
+        print(f"[INFO] la configuracion es la siguiente: {self.params}")
         self.fecha_consulta = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="fecha_consulta"), params=self.params)
 
     def consulta_hist_rechazos(self):

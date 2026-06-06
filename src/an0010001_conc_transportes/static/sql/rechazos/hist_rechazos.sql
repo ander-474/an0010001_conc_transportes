@@ -1,13 +1,13 @@
 
 
 
-INSERT INTO {zn_r}.{acroni}_hist_rechazos PARTITION(ingestion_year='{year}', ingestion_month='{month}')(
+INSERT INTO {zn_r}.{acroni}_hist_rechazos PARTITION(ingestion_year={year}, ingestion_month={month})(
 SELECT 
     'RECHAZOS' AS ORIGEN,
     MTRFECULT AS FECHA_PROCESO,
     MTRFECINI AS FECHA_TRX,
-    DATEDIFF(DAY, MTRFECINI, GETDATE()) AS DIAS,
-    MTRNRODIA AS INTENTOS,
+    MTRNRODIA AS DIAS,
+    MTRNROINT AS INTENTOS,
     MTRMSGERR AS MSG_ERROR,
     MTRNRODOC AS DOCUMENTO,
     MTRNOMBRE AS NOMBRE,
@@ -17,12 +17,11 @@ SELECT
     MTRTRJTRA AS TARJETA_TRANS,
     MTRCODEMP AS CODIGO_TRX,
     MTRVLRCBR AS VALOR,
-    'HRE' AS NATURALEZA,
     MTRESTADO AS ESTADO,
     CASE WHEN MTRESTADO = 'V' THEN 'VENCIDO'
          WHEN MTRESTADO = 'P' THEN 'PENDIENTE'
          ELSE 'PENDIENTE POR COBRAR' END AS DESCRIPCION_ESTADO,
-    '' AS OBSERVACION
+    '' AS OBSERVACION,
     {day} AS ingestion_day
 FROM {zn_sp}.{hre}
 WHERE year = {year} AND month={month} AND ingestion_day={day} AND
