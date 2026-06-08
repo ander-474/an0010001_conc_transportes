@@ -17,10 +17,4 @@ WHERE gndttr = {fecha_ayer}
     and ingestion_day = {day}
 GROUP BY fecha_efectiva, fecha_contable, nro_cuenta, record, descripcion, naturaleza, ingestion_day);
 
-
-
---
---
---
---
---
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_contabilidad PARTITION(ingestion_year={year}, ingestion_month={month});

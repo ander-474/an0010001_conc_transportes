@@ -50,4 +50,4 @@ SELECT DISTINCT 'dreco' AS origen,
 
 );
 
-COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month});

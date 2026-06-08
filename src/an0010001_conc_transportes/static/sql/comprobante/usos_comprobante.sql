@@ -92,6 +92,7 @@ MDM_INFO AS (
                                             AND C.day={day_ayer}
                                             AND C.desc_estado_cliente = 'ACTIVO'
                                             AND CONCAT(B.trnombth, B.trape1th, B.trape2th) is null
+                                            AND c.numero_id IS NOT NULL
 
 )
 
@@ -113,4 +114,4 @@ INSERT INTO {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_m
 );
 
 
-COMPUTE INCREMENTAL STATS {zn_r}.{comprobantes};
+COMPUTE INCREMENTAL STATS {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_month='{month}', ingestion_day = '{day}');

@@ -25,4 +25,4 @@ INSERT INTO {zn_r}.{acroni}_pagos_cta_banco PARTITION(ingestion_year={year}, ing
 
 );
 
-COMPUTE STATS {zn_r}.{acroni}_pagos_cta_banco;
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_pagos_cta_banco PARTITION(ingestion_year={year}, ingestion_month={month});

@@ -54,6 +54,8 @@ class Conciliador(Step):
             ruta = os.path.join(self.getSQLPath(), f"{self.nombre_carpeta}/{nombre}.sql")
         self.log.info(f"ruta: {ruta}")
         return ruta
+    
+    #def validar_mdm(self):
 
     def extract_comun_usos(self):
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="usos", carpeta=self.general), params=self.params)
