@@ -111,6 +111,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos_cta_banco (
     descripcion STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+COMPUTE STATS proceso.conc_transporte_temp_pagos_cta_banco
 
 -- 2. Tabla Consolidada de Depósitos
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_depositos (
@@ -131,6 +132,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_depositos (
     serie_tarjeta STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+COMPUTE STATS proceso.conc_transporte_temp_depositos;
 
 -- 3. Tabla de Pagos Procesados
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos (
@@ -148,6 +150,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos (
     estado_pago STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+COMPUTE STATS proceso.conc_transporte_temp_pagos;
 
 -- 4. Tabla Usos Sustentación
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_usos_sustentacionP (
@@ -165,13 +168,12 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_usos_sustentacionP (
     descripcion STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+COMPUTE STATS proceso.conc_transporte_temp_usos_sustentacionP;
 
 -- 5. Tabla de Marcación / Conciliación
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     origen STRING,
     fecha_proceso STRING,
-    fecha_contable STRING,
-    fecha_trx STRING,
     documento STRING,
     nro_cuenta STRING,
     tipo_cuenta STRING,
@@ -181,7 +183,6 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     valor DOUBLE,
     origen_depositos STRING,
     fecha_proceso_depositos STRING,
-    fecha_trx_depositos STRING,
     documento_depositos STRING,
     valor_depositos DECIMAL(15,2),
     detalle_depositos STRING,
@@ -190,6 +191,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     saldo_cuenta STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+COMPUTE STATS proceso.conc_transporte_temp_marcaciones;
 
 -- 6. TABLA DONDE SE ALMACENAN LOS COMBROBANTES QUE ARROJA LA CONCILIACIÓN
 CREATE TABLE IF NOT EXISTS proceso.comprobantes_conc_transporte (
@@ -212,6 +214,7 @@ PARTITIONED BY (
     ingestion_day STRING
 )
 STORED AS PARQUET;
+COMPUTE STATS proceso.comprobantes_conc_transporte;
 
 
 -- para guardar la contabilidad:
@@ -225,13 +228,13 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_contabilidad (
     naturaleza STRING COMMENT 'Naturaleza del movimiento / código de registro (gntrcd)',
     ingestion_day INT COMMENT 'Día lógico de partición'
 )
-
 PARTITIONED BY (
     ingestion_year INT COMMENT 'Año lógico de partición',
     ingestion_month INT COMMENT 'Mes lógico de partición'
 )
 COMMENT 'Tabla temporal de contabilidad para conciliación de transporte'
 STORED AS PARQUET;
+COMPUTE STATS proceso.conc_transporte_temp_contabilidad;
 
 --los comprobantes que sube el usuario desde la interfaz
 CREATE TABLE proceso.comprobantes_conc_transporte_manual (
@@ -253,7 +256,7 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
-
+COMPUTE STATS proceso.comprobantes_conc_transporte_manual;
 
 CREATE TABLE proceso.conc_transporte_temp_pendientes_detalle (
   origen STRING,
@@ -277,7 +280,32 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
+COMPUTE STATS proceso.conc_transporte_temp_pendientes_detalle;
 
+
+
+CREATE TABLE proceso.conc_transporte_temp_mala_calidad (
+  origen STRING, 
+    fecha_proceso STRING, 
+    fecha_trx STRING, 
+    fecha_contable STRING, 
+    documento STRING, 
+    nombre STRING, 
+    nro_cuenta STRING, 
+    tipo_cuenta STRING,
+    tarjeta_transporte STRING,
+    codigo_trx STRING,
+    valor DOUBLE,
+    descripcion STRING,
+    ingestion_day INT
+)
+PARTITIONED BY (
+  ingestion_year INT,
+  ingestion_month INT
+  
+)
+STORED AS PARQUET;
+COMPUTE STATS proceso.conc_transporte_temp_mala_calidad;
 
 
 
@@ -353,6 +381,8 @@ STORED AS PARQUET;
 
 
 
+
+DROP TABLE IF EXISTS proceso.conc_transporte_temp_mala_calidad;
 
 ```
 

@@ -28,4 +28,4 @@ WHERE CONCAT(
         AND ingestion_month = '{month}'
 
 );
-COMPUTE INCREMENTAL STATS {zn_r}.{comprobantes};
+COMPUTE INCREMENTAL STATS {zn_r}.{comprobantes} PARTITION (ingestion_year='{year}', ingestion_month='{month}', ingestion_day='{day}');

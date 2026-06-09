@@ -21,3 +21,5 @@ WHERE fecha_transmision = {fecha_ayer}
   AND secuencia_lote in ('a0', 'A0')
   AND year = {year} AND month = {month}
 );
+
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_pagos PARTITION(ingestion_year = {year}, ingestion_month = {month});

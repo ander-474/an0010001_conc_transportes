@@ -28,20 +28,20 @@ SELECT DISTINCT 'dtrnp' AS origen,
         {day} AS ingestion_day
         FROM {zn_sp}.{dtrnp} AS A
         LEFT JOIN {zn_rf}.{relacion_c_p} AS B ON A.dtacct = B.num_prod
-                                             AND B.year = {year_ayer} 
-                                             AND B.month={month_ayer}
-                                             AND B.day={day_ayer}
+                                             AND B.year = {year_mdm} 
+                                             AND B.month={month_mdm}
+                                             AND B.day={day_mdm}
                                              AND (TRIM(B.desc_cod_prod) = 'CUENTA DE AHORROS' OR  TRIM(B.desc_cod_prod) = 'CUENTA CORRIENTE')
                                              AND TRIM(B.desc_tipo_relacion) = 'TITULAR'
                                              
         LEFT JOIN {zn_rf}.{llavero} AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
-                                             AND C.year = {year_ayer} 
-                                             AND C.month={month_ayer}
-                                             AND C.day={day_ayer}
+                                             AND C.year = {year_mdm} 
+                                             AND C.month={month_mdm}
+                                             AND C.day={day_mdm}
         LEFT JOIN {zn_rf}.{datos_generales} AS D ON C.llave_mdm = D.llave_mdm
-                                             AND D.year = {year_ayer} 
-                                             AND D.month={month_ayer}
-                                             AND D.day={day_ayer}
+                                             AND D.year = {year_mdm} 
+                                             AND D.month={month_mdm}
+                                             AND D.day={day_mdm}
         WHERE A.dttxcd IN (6071, 6072, 5784, 6075, 5785) 
         AND A.year = {year} AND A.month= {month} AND A.day={day}
         AND A.DTPSDT = {fecha_ayer}
@@ -49,5 +49,5 @@ SELECT DISTINCT 'dtrnp' AS origen,
 
 );
 
-COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month});
 

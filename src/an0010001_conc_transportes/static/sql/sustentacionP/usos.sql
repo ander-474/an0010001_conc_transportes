@@ -95,11 +95,12 @@ MDM_INFO AS (
     --sacamos el numero de documento
 
     LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(A.documento AS STRING) = C.numero_id
-                                            AND C.year = {year_ayer} 
-                                            AND C.month={month_ayer} 
-                                            AND C.day={day_ayer}
+                                            AND C.year = {year_mdm} 
+                                            AND C.month={month_mdm} 
+                                            AND C.day={day_mdm}
                                             AND C.desc_estado_cliente = 'ACTIVO'
                                             AND CONCAT(B.trnombth, B.trape1th, B.trape2th) is null
+                                            AND c.numero_id IS NOT NULL
 
 )
 
@@ -121,4 +122,4 @@ INSERT INTO {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, 
     FROM MDM_INFO
 );
 
-COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_usos_sustentacionP;
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, ingestion_month={month});

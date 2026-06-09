@@ -5,7 +5,6 @@
 WITH PENDIENTES AS (
     SELECT
         C.fecha_proceso,
-        C.fecha_trx,
         C.fecha_contable,
         C.documento,
         C.nombre,
@@ -19,7 +18,7 @@ WITH PENDIENTES AS (
                     (
                         PARTITION BY 
                         C.documento, C.nro_cuenta, C.tipo_cuenta, 
-                        C.tarjeta_transporte, C.codigo_trx, LEFT(C.fecha_trx, 8) ORDER BY C.fecha_trx
+                        C.tarjeta_transporte, C.codigo_trx, C.fecha_proceso ORDER BY C.fecha_proceso
                     ) AS acumulado_uso
     FROM {zn_r}.{comprobantes} C
     RIGHT JOIN {zn_r}.{acroni}_marcaciones M ON C.documento = M.documento 
@@ -27,7 +26,6 @@ WITH PENDIENTES AS (
                                             AND C.tipo_cuenta = M.tipo_cuenta 
                                             AND C.tarjeta_transporte = M.tarjeta_transporte 
                                             AND C.codigo_trx = M.codigo_trx
-                                            AND LEFT(C.fecha_trx, 8) = M.fecha_trx
                                             AND M.ingestion_year = {year}
                                             AND M.ingestion_month = {month}
                                             AND M.ingestion_day = {day}
@@ -40,7 +38,6 @@ WITH PENDIENTES AS (
 INSERT INTO {zn_r}.{acroni}_pendientes_detalle PARTITION(ingestion_year={year}, ingestion_month={month}) (
     SELECT
         fecha_proceso,
-        fecha_trx,
         fecha_contable,
         documento,
         nombre,
@@ -59,3 +56,4 @@ INSERT INTO {zn_r}.{acroni}_pendientes_detalle PARTITION(ingestion_year={year}, 
         {day} AS ingestion_day
     FROM PENDIENTES
 );
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_pendientes_detalle PARTITION(ingestion_year={year}, ingestion_month={month});

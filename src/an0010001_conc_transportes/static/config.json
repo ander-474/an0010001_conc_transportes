@@ -56,10 +56,10 @@
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
             },
-            "fecha_num": 20260606,
+            "fecha_num": 20260609,
             "year": 2026,
             "month": 6,
-            "day": 6
+            "day": 9
         },
         "maestro": {
             "activar": false,
@@ -88,6 +88,10 @@
             },
             {
                 "nombre": "actualizar_fechas",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_mdm",
                 "kwargs": []
             },
             {
