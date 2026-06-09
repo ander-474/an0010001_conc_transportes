@@ -283,6 +283,31 @@ COMPUTE STATS proceso.conc_transporte_temp_pendientes_detalle;
 
 
 
+CREATE TABLE proceso.conc_transporte_temp_mala_calidad (
+  origen STRING, 
+    fecha_proceso STRING, 
+    fecha_trx STRING, 
+    fecha_contable STRING, 
+    documento STRING, 
+    nombre STRING, 
+    nro_cuenta STRING, 
+    tipo_cuenta STRING,
+    tarjeta_transporte STRING,
+    codigo_trx STRING,
+    valor DOUBLE,
+    descripcion STRING,
+    ingestion_day INT
+)
+PARTITIONED BY (
+  ingestion_year INT,
+  ingestion_month INT
+  
+)
+STORED AS PARQUET;
+COMPUTE STATS proceso.conc_transporte_temp_mala_calidad;
+
+
+
 --DROP TABLES:
 DROP TABLE IF EXISTS proceso.conc_transporte_temp_pagos_cta_banco;
 
@@ -301,6 +326,8 @@ DROP TABLE IF EXISTS proceso.conc_transporte_temp_contabilidad;
 DROP TABLE IF EXISTS proceso.comprobantes_conc_transporte_manual;
 
 DROP TABLE IF EXISTS proceso.conc_transporte_temp_pendientes_detalle;
+
+DROP TABLE IF EXISTS proceso.conc_transporte_temp_mala_calidad;
 
 ```
 

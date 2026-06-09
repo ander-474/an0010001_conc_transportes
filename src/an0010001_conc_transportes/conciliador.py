@@ -1,3 +1,4 @@
+from datetime import date, datetime, timedelta
 import os
 import pandas as pd
 from orquestador2.step import Step
@@ -54,8 +55,57 @@ class Conciliador(Step):
             ruta = os.path.join(self.getSQLPath(), f"{self.nombre_carpeta}/{nombre}.sql")
         self.log.info(f"ruta: {ruta}")
         return ruta
+
+    def _nombre_tabla(self,nombre, zona):
+        nombre = self.params.get(nombre)
+        zona = self.params.get(zona)
+        return f"{zona}.{nombre}"
     
-    #def validar_mdm(self):
+    def validar_mdm(self):
+        self.log.info("Validando la ultima ingestion de MDM")
+        fecha_ayer = datetime.strptime(self.params.get("fecha_ayer"), "%Y%m%d").date()
+        
+        try:#self.log.info(f"Tablas a validar: {self._nombre_tabla('datos_generales', 'zn_rf')}, {self._nombre_tabla('llavero', 'zn_rf')}, {self._nombre_tabla('relacion_c_p', 'zn_rf')}")
+            ingestion_general = self.hp.obtener_ultima_ingestion(self._nombre_tabla("datos_generales", "zn_rf"))
+            ingestion_llavero = self.hp.obtener_ultima_ingestion(self._nombre_tabla("llavero", "zn_rf"))
+            ingestion_relacion = self.hp.obtener_ultima_ingestion(self._nombre_tabla("relacion_c_p", "zn_rf"))
+
+            # volverlo un datetime
+            ingestion_general = date(int(ingestion_general["year"]), int(ingestion_general["month"]), int(ingestion_general["day"]))
+            ingestion_llavero = date(int(ingestion_llavero["year"]), int(ingestion_llavero["month"]), int(ingestion_llavero["day"]))
+            ingestion_relacion = date(int(ingestion_relacion["year"]), int(ingestion_relacion["month"]), int(ingestion_relacion["day"]))
+        except Exception as e:
+            self.log.info(f"Error al obtener la ultima ingestion de las tablas de MDM: {e}, utilizando el dia de ayer")
+            ingestion_general = fecha_ayer
+            ingestion_llavero = fecha_ayer
+            ingestion_relacion = fecha_ayer
+
+        
+
+        # validemos si tienen la ultima fecha de ingestión
+        if ingestion_general == ingestion_llavero == ingestion_relacion:
+            self.log.info("Las ingestiones de las 3 tablas de mdm concuerdan")
+            ingestion_mdm = ingestion_general
+        else:
+            ingestion_mdm = min(ingestion_general, ingestion_llavero, ingestion_relacion)
+        self.log.info(f"Ingestion MDM: {ingestion_mdm}")
+
+        # validar si la cantidad hacia atras no es tan antigua de mdm
+        if datetime.strptime(str(self.params.get("fecha_num")), "%Y%m%d").date() - timedelta(days=5) > ingestion_mdm:
+            self.log.info("La ultima ingestion de MDM es muy antigua (mayor a 5 días), revisar el proceso de ingestión de MDM")
+            self.enviar_reporte.enviar(
+                df = pd.DataFrame({"ingestion_mdm": [ingestion_mdm]}),
+                tipo_mensaje = "error",
+                mensaje = "La ultima ingestion de MDM es muy antigua, revisar el proceso de ingestión de MDM",
+                asunto = "Error en la ingestion de MDM - an0010001-conc-transportes"
+                )
+        else:
+            self.log.info("La ultima ingestion de MDM es reciente, se puede continuar con el proceso")
+            year = ingestion_mdm.year
+            month = ingestion_mdm.month
+            day = ingestion_mdm.day
+            self.params.update({"year_mdm": year, "month_mdm": month, "day_mdm": day})
+        self.params.update({"year_mdm": fecha_ayer.year, "month_mdm": fecha_ayer.month, "day_mdm": fecha_ayer.day})
 
     def extract_comun_usos(self):
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="usos", carpeta=self.general), params=self.params)
@@ -92,6 +142,7 @@ class Conciliador(Step):
                 mensaje = "La calidad de la data que se trato de hacer no funciono por completo, revisar los usos, no se pudo completar la informacion",
                 asunto = "Error en la calidad de la data - an0010001-conc-transportes"
                 )
+            self.hp.ejecutar_archivo(self._unir_ruta(nombre="guardar_usos_incompletos", carpeta=self.general), params=self.params)
 
     def ejecutar(self):
         #self.setGlobalConfig(self.initGlobalConfiguration())

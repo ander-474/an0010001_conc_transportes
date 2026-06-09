@@ -15,8 +15,8 @@ SELECT
             ingestion_month,
             ingestion_day
         FROM {zn_r}.{tbl_calidad}
-WHERE (documento = '0' or documento = NULL) OR
-    (nro_cuenta = '0' or nro_cuenta = NULL) OR
-    (nombre = '0' or nombre = NULL)
+WHERE (documento = '0' or documento IS NULL) OR
+    (nro_cuenta = '0' or nro_cuenta IS NULL) OR
+    (nombre = '0' or nombre IS NULL)
      AND
     {ingestion};
