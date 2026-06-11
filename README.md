@@ -174,6 +174,7 @@ COMPUTE STATS proceso.conc_transporte_temp_usos_sustentacionP;
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     origen STRING,
     fecha_proceso STRING,
+    fecha_trx STRING,
     documento STRING,
     nro_cuenta STRING,
     tipo_cuenta STRING,
@@ -187,6 +188,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     valor_depositos DOUBLE,
     detalle_depositos STRING,
     valor_conciliado DOUBLE,
+    fecha_trx_depo STRING,
     estado_conciliacion STRING,
     saldo_cuenta STRING,
     ingestion_day INT

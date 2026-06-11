@@ -4,7 +4,7 @@
         "useSparky": true,
         "nube": true,
         "dsn": "impala-prod-cdppc",
-        "username": "ajgomez",
+        "username": "jhagalea",
         "logs_calendarizacion": {
             "compilacion": {
                 "porcentaje_limit": 5,
@@ -17,7 +17,7 @@
         "parametros_lz": {
             "nom_proyecto": "an0010001-conc-transportes",
             "indice": "conctranspor",
-            "enmascarado": false,
+            "enmascarado": true,
             "debug": false,
             "acroni": "conc_transporte_temp",
             "zonas": {
@@ -55,10 +55,10 @@
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
             },
-            "fecha_num": 20260609,
+            "fecha_num": 20260611,
             "year": 2026,
             "month": 6,
-            "day": 9
+            "day": 11
         },
         "maestro": {
             "activar": false,
