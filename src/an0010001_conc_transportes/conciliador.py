@@ -1,6 +1,7 @@
 from datetime import date, datetime, timedelta
 import os
 from orquestador2.step import Step
+import pandas as pd
 from vspc_config_utils import Config_utils
 from .utilidades import Debug, Scheduler, EnviarReporte
 

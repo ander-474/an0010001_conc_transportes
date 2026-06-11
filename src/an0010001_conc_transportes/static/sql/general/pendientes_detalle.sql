@@ -4,7 +4,7 @@
 
 WITH PENDIENTES AS (
     SELECT
-        C.fecha_proceso,
+        C.fecha_proceso, --16 a 14
         C.fecha_contable,
         C.documento,
         C.nombre,

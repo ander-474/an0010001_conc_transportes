@@ -174,6 +174,7 @@ COMPUTE STATS proceso.conc_transporte_temp_usos_sustentacionP;
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     origen STRING,
     fecha_proceso STRING,
+    fecha_trx STRING,
     documento STRING,
     nro_cuenta STRING,
     tipo_cuenta STRING,
@@ -186,6 +187,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     documento_depositos STRING,
     valor_depositos DECIMAL(15,2),
     detalle_depositos STRING,
+    fecha_trx_depo STRING,
     valor_conciliado DOUBLE,
     estado_conciliacion STRING,
     saldo_cuenta STRING,
@@ -333,8 +335,8 @@ DROP TABLE IF EXISTS proceso.conc_transporte_temp_pendientes_detalle;
 -- ///////////////RECHAZOS ///////////////////////////
 
 CREATE TABLE proceso.conc_transporte_temp_p_g (
-  tipo_fecha STRING, -- SOLO puede ser FECHA_CONSULTA o FECHA_CORTE
-  fecha INT,
+  tipo_fecha STRING, -- SOLO puede ser FECHA_CONSULTA, FECHA_CORTE, FECHA_FUERA_TEMPORALIDAD
+  fecha STRING,
   registro INT,
   ingestion_day INT
 )
@@ -344,19 +346,21 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
+COMPUTE STATS proceso.conc_transporte_temp_p_g;
 
 
-CREATE TABLE proceso.conc_transporte_temp_depositos_rechazos (
+
+-- CREATE TABLE proceso.conc_transporte_temp_depositos_rechazos (
   
-) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
-STORED AS PARQUET;
+-- ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+-- STORED AS PARQUET;
 
 
-CREATE TABLE proceso.conc_transporte_temp_recuperaciones ( --TODO:
+-- CREATE TABLE proceso.conc_transporte_temp_recuperaciones ( --TODO:
 
-)
+-- )
 
-CREATE TABLE proceso_enmascarado.conc_transporte_temp_hist_rechazos(
+CREATE TABLE proceso.conc_transporte_temp_hist_rechazos(
   origen STRING,
   fecha_proceso DECIMAL(8,0),
   fecha_trx DECIMAL(8,0),
@@ -377,7 +381,7 @@ CREATE TABLE proceso_enmascarado.conc_transporte_temp_hist_rechazos(
   ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT)
 STORED AS PARQUET;
-
+COMPUTE STATS proceso.conc_transporte_temp_hist_rechazos;
 
 
 
