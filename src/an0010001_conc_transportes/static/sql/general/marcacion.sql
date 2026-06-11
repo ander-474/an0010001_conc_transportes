@@ -2,12 +2,18 @@
 WITH USOS_AGRUPADO AS (
     SELECT 
             origen, 
-            fecha_proceso, 
-            documento, 
+            fecha_proceso,
+            CASE 
+                WHEN codigo_trx = 'B15' 
+                THEN CAST(FROM_TIMESTAMP(DAYS_SUB(TO_TIMESTAMP(fecha_proceso , 'yyyyMMdd'), 1), 'yyyyMMdd') AS STRING)
+                ELSE fecha_proceso 
+            END AS fecha_proceso_busqueda, 
+            MAX(IFNULL(documento,'0')) AS documento, 
             nro_cuenta, 
             tipo_cuenta,
             tarjeta_transporte,
             codigo_trx,
+            LEFT(MAX(fecha_trx), 8) AS fecha_trx,
             GROUP_CONCAT(
                         CONCAT(
                             LEFT(fecha_trx, 8), ' ',
@@ -27,7 +33,6 @@ WITH USOS_AGRUPADO AS (
     AND ingestion_day = '{day}'
     GROUP BY origen,
             fecha_proceso,
-            documento,
             nro_cuenta,
             tipo_cuenta,
             tarjeta_transporte,
@@ -38,6 +43,7 @@ WITH USOS_AGRUPADO AS (
         SELECT
         origen,
         fecha_proceso,
+        fecha_trx,
         documento,
         nro_cuenta,
         tipo_cuenta,
@@ -49,6 +55,7 @@ WITH USOS_AGRUPADO AS (
         AND ingestion_day = {day}
         GROUP BY origen,
         fecha_proceso,
+        fecha_trx,
         documento,
         nro_cuenta,
         tipo_cuenta
@@ -57,6 +64,7 @@ WITH USOS_AGRUPADO AS (
                 SELECT
                     A.origen,
                     A.fecha_proceso,
+                    A.fecha_trx AS fecha_trx,
                     A.documento,
                     A.nro_cuenta,
                     A.tipo_cuenta,
@@ -64,38 +72,59 @@ WITH USOS_AGRUPADO AS (
                     A.detalle_horas,
                     A.codigo_trx,
                     IFNULL(A.valor, 0) AS valor_uso,
-                    B.origen AS origen_depositos,
-                    B.fecha_proceso AS fecha_proceso_depositos,
-                    B.documento AS documento_depositos,
-                    IFNULL(B.valor, 0) AS valor_depositos,
-                    B.detalle AS detalle_depositos,
-                    CASE WHEN B.origen = 'dreco' AND A.origen IS NULL
-                              THEN ABS(IFNULL(B.valor,0))
-                            ELSE IFNULL(A.valor,0) - IFNULL(B.valor,0) END AS valor_conciliado
+                   COALESCE(B.origen, C.origen, D.origen) AS origen_depositos,
+                   COALESCE(B.fecha_proceso, C.fecha_proceso, D.fecha_proceso) AS fecha_proceso_depositos,
+                   COALESCE(B.fecha_trx, C.fecha_trx, D.fecha_trx) AS fecha_trx_depo,
+                   COALESCE(B.documento, C.documento, D.documento) AS documento_depositos,
+                   CAST(COALESCE(B.valor, C.valor, D.valor, 0) AS DECIMAL(15,2)) AS valor_depositos,
+                   COALESCE(B.detalle, C.detalle, D.detalle) AS detalle_depositos,
+                    CASE 
+                        WHEN COALESCE(B.origen, C.origen, D.origen) = 'dreco' AND A.origen IS NULL
+                            THEN ABS(COALESCE(B.valor, C.valor, D.valor, 0))
+                        WHEN COALESCE(B.origen, C.origen, D.origen) = 'dtrnp' AND A.origen IS NULL
+                            THEN 0
+                        ELSE CAST((IFNULL(A.valor,0) - COALESCE(B.valor, C.valor, D.valor, 0)) AS DECIMAL(38,2)) 
+                    END AS valor_conciliado
                 FROM USOS_AGRUPADO AS A
+                -- 1. Intento por Cuenta + Fecha Transacción
                 FULL OUTER JOIN DEPO_AGRUPADOS AS B
-                ON A.fecha_proceso = B.fecha_proceso
-                AND A.nro_cuenta = B.nro_cuenta
-                AND A.tipo_cuenta = B.tipo_cuenta
+                    ON A.fecha_trx = B.fecha_trx
+                    AND A.nro_cuenta = B.nro_cuenta
+                    AND A.tipo_cuenta = B.tipo_cuenta
+                -- 2. Intento por Cuenta + Fecha Proceso (Si B falló)
+                FULL OUTER JOIN DEPO_AGRUPADOS AS C
+                    ON A.fecha_proceso_busqueda= C.fecha_proceso
+                    AND A.nro_cuenta = C.nro_cuenta
+                    AND A.tipo_cuenta = C.tipo_cuenta
+                    AND B.origen IS NULL
+                -- 3. Intento por DOCUMENTO (Si A.nro_cuenta es NULL o no encontró en B y C)
+                FULL OUTER JOIN DEPO_AGRUPADOS AS D
+                    ON A.documento = D.documento
+                    AND A.fecha_proceso = D.fecha_proceso -- Importante para no traer documentos de otros días
+                    AND B.origen IS NULL 
+                    AND C.origen IS NULL
+                    AND (A.nro_cuenta IS NULL OR A.nro_cuenta = '')
             )
 
 INSERT INTO {zn_r}.{acroni}_marcaciones PARTITION(ingestion_year={year}, ingestion_month={month}) (
                 SELECT
                     origen,
                     fecha_proceso,
+                    fecha_trx,
                     documento,
                     nro_cuenta,
                     tipo_cuenta,
                     tarjeta_transporte,
                     detalle_horas,
                     codigo_trx,
-                    valor_uso,
+                    valor_uso as valor,
                     origen_depositos,
                     fecha_proceso_depositos,
                     documento_depositos,
                     valor_depositos,
                     detalle_depositos,
                     valor_conciliado,
+                    fecha_trx_depo,
                     CASE WHEN valor_conciliado = 0 THEN 'CONCILIADO'
                          ELSE 'NO CONCILIADO'
                     END AS estado_conciliacion,
