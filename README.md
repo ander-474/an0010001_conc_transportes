@@ -111,7 +111,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos_cta_banco (
     descripcion STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
-COMPUTE STATS proceso.conc_transporte_temp_pagos_cta_banco
+--COMPUTE STATS proceso.conc_transporte_temp_pagos_cta_banco
 
 -- 2. Tabla Consolidada de Depósitos
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_depositos (
@@ -132,7 +132,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_depositos (
     serie_tarjeta STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
-COMPUTE STATS proceso.conc_transporte_temp_depositos;
+--COMPUTE STATS proceso.conc_transporte_temp_depositos;
 
 -- 3. Tabla de Pagos Procesados
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos (
@@ -150,7 +150,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos (
     estado_pago STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
-COMPUTE STATS proceso.conc_transporte_temp_pagos;
+--COMPUTE STATS proceso.conc_transporte_temp_pagos;
 
 -- 4. Tabla Usos Sustentación
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_usos_sustentacionP (
@@ -168,7 +168,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_usos_sustentacionP (
     descripcion STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
-COMPUTE STATS proceso.conc_transporte_temp_usos_sustentacionP;
+--COMPUTE STATS proceso.conc_transporte_temp_usos_sustentacionP;
 
 -- 5. Tabla de Marcación / Conciliación
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
@@ -193,7 +193,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     saldo_cuenta STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
-COMPUTE STATS proceso.conc_transporte_temp_marcaciones;
+--COMPUTE STATS proceso.conc_transporte_temp_marcaciones;
 
 -- 6. TABLA DONDE SE ALMACENAN LOS COMBROBANTES QUE ARROJA LA CONCILIACIÓN
 CREATE TABLE IF NOT EXISTS proceso.comprobantes_conc_transporte (
@@ -216,7 +216,7 @@ PARTITIONED BY (
     ingestion_day STRING
 )
 STORED AS PARQUET;
-COMPUTE STATS proceso.comprobantes_conc_transporte;
+--COMPUTE STATS proceso.comprobantes_conc_transporte;
 
 
 -- para guardar la contabilidad:
@@ -236,7 +236,7 @@ PARTITIONED BY (
 )
 COMMENT 'Tabla temporal de contabilidad para conciliación de transporte'
 STORED AS PARQUET;
-COMPUTE STATS proceso.conc_transporte_temp_contabilidad;
+--COMPUTE STATS proceso.conc_transporte_temp_contabilidad;
 
 --los comprobantes que sube el usuario desde la interfaz
 CREATE TABLE proceso.comprobantes_conc_transporte_manual (
@@ -258,7 +258,7 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
-COMPUTE STATS proceso.comprobantes_conc_transporte_manual;
+--COMPUTE STATS proceso.comprobantes_conc_transporte_manual;
 
 CREATE TABLE proceso.conc_transporte_temp_pendientes_detalle (
   fecha_proceso STRING,
@@ -281,7 +281,7 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
-COMPUTE STATS proceso.conc_transporte_temp_pendientes_detalle;
+--COMPUTE STATS proceso.conc_transporte_temp_pendientes_detalle;
 
 
 
@@ -306,7 +306,7 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
-COMPUTE STATS proceso.conc_transporte_temp_mala_calidad;
+--COMPUTE STATS proceso.conc_transporte_temp_mala_calidad;
 
 
 
