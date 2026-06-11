@@ -81,22 +81,24 @@ WITH USOS_AGRUPADO AS (
                     CASE 
                         WHEN COALESCE(B.origen, C.origen, D.origen) = 'dreco' AND A.origen IS NULL
                             THEN ABS(COALESCE(B.valor, C.valor, D.valor, 0))
+                        WHEN COALESCE(B.origen, C.origen, D.origen) = 'dtrnp' AND A.origen IS NULL
+                            THEN 0
                         ELSE CAST((IFNULL(A.valor,0) - COALESCE(B.valor, C.valor, D.valor, 0)) AS DECIMAL(38,2)) 
                     END AS valor_conciliado
                 FROM USOS_AGRUPADO AS A
                 -- 1. Intento por Cuenta + Fecha Transacción
-                LEFT JOIN DEPO_AGRUPADOS AS B
+                FULL OUTER JOIN DEPO_AGRUPADOS AS B
                     ON A.fecha_trx = B.fecha_trx
                     AND A.nro_cuenta = B.nro_cuenta
                     AND A.tipo_cuenta = B.tipo_cuenta
                 -- 2. Intento por Cuenta + Fecha Proceso (Si B falló)
-                LEFT JOIN DEPO_AGRUPADOS AS C
+                FULL OUTER JOIN DEPO_AGRUPADOS AS C
                     ON A.fecha_proceso_busqueda= C.fecha_proceso
                     AND A.nro_cuenta = C.nro_cuenta
                     AND A.tipo_cuenta = C.tipo_cuenta
                     AND B.origen IS NULL
                 -- 3. Intento por DOCUMENTO (Si A.nro_cuenta es NULL o no encontró en B y C)
-                LEFT JOIN DEPO_AGRUPADOS AS D
+                FULL OUTER JOIN DEPO_AGRUPADOS AS D
                     ON A.documento = D.documento
                     AND A.fecha_proceso = D.fecha_proceso -- Importante para no traer documentos de otros días
                     AND B.origen IS NULL 

@@ -50,6 +50,32 @@ USOS_COMPLETO AS (
     SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
     FROM BASE
 ),
+MAE_PRIORIZADA AS (
+    SELECT
+        TRNROTJT,
+        TRNRODOC,
+        TRCODEMP,
+        MAX(CONCAT(TRIM(B.trnombth), ' ', TRIM(B.trape1th), ' ', TRIM(B.trape2th))) AS nombre,
+        MAX(
+            CASE
+                WHEN TRIM(TRUSER02) = 'A'
+                THEN TRNROCTA
+            END
+        ) AS cuenta_activa,
+        MAX(TRNROCTA) AS cuenta_cualquiera,
+        MAX(
+            CASE
+                WHEN TRIM(TRUSER02) = 'A'
+                THEN TRTPOCTA
+            END
+        ) AS tipo_cta_activa,
+        MAX(TRTPOCTA) AS tipo_cta_cualquiera
+    FROM {zn_sp}.{mae}
+    WHERE year = {year_ayer}
+    AND month = {month_ayer}
+    AND ingestion_day = {day_ayer}
+    GROUP BY TRNRODOC, TRNROTJT, TRCODEMP
+),
 
 
 MDM_INFO AS (
@@ -59,20 +85,17 @@ MDM_INFO AS (
         A.fecha_trx, 
         A.fecha_contable,
         CAST(COALESCE(NULLIF(A.documento,0), E.tjnrodoc) AS STRING) AS documento, 
-        COALESCE(CONCAT(TRIM(B.trnombth), ' ', TRIM(B.trape1th), ' ', TRIM(B.trape2th)), C.nombre_o_razon_social) AS nombre,
-        CAST(COALESCE(NULLIF(B.TRNROCTA,0), B2.TRNROCTA) AS STRING) AS nro_cuenta,
-        COALESCE(NULLIF(B.TRTPOCTA,'0'), B2.TRTPOCTA) AS tipo_cuenta,
+        COALESCE(B.nombre, B2.nombre, C.nombre_o_razon_social) AS nombre,
+        CAST(COALESCE(B.cuenta_activa, B.cuenta_cualquiera, B2.cuenta_activa, B2.cuenta_cualquiera) AS STRING) AS nro_cuenta,
+        COALESCE(B.tipo_cta_activa, B.tipo_cta_cualquiera, B2.tipo_cta_activa, B2.tipo_cta_cualquiera) AS tipo_cuenta,
         A.tarjeta_transporte, 
         A.codigo_trx, 
         A.valor, 
         A.descripcion
     FROM USOS_COMPLETO AS A
-    LEFT JOIN {zn_sp}.{mae} AS B ON A.tarjeta_transporte = TRIM(B.TRNROTJT)
+    LEFT JOIN MAE_PRIORIZADA AS B ON A.tarjeta_transporte = TRIM(B.TRNROTJT)
                                 AND A.codigo_trx = B.TRCODEMP
-                                --AND B.TRUSER02 = 'A'
-                                AND B.year = {year_ayer} AND 
-                                B.ingestion_day={day_ayer} AND 
-                                B.month={month_ayer}
+                                
     --Validaciones calidad de datos
     LEFT JOIN {zn_sp}.{mor} AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
                                 AND A.documento IS NULL
@@ -81,11 +104,10 @@ MDM_INFO AS (
     LEFT JOIN {zn_sc}.{tarj} AS E ON RIGHT(CAST(D.TRMORTB as string),10) = LPAD(CAST(E.TJNROTRJ AS STRING),10,'0')
                                 AND A.documento IS NULL
                                 AND E.year = {year_ayer} AND E.month = {month_ayer} AND E.day = {day_ayer}
-    LEFT JOIN {zn_sp}.{mae} AS B2 ON A.documento = B2.TRNRODOC
+    LEFT JOIN MAE_PRIORIZADA AS B2 ON A.documento = B2.TRNRODOC
                                     AND A.codigo_trx = B2.TRCODEMP
                                     AND B.TRNROCTA IS NULL
-                                    --AND B2.TRUSER02 = 'A'
-                                    AND B2.year = {year_ayer} AND B2.ingestion_day={day_ayer} AND B2.month={month_ayer}
+                                   
     LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(A.documento AS STRING) = C.numero_id
                                             AND C.year = {year_mdm} 
                                             AND C.month={month_mdm} 
