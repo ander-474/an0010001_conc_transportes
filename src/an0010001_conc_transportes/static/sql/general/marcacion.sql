@@ -8,6 +8,7 @@ WITH USOS_AGRUPADO AS (
             tipo_cuenta,
             tarjeta_transporte,
             codigo_trx,
+            fecha_trx,
             GROUP_CONCAT(
                         CONCAT(
                             LEFT(fecha_trx, 8), ' ',
@@ -29,6 +30,7 @@ WITH USOS_AGRUPADO AS (
             fecha_proceso,
             documento,
             nro_cuenta,
+            fecha_trx,
             tipo_cuenta,
             tarjeta_transporte,
             codigo_trx
@@ -38,6 +40,7 @@ WITH USOS_AGRUPADO AS (
         SELECT
         origen,
         fecha_proceso,
+        fecha_trx,
         documento,
         nro_cuenta,
         tipo_cuenta,
@@ -49,6 +52,7 @@ WITH USOS_AGRUPADO AS (
         AND ingestion_day = {day}
         GROUP BY origen,
         fecha_proceso,
+        fecha_trx,
         documento,
         nro_cuenta,
         tipo_cuenta
@@ -57,6 +61,7 @@ WITH USOS_AGRUPADO AS (
                 SELECT
                     A.origen,
                     A.fecha_proceso,
+                    A.fecha_trx AS fecha_trx,
                     A.documento,
                     A.nro_cuenta,
                     A.tipo_cuenta,
@@ -66,15 +71,16 @@ WITH USOS_AGRUPADO AS (
                     IFNULL(A.valor, 0) AS valor_uso,
                     B.origen AS origen_depositos,
                     B.fecha_proceso AS fecha_proceso_depositos,
+                    B.fecha_trx AS fecha_trx_depo,
                     B.documento AS documento_depositos,
-                    IFNULL(B.valor, 0) AS valor_depositos,
+                    CAST(IFNULL(B.valor, 0) AS DECIMAL(15,2)) AS valor_depositos,
                     B.detalle AS detalle_depositos,
                     CASE WHEN B.origen = 'dreco' AND A.origen IS NULL
                               THEN ABS(IFNULL(B.valor,0))
-                            ELSE IFNULL(A.valor,0) - IFNULL(B.valor,0) END AS valor_conciliado
+                            ELSE cast(IFNULL(A.valor,0) - IFNULL(B.valor,0) AS DECIMAL(38,2)) END AS valor_conciliado
                 FROM USOS_AGRUPADO AS A
                 FULL OUTER JOIN DEPO_AGRUPADOS AS B
-                ON A.fecha_proceso = B.fecha_proceso
+                ON A.fecha_trx = B.fecha_trx
                 AND A.nro_cuenta = B.nro_cuenta
                 AND A.tipo_cuenta = B.tipo_cuenta
             )
@@ -83,18 +89,20 @@ INSERT INTO {zn_r}.{acroni}_marcaciones PARTITION(ingestion_year={year}, ingesti
                 SELECT
                     origen,
                     fecha_proceso,
+                    fecha_trx,
                     documento,
                     nro_cuenta,
                     tipo_cuenta,
                     tarjeta_transporte,
                     detalle_horas,
                     codigo_trx,
-                    valor_uso,
+                    valor_uso as valor,
                     origen_depositos,
                     fecha_proceso_depositos,
                     documento_depositos,
                     valor_depositos,
                     detalle_depositos,
+                    fecha_trx_depo,
                     valor_conciliado,
                     CASE WHEN valor_conciliado = 0 THEN 'CONCILIADO'
                          ELSE 'NO CONCILIADO'

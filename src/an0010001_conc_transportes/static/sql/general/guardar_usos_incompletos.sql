@@ -18,8 +18,6 @@ SELECT
             codigo_trx,
             valor,
             descripcion,
-            ingestion_year,
-            ingestion_month,
             {day} AS ingestion_day
         FROM {zn_r}.{tbl_calidad}
 WHERE (documento = '0' or documento IS NULL) OR
