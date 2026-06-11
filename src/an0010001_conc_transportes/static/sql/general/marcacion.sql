@@ -87,18 +87,18 @@ WITH USOS_AGRUPADO AS (
                     END AS valor_conciliado
                 FROM USOS_AGRUPADO AS A
                 -- 1. Intento por Cuenta + Fecha Transacción
-                FULL OUTER JOIN DEPO_AGRUPADOS AS B
+                LEFT JOIN DEPO_AGRUPADOS AS B
                     ON A.fecha_trx = B.fecha_trx
                     AND A.nro_cuenta = B.nro_cuenta
                     AND A.tipo_cuenta = B.tipo_cuenta
                 -- 2. Intento por Cuenta + Fecha Proceso (Si B falló)
-                FULL OUTER JOIN DEPO_AGRUPADOS AS C
+                LEFT JOIN DEPO_AGRUPADOS AS C
                     ON A.fecha_proceso_busqueda= C.fecha_proceso
                     AND A.nro_cuenta = C.nro_cuenta
                     AND A.tipo_cuenta = C.tipo_cuenta
                     AND B.origen IS NULL
                 -- 3. Intento por DOCUMENTO (Si A.nro_cuenta es NULL o no encontró en B y C)
-                FULL OUTER JOIN DEPO_AGRUPADOS AS D
+                LEFT JOIN DEPO_AGRUPADOS AS D
                     ON A.documento = D.documento
                     AND A.fecha_proceso = D.fecha_proceso -- Importante para no traer documentos de otros días
                     AND B.origen IS NULL 

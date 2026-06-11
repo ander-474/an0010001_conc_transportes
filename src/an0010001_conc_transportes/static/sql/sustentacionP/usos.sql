@@ -63,7 +63,7 @@ MAE_PRIORIZADA AS (
         TRNROTJT,
         TRNRODOC,
         TRCODEMP,
-        MAX(CONCAT(TRIM(B.trnombth), ' ', TRIM(B.trape1th), ' ', TRIM(B.trape2th))) AS nombre,
+        MAX(CONCAT(TRIM(trnombth), ' ', TRIM(trape1th), ' ', TRIM(trape2th))) AS nombre,
         MAX(
             CASE
                 WHEN TRIM(TRUSER02) = 'A'
@@ -93,9 +93,9 @@ MDM_INFO AS (
         A.fecha_trx, 
         A.fecha_contable,
         CAST(COALESCE(NULLIF(A.documento,0), E.tjnrodoc) AS STRING) AS documento, 
-        COALESCE(CONCAT(TRIM(B.trnombth), ' ', TRIM(B.trape1th), ' ', TRIM(B.trape2th)), C.nombre_o_razon_social) AS nombre,
-        CAST(COALESCE(B.cuenta_activa, B.cuenta_cualquiera, B2.cuenta_activa, B2.cuenta_cualquiera) AS STRING) AS nro_cuenta,
-        COALESCE(B.tipo_cta_activa, B.tipo_cta_cualquiera, B2.tipo_cta_activa, B2.tipo_cta_cualquiera) AS tipo_cuenta,
+        COALESCE(B.nombre, C.nombre_o_razon_social) AS nombre,
+        CAST(COALESCE(B.cuenta_activa, B.cuenta_cualquiera) AS STRING) AS nro_cuenta,
+        COALESCE(B.tipo_cta_activa, B.tipo_cta_cualquiera) AS tipo_cuenta,
         A.tarjeta_transporte, 
         A.codigo_trx, 
         A.valor, 
@@ -110,10 +110,6 @@ MDM_INFO AS (
     LEFT JOIN {zn_sc}.{tarj} AS E ON RIGHT(CAST(D.TRMORTB as string),10) = LPAD(CAST(E.TJNROTRJ AS STRING),10,'0')
                                 AND A.documento IS NULL
                                 AND E.year = {year_ayer} AND E.month = {month_ayer} AND E.day = {day_ayer}
-    LEFT JOIN MAE_PRIORIZADA AS B2 ON A.documento = B2.TRNRODOC
-                                    AND A.codigo_trx = B2.TRCODEMP
-                                    AND B.TRNROCTA IS NULL
-
     --sacamos el numero de documento
 
     LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(A.documento AS STRING) = C.numero_id
@@ -121,7 +117,7 @@ MDM_INFO AS (
                                             AND C.month={month_mdm} 
                                             AND C.day={day_mdm}
                                             AND C.desc_estado_cliente = 'ACTIVO'
-                                            AND CONCAT(B.trnombth, B.trape1th, B.trape2th) is null
+                                            AND B.nombre is null
                                             AND c.numero_id IS NOT NULL
 
 )
