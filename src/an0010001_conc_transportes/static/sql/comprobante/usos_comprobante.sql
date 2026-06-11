@@ -67,7 +67,7 @@ MDM_INFO AS (
         A.valor, 
         A.descripcion
     FROM USOS_COMPLETO AS A
-    LEFT JOIN {zn_sp}.{mae} AS B ON A.tarjeta_transporte = B.TRNROTJT
+    LEFT JOIN {zn_sp}.{mae} AS B ON A.tarjeta_transporte = TRIM(B.TRNROTJT)
                                 AND A.codigo_trx = B.TRCODEMP
                                 --AND B.TRUSER02 = 'A'
                                 AND B.year = {year_ayer} AND 
