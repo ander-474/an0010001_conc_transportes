@@ -361,8 +361,9 @@ Es necesario para la implementacion de este Repo contar con los siguientes permi
   > .\venv\Scripts\activate
   >
 * 3. Instalar librerias (Calendarizable )
+  >  pip install -e .
 
-  > pip install an0010001-conc-transportes
+  > pip install an0010001-conc-transportes # si no funciona la de arriba
   >
 
 ---

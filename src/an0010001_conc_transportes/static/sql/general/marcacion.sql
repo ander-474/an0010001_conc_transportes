@@ -69,30 +69,10 @@ RESULTADO_FINAL AS (
         valor_depositos,
         detalle_depositos,
         tipo_match
-    FROM MATCH_CUENTAS
-    WHERE tipo_match IS NOT NULL
-
-    UNION ALL
-
-    SELECT
-        origen,
-        fecha_proceso,
-        fecha_trx,
-        documento,
-        nro_cuenta,
-        tipo_cuenta,
-        tarjeta_transporte,
-        detalle_horas,
-        codigo_trx,
-        valor_uso,
-        origen_depositos,
-        fecha_proceso_depositos,
-        fecha_trx_depo,
-        documento_depositos,
-        valor_depositos,
-        detalle_depositos,
-        tipo_match
-    FROM MATCH_DOCUMENTOS
+    FROM {zn_p}.{acroni}_match_conciliacion
+    WHERE ingestion_year = {year}
+      AND ingestion_month = {month}
+      AND ingestion_day = {day}
 
     UNION ALL
 

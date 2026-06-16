@@ -8,13 +8,13 @@ CREATE TABLE IF NOT EXISTS {zn_p}.{acroni}_match_conciliacion (
     tarjeta_transporte STRING,
     detalle_horas STRING,
     codigo_trx STRING,
-    valor_uso DECIMAL(15,2),
+    valor_uso DECIMAL(38,2),
 
     origen_depositos STRING,
     fecha_proceso_depositos STRING,
     fecha_trx_depo STRING,
     documento_depositos STRING,
-    valor_depositos DECIMAL(15,2),
+    valor_depositos DECIMAL(38,2),
     detalle_depositos STRING,
 
     tipo_match STRING
@@ -172,7 +172,7 @@ MATCH_DOCUMENTOS AS (
         AND A.fecha_proceso = D.fecha_proceso
 
     LEFT JOIN {zn_p}.{acroni}_depo_agrupados E
-        ON CAST(A.documento AS STRING) RLIKE '^(500|600)'
+        ON CAST(A.documento AS STRING) RLIKE '^(500|600|300)'
         AND SUBSTR(CAST(A.documento AS STRING),4) = CAST(E.documento AS STRING)
         AND A.fecha_proceso = E.fecha_proceso
         AND D.origen IS NULL
