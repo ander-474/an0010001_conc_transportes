@@ -131,8 +131,8 @@ INSERT INTO {zn_r}.{acroni}_marcaciones PARTITION(ingestion_year={year}, ingesti
                     documento_depositos,
                     valor_depositos,
                     detalle_depositos,
-                    valor_conciliado,
                     fecha_trx_depo,
+                    valor_conciliado,
                     CASE WHEN valor_conciliado = 0 THEN 'CONCILIADO'
                          ELSE 'NO CONCILIADO'
                     END AS estado_conciliacion,
