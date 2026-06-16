@@ -72,12 +72,12 @@ WITH USOS_AGRUPADO AS (
                     A.detalle_horas,
                     A.codigo_trx,
                     IFNULL(A.valor, 0) AS valor_uso,
-                   COALESCE(B.origen, C.origen, D.origen) AS origen_depositos,
-                   COALESCE(B.fecha_proceso, C.fecha_proceso, D.fecha_proceso) AS fecha_proceso_depositos,
-                   COALESCE(B.fecha_trx, C.fecha_trx, D.fecha_trx) AS fecha_trx_depo,
-                   COALESCE(B.documento, C.documento, D.documento) AS documento_depositos,
-                   CAST(COALESCE(B.valor, C.valor, D.valor, 0) AS DECIMAL(15,2)) AS valor_depositos,
-                   COALESCE(B.detalle, C.detalle, D.detalle) AS detalle_depositos,
+                   COALESCE(B.origen, C.origen, D.origen, E.origen) AS origen_depositos,
+                   COALESCE(B.fecha_proceso, C.fecha_proceso, D.fecha_proceso, E.fecha_proceso) AS fecha_proceso_depositos,
+                   COALESCE(B.fecha_trx, C.fecha_trx, D.fecha_trx, E.fecha_trx ) AS fecha_trx_depo,
+                   COALESCE(B.documento, C.documento, D.documento, E.documento) AS documento_depositos,
+                   CAST(COALESCE(B.valor, C.valor, D.valor,E.valor, 0) AS DECIMAL(15,2)) AS valor_depositos,
+                   COALESCE(B.detalle, C.detalle, D.detalle, E.detalle) AS detalle_depositos,
                     CASE 
                         WHEN COALESCE(B.origen, C.origen, D.origen) = 'dreco' AND A.origen IS NULL
                             THEN ABS(COALESCE(B.valor, C.valor, D.valor, 0))
@@ -103,6 +103,14 @@ WITH USOS_AGRUPADO AS (
                     AND A.fecha_proceso = D.fecha_proceso -- Importante para no traer documentos de otros días
                     AND B.origen IS NULL 
                     AND C.origen IS NULL
+                    AND (A.nro_cuenta IS NULL OR A.nro_cuenta = '')
+                LEFT JOIN DEPO_AGRUPADOS E
+                    ON A.documento RLIKE'^(500|600)'
+                    AND SUBSTR(A.documento,4) = E.documento
+                    AND A.fecha_proceso = E.fecha_proceso
+                    AND B.origen IS NULL
+                    AND C.origen IS NULL
+                    AND D.origen IS NULL
                     AND (A.nro_cuenta IS NULL OR A.nro_cuenta = '')
             )
 
