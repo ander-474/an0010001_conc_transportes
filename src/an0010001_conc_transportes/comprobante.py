@@ -71,5 +71,6 @@ class Comprobante(Conciliador):
 
 
     def marcacion(self):
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="agrupaciones", carpeta=self.general), params=self.params)
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="marcacion", carpeta=self.general), params=self.params)
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="pendientes_detalle", carpeta=self.general), params=self.params)
