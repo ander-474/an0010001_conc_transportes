@@ -65,7 +65,7 @@ SELECT
         ' | '
     ) AS detalle_horas,
 
-    SUM(valor) AS valor
+    SUM(CAST(valor AS DECIMAL(38,2))) AS valor
 
 FROM {zn_r}.{comprobantes}
 WHERE ingestion_year='{year}'
@@ -120,7 +120,7 @@ SELECT
     nro_cuenta,
     tipo_cuenta,
 
-    SUM(valor) AS valor,
+    SUM(CAST(valor AS DECIMAL(38,2))) AS valor,
 
     GROUP_CONCAT(
         CONCAT(

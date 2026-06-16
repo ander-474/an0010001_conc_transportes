@@ -4,7 +4,7 @@
         "useSparky": true,
         "nube": true,
         "dsn": "impala-prod-cdppc",
-        "username": "ajgomez",
+        "username": "jhagalea",
         "logs_calendarizacion": {
             "compilacion": {
                 "porcentaje_limit": 5,
@@ -17,7 +17,7 @@
         "parametros_lz": {
             "nom_proyecto": "an0010001-conc-transportes",
             "indice": "conctranspor",
-            "enmascarado": false,
+            "enmascarado": true,
             "debug": false,
             "acroni": "conc_transporte_temp",
             "zonas": {
