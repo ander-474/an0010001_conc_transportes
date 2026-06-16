@@ -101,8 +101,8 @@ MDM_INFO AS (
         A.valor, 
         A.descripcion
     FROM USOS_COMPLETO AS A
-    LEFT JOIN MAE_PRIORIZADA AS B ON A.tarjeta_transporte = TRIM(B.TRNROTJT)
-                                AND A.codigo_trx = B.TRCODEMP
+    LEFT JOIN MAE_PRIORIZADA AS B ON TRIM(A.tarjeta_transporte) = TRIM(B.TRNROTJT)
+                                AND TRIM(A.codigo_trx) = TRIM(B.TRCODEMP)
     --Validaciones calidad de datos
     LEFT JOIN {zn_sp}.{mor} AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
                                 AND A.documento IS NULL

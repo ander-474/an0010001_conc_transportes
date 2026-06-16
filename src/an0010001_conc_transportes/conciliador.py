@@ -99,13 +99,14 @@ class Conciliador(Step):
                 mensaje = "La ultima ingestion de MDM es muy antigua, revisar el proceso de ingestión de MDM",
                 asunto = "Error en la ingestion de MDM - an0010001-conc-transportes"
                 )
+            self.params.update({"year_mdm": fecha_ayer.year, "month_mdm": fecha_ayer.month, "day_mdm": fecha_ayer.day})
         else:
             self.log.info("La ultima ingestion de MDM es reciente, se puede continuar con el proceso")
             year = ingestion_mdm.year
             month = ingestion_mdm.month
             day = ingestion_mdm.day
             self.params.update({"year_mdm": year, "month_mdm": month, "day_mdm": day})
-        self.params.update({"year_mdm": fecha_ayer.year, "month_mdm": fecha_ayer.month, "day_mdm": fecha_ayer.day})
+        
 
     def extract_comun_usos(self):
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="usos", carpeta=self.general), params=self.params)
