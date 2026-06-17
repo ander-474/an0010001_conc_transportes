@@ -21,7 +21,9 @@ SELECT
     CASE WHEN MTRESTADO = 'V' THEN 'VENCIDO'
          WHEN MTRESTADO = 'P' THEN 'PENDIENTE'
          ELSE 'PENDIENTE POR COBRAR' END AS DESCRIPCION_ESTADO,
-    '' AS OBSERVACION,
+
+    CASE WHEN MTRFECINI < {fecha_fuera_temporalidad} THEN 'fuera de temporalidad'
+    END AS OBSERVACION,
     {day} AS ingestion_day
 FROM {zn_sp}.{hre}
 WHERE year = {year} AND month={month} AND ingestion_day={day} AND

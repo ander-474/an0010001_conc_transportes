@@ -189,7 +189,6 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     detalle_depositos STRING,
     fecha_trx_depo STRING,
     valor_conciliado DOUBLE,
-    fecha_trx_depo STRING,
     estado_conciliacion STRING,
     saldo_cuenta STRING,
     ingestion_day INT
@@ -347,7 +346,7 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
-COMPUTE STATS proceso.conc_transporte_temp_p_g;
+--COMPUTE STATS proceso.conc_transporte_temp_p_g;
 
 
 
@@ -382,7 +381,7 @@ CREATE TABLE proceso.conc_transporte_temp_hist_rechazos(
   ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT)
 STORED AS PARQUET;
-COMPUTE STATS proceso.conc_transporte_temp_hist_rechazos;
+--COMPUTE STATS proceso.conc_transporte_temp_hist_rechazos;
 
 
 

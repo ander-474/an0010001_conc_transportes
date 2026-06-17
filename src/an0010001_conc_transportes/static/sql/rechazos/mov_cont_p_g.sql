@@ -1,6 +1,6 @@
 SELECT 
-    GNDTEN,
     gndttr,
+    GNDTEN,
     gnnoba,
     gntram,
     gndesc,
