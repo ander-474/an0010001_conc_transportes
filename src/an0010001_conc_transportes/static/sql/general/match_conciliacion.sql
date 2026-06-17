@@ -45,7 +45,7 @@ WITH MATCH_CUENTAS AS (
         A.detalle_horas,
         A.codigo_trx,
         A.valor AS valor_uso,
-
+        A.fecha_proceso_busqueda,
         COALESCE(B.origen,C.origen,F.origen) AS origen_depositos,
 
         COALESCE(
