@@ -259,7 +259,7 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
---COMPUTE STATS proceso.comprobantes_conc_transporte_manual;
+
 
 CREATE TABLE proceso.conc_transporte_temp_pendientes_detalle (
   fecha_proceso STRING,
@@ -282,7 +282,7 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
---COMPUTE STATS proceso.conc_transporte_temp_pendientes_detalle;
+
 
 
 
@@ -307,7 +307,7 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
---COMPUTE STATS proceso.conc_transporte_temp_mala_calidad;
+
 
 
 
