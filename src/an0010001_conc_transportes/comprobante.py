@@ -45,8 +45,8 @@ class Comprobante(Conciliador):
 
             self.log.info(f"No se encontraron comprobantes para la fecha {self.params['fecha_revisar']}, retrocediendo fecha")
             fecha_revisar -= timedelta(days=1)
-        self.setPayload(self.params)
-        self.log.info(f"ultimo comprobante con saldo diferente de cero, su monto fue de: {comprobante_ant['gntram']}")
+
+        self.log.info(f"ultimo comprobante con saldo diferente de cero, con fecha: {comprobante_ant['gntram']}")
 
     def consultar_comprobantes_pasados(self):
         if int(self.params['fecha_revisar']) < int(self.params['fecha_ayer']):
@@ -71,5 +71,7 @@ class Comprobante(Conciliador):
 
 
     def marcacion(self):
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="agrupaciones", carpeta=self.general), params=self.params)
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="match_conciliacion", carpeta=self.general), params=self.params)
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="marcacion", carpeta=self.general), params=self.params)
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="pendientes_detalle", carpeta=self.general), params=self.params)

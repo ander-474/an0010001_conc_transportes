@@ -191,6 +191,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     valor_conciliado DOUBLE,
     estado_conciliacion STRING,
     saldo_cuenta STRING,
+    tipo_match STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
 --COMPUTE STATS proceso.conc_transporte_temp_marcaciones;
@@ -417,8 +418,9 @@ Es necesario para la implementacion de este Repo contar con los siguientes permi
   > .\venv\Scripts\activate
   >
 * 3. Instalar librerias (Calendarizable )
+  >  pip install -e .
 
-  > pip install an0010001-conc-transportes
+  > pip install an0010001-conc-transportes # si no funciona la de arriba
   >
 
 ---
