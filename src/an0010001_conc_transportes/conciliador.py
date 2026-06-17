@@ -16,9 +16,9 @@ class Conciliador(Step):
     """
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.fecha_arg = kwargs["fecha_arg"]
-        self.archivo_usos = kwargs["archivo_usos"]
-        self.nombre_carpeta = kwargs["nombre_carpeta"]
+        self.fecha_arg = kwargs.get("fecha_arg")
+        self.archivo_usos = kwargs.get("archivo_usos")
+        self.nombre_carpeta = kwargs.get("nombre_carpeta")
         self.general = "general"
         self.scheduler = Scheduler(fecha = self.fecha_arg)# fecha que puede ver el argumento del command line
 
