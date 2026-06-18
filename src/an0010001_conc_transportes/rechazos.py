@@ -10,7 +10,7 @@ class Rechazos(Conciliador):
          self.params = self.getPayload()
 
     def recalcular_fechas(self):
-        self.fecha_hoy = datetime.strptime(self.params.get("fecha_num"), "%Y%m%d").date()
+        self.fecha_hoy = datetime.strptime(str(self.params.get("fecha_num")), "%Y%m%d").date()
         self.log.info("Validando si nos pasamos de la fecha para recalcular")
         #validemos si en el movimeinto contable veo que ya sacaron las partidas del P&G
         partidas_p_g = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="mov_cont_p_g"), params=self.params)
@@ -42,21 +42,24 @@ class Rechazos(Conciliador):
     def consulta_fecha_temporalidad(self):
         self.fecha_temporalidad = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="fecha_temporalidad"), params=self.params)
         if self.fecha_temporalidad.empty:
-            raise Exception(
+            self.log.info(
                 "No se encontró fecha de temporalidad"
             )
-        self.fecha_temporalidad = self.fecha_temporalidad.iloc[0,0]
-        self.log.info(f"Se consulto la fecha fecha fuera de tempralidad, la cual es: {self.fecha_temporalidad}")
-        self.params.update({"fecha_fuera_temporalidad": self.fecha_temporalidad})
+            self.fecha_temporalidad = self.fecha_hoy
+        else:
+            self.fecha_temporalidad = self.fecha_temporalidad.iloc[0,0]
+            self.log.info(f"Se consulto la fecha fecha fuera de tempralidad, la cual es: {self.fecha_temporalidad}")
+            self.params.update({"fecha_fuera_temporalidad": self.fecha_temporalidad})
 
     def consulta_hist_rechazos(self):
         if self.fecha_consulta.empty:
-            raise Exception("No se encontro una fecha consulta")
-        self.fecha_consulta = self.fecha_consulta.iloc[0,0]
-        self.log.info(f"fecha_consulta: {self.fecha_consulta}")
-        self.params.update({"fecha_consulta": self.fecha_consulta})
-        self.hp.ejecutar_archivo(self._unir_ruta(nombre="hist_rechazos"), params=self.params)
-
+            self.log.info("No se encontro una fecha consulta")
+        else:
+            self.fecha_consulta = self.fecha_consulta.iloc[0,0]
+            self.log.info(f"fecha_consulta: {self.fecha_consulta}")
+            self.params.update({"fecha_consulta": self.fecha_consulta})
+            self.hp.ejecutar_archivo(self._unir_ruta(nombre="hist_rechazos"), params=self.params)
+    
     def adicionar_pendientes(self):
         self.log.info("validando si tenemos comprobantes pendientes para adicionarlo en negativo")
         self.log.info(self.params)

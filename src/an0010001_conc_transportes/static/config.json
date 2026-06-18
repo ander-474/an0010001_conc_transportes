@@ -56,10 +56,10 @@
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
             },
-            "fecha_num": 20260616,
+            "fecha_num": 20260617,
             "year": 2026,
             "month": 6,
-            "day": 16
+            "day": 17
         },
         "maestro": {
             "activar": false,
@@ -159,11 +159,27 @@
     "Rechazos": {
         "tareas": [
             {
+                "nombre": "recalcular_fechas",
+                "kwargs": []
+            },
+            {
                 "nombre": "consulta_fecha_consulta",
                 "kwargs": []
             },
             {
+                "nombre": "consulta_fecha_temporalidad",
+                "kwargs": []
+            },
+            {
                 "nombre": "consulta_hist_rechazos",
+                "kwargs": []
+            },
+            {
+                "nombre": "adicionar_pendientes",
+                "kwargs": []
+            },
+            {
+                "nombre": "recuperaciones",
                 "kwargs": []
             }
         ]

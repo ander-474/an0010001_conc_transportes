@@ -183,6 +183,8 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     codigo_trx STRING,
     valor DOUBLE,
     origen_depositos STRING,
+    nro_cuenta_depo,
+    tipo_cuenta_depo,
     fecha_proceso_depositos STRING,
     documento_depositos STRING,
     valor_depositos DECIMAL(15,2),
