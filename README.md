@@ -263,7 +263,6 @@ STORED AS PARQUET;
 
 CREATE TABLE proceso.conc_transporte_temp_pendientes_detalle (
   fecha_proceso STRING,
-  fecha_trx STRING,
   fecha_contable STRING,
   documento STRING,
   nombre STRING,
