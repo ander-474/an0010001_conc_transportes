@@ -3,8 +3,8 @@
         "cdp_endpoint": "https://bancolombia-de-prd03-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-de-prd03/cdp-proxy-ldap",
         "useSparky": true,
         "nube": true,
-        "dsn": "impala-prod-cdppc",
-        "username": "ajgomez",
+        "dsn": "impala-prod-cdp",
+        "username": "campatin",
         "logs_calendarizacion": {
             "compilacion": {
                 "porcentaje_limit": 5,
@@ -55,10 +55,10 @@
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
             },
-            "fecha_num": 20260616,
+            "fecha_num": 20260617,
             "year": 2026,
             "month": 6,
-            "day": 16
+            "day": 17
         },
         "maestro": {
             "activar": false,
