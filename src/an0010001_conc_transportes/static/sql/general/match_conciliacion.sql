@@ -45,7 +45,7 @@ WITH MATCH_CUENTAS AS (
         A.detalle_horas,
         A.codigo_trx,
         A.valor AS valor_uso,
-
+        A.fecha_proceso_busqueda,
         COALESCE(B.origen,C.origen,F.origen) AS origen_depositos,
 
         COALESCE(
@@ -169,12 +169,12 @@ MATCH_DOCUMENTOS AS (
 
     LEFT JOIN {zn_p}.{acroni}_depo_agrupados D
         ON A.documento = D.documento
-        AND A.fecha_proceso = D.fecha_proceso
+        AND (A.fecha_proceso = D.fecha_proceso OR A.fecha_proceso_busqueda = D.fecha_proceso)
 
     LEFT JOIN {zn_p}.{acroni}_depo_agrupados E
         ON CAST(A.documento AS STRING) RLIKE '^(500|600|300)'
         AND SUBSTR(CAST(A.documento AS STRING),4) = CAST(E.documento AS STRING)
-        AND A.fecha_proceso = E.fecha_proceso
+        AND (A.fecha_proceso = E.fecha_proceso OR A.fecha_proceso_busqueda = E.fecha_proceso)
         AND D.origen IS NULL
 
     WHERE A.tipo_match IS NULL

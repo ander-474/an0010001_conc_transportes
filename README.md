@@ -183,8 +183,8 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     codigo_trx STRING,
     valor DOUBLE,
     origen_depositos STRING,
-    nro_cuenta_depo,
-    tipo_cuenta_depo,
+    nro_cuenta_depo STRING,
+    tipo_cuenta_depo STRING,
     fecha_proceso_depositos STRING,
     documento_depositos STRING,
     valor_depositos DECIMAL(15,2),
@@ -261,12 +261,12 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
---COMPUTE STATS proceso.comprobantes_conc_transporte_manual;
+
 
 CREATE TABLE proceso.conc_transporte_temp_pendientes_detalle (
   origen STRING,
   fecha_proceso STRING,
-  fecha_trx STRING,
+  fecha_contable STRING,
   documento STRING,
   nombre STRING,
   nro_cuenta STRING,
@@ -285,7 +285,7 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
---COMPUTE STATS proceso.conc_transporte_temp_pendientes_detalle;
+
 
 
 
@@ -310,7 +310,7 @@ PARTITIONED BY (
   
 )
 STORED AS PARQUET;
---COMPUTE STATS proceso.conc_transporte_temp_mala_calidad;
+
 
 
 
