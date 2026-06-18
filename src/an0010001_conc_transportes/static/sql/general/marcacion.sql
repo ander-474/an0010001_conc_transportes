@@ -112,10 +112,12 @@ SELECT
     tarjeta_transporte,
     detalle_horas,
     codigo_trx,
-
+    
     valor_uso AS valor,
 
     origen_depositos,
+    nro_cuenta_depo,
+    tipo_cuenta_depo,
     fecha_proceso_depositos,
     documento_depositos,
     valor_depositos,
