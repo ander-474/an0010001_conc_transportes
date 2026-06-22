@@ -187,7 +187,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
     tipo_cuenta_depo STRING,
     fecha_proceso_depositos STRING,
     documento_depositos STRING,
-    valor_depositos DECIMAL(15,2),
+    valor_depositos DECIMAL(38,2),
     detalle_depositos STRING,
     fecha_trx_depo STRING,
     valor_conciliado DOUBLE,
@@ -332,6 +332,8 @@ DROP TABLE IF EXISTS proceso.conc_transporte_temp_contabilidad;
 DROP TABLE IF EXISTS proceso.comprobantes_conc_transporte_manual;
 
 DROP TABLE IF EXISTS proceso.conc_transporte_temp_pendientes_detalle;
+
+DROP TABLE IF EXISTS proceso.conc_transporte_temp_mala_calidad;
 
 
 

@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS {zn_p}.{acroni}_match_conciliacion (
     valor_uso DECIMAL(38,2),
 
     origen_depositos STRING,
+    nro_cuenta_depo STRING,
+    tipo_cuenta_depo STRING,
     fecha_proceso_depositos STRING,
     fecha_trx_depo STRING,
     documento_depositos STRING,
@@ -47,6 +49,8 @@ WITH MATCH_CUENTAS AS (
         A.valor AS valor_uso,
         A.fecha_proceso_busqueda,
         COALESCE(B.origen,C.origen,F.origen) AS origen_depositos,
+        COALESCE(B.nro_cuenta,C.nro_cuenta,F.nro_cuenta) AS nro_cuenta_depo,
+        COALESCE(B.tipo_cuenta,C.tipo_cuenta,F.tipo_cuenta) AS tipo_cuenta_depo,
 
         COALESCE(
             B.fecha_proceso,
@@ -130,6 +134,8 @@ MATCH_DOCUMENTOS AS (
         A.valor_uso,
 
         COALESCE(D.origen,E.origen) AS origen_depositos,
+        COALESCE(D.nro_cuenta,E.nro_cuenta) AS nro_cuenta_depo,
+        COALESCE(D.tipo_cuenta,E.tipo_cuenta) AS tipo_cuenta_depo,
 
         COALESCE(
             D.fecha_proceso,
@@ -194,6 +200,8 @@ SELECT
     valor_uso,
 
     origen_depositos,
+    nro_cuenta_depo,
+    tipo_cuenta_depo,
     fecha_proceso_depositos,
     fecha_trx_depo,
     documento_depositos,
@@ -220,6 +228,8 @@ SELECT
     valor_uso,
 
     origen_depositos,
+    nro_cuenta_depo,
+    tipo_cuenta_depo,
     fecha_proceso_depositos,
     fecha_trx_depo,
     documento_depositos,

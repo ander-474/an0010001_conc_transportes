@@ -73,23 +73,25 @@ class Rechazos(Conciliador):
             self.hp.ejecutar_archivo(self._unir_ruta(nombre="adicionar_pendientes"), params=self.params)
 
     def recuperaciones(self):
-        self.fecha_corte = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="fecha_corte"), params=self.params).iloc[0,0]
-        self.fecha_corte = datetime.strptime(self.fecha_corte, "%Y%m%d") 
-        if self.fecha_hoy >= self.fecha_corte and self.fecha_p_g >= self.fecha_hoy:
-            # insetamos las recuperaciones en una tabla resultado
-            self.log.info("Realizando la busqueda de alguna recuperacion e insertandola en la tabla")
-            self.hp.ejecutar_archivo(self._unir_ruta(nombre="insertar_recuperaciones"), params=self.params)
-            self.log.info("buscando si dejamos alguna recuperacion y llendo a buscarla")
-            recuperaciones = self.hp.obtener_dataframe_archivo(nombre="obtener_recuperaciones", params=self.params)
-            if not recuperaciones.empty:
-                self.enviar_reporte.enviar(
-                df = recuperaciones,
-                tipo_mensaje = "advertencia",
-                mensaje = f"Se encontraron recuperaciones en la fecha de ejecucion {self.params.get('fecha_num')}, verificar la totalidad en la tabla resultados_vspc_medios_pago.conc_transporte_temp_recuperaciones",
-                asunto = "Recuperaciones - Conciliacion Transporte"
-                )
-            else:
-                self.log.info("No se encontraron recuperaciones")
+        self.fecha_corte = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="fecha_corte"), params=self.params)
+        if not self.fecha_corte.empty:
+            self.fecha_corte = self.fecha_corte.iloc[0,0]
+            self.fecha_corte = datetime.strptime(self.fecha_corte, "%Y%m%d") 
+            if self.fecha_hoy >= self.fecha_corte and self.fecha_p_g >= self.fecha_hoy:
+                # insetamos las recuperaciones en una tabla resultado
+                self.log.info("Realizando la busqueda de alguna recuperacion e insertandola en la tabla")
+                self.hp.ejecutar_archivo(self._unir_ruta(nombre="insertar_recuperaciones"), params=self.params)
+                self.log.info("buscando si dejamos alguna recuperacion y llendo a buscarla")
+                recuperaciones = self.hp.obtener_dataframe_archivo(nombre="obtener_recuperaciones", params=self.params)
+                if not recuperaciones.empty:
+                    self.enviar_reporte.enviar(
+                    df = recuperaciones,
+                    tipo_mensaje = "advertencia",
+                    mensaje = f"Se encontraron recuperaciones en la fecha de ejecucion {self.params.get('fecha_num')}, verificar la totalidad en la tabla resultados_vspc_medios_pago.conc_transporte_temp_recuperaciones",
+                    asunto = "Recuperaciones - Conciliacion Transporte"
+                    )
+                else:
+                    self.log.info("No se encontraron recuperaciones")
 
 
     
