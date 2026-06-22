@@ -4,7 +4,8 @@ WITH MATCH_ENCONTRADOS AS (
 
     SELECT
         documento_depositos,
-        fecha_proceso_depositos
+        fecha_proceso_depositos,
+        detalle_depositos
     FROM {zn_p}.{acroni}_match_conciliacion
     WHERE ingestion_year = {year}
       AND ingestion_month = {month}
@@ -44,6 +45,7 @@ DEPOSITOS_HUERFANOS AS (
 
     LEFT ANTI JOIN MATCH_ENCONTRADOS M
         ON D.documento = M.documento_depositos
+        AND D.detalle = M.detalle_depositos
        --AND D.fecha_proceso = M.fecha_proceso_depositos
 
 ),

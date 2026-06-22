@@ -1,3 +1,5 @@
+DROP TABLE IF EXISTS {zn_p}.{acroni}_usos_agrupados;
+
 CREATE TABLE IF NOT EXISTS {zn_p}.{acroni}_usos_agrupados (
     origen STRING,
     fecha_proceso STRING,
@@ -87,6 +89,7 @@ PARTITION(
 
 
 ----------------------------------------------------
+DROP TABLE IF EXISTS {zn_p}.{acroni}_depo_agrupados;
 
 CREATE TABLE IF NOT EXISTS {zn_p}.{acroni}_depo_agrupados (
     origen STRING,

@@ -5,6 +5,7 @@
 WITH PENDIENTES AS (
     SELECT
         C.fecha_proceso,
+        C.fecha_trx,
         C.fecha_contable,
         C.documento,
         C.nombre,
@@ -38,6 +39,7 @@ WITH PENDIENTES AS (
 INSERT INTO {zn_r}.{acroni}_pendientes_detalle PARTITION(ingestion_year={year}, ingestion_month={month}) (
     SELECT
         fecha_proceso,
+        fecha_trx,
         fecha_contable,
         documento,
         nombre,

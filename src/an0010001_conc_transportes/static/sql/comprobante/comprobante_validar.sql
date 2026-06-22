@@ -15,4 +15,4 @@ SELECT
     AND gndttr = {fecha_revisar}
     AND gntrcd = 2
     AND year = {year} --particiones
-    AND month ={month};
+    AND month {mes_anterior_actual} --particiones;

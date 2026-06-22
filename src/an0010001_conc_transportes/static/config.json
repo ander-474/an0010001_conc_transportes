@@ -4,7 +4,7 @@
         "useSparky": true,
         "nube": true,
         "dsn": "impala-prod-cdp",
-        "username": "campatin",
+        "username": "santposa",
         "logs_calendarizacion": {
             "compilacion": {
                 "porcentaje_limit": 5,
@@ -55,10 +55,10 @@
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
             },
-            "fecha_num": 20260617,
+            "fecha_num": 20260622,
             "year": 2026,
             "month": 6,
-            "day": 17
+            "day": 22
         },
         "maestro": {
             "activar": false,
@@ -71,10 +71,10 @@
         "email": {
             "activar": true,
             "enviar_automatico": false,
-            "sender": "jhagalea@bancolombia.com.co",
+            "sender": "santposa@bancolombia.com.co",
             "receivers": [
-                "jhagalea@bancolombia.com.co",
-                "jhagalea@bancolombia.com.co"
+                "santposa@bancolombia.com.co",
+                "santposa@bancolombia.com.co"
             ],
             "subject": "Resumen de Ejecucion - an0010001-conc-transportes"
         }
