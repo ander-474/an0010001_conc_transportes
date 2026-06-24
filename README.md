@@ -124,6 +124,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_depositos (
     nro_cuenta STRING,
     tipo_cuenta STRING,
     tarjeta_transporte STRING,
+    tarjeta_banco STRING,
     codigo_trx STRING,
     naturaleza STRING,
     nro_rastreo STRING,
@@ -207,6 +208,7 @@ CREATE TABLE IF NOT EXISTS proceso.comprobantes_conc_transporte (
     nro_cuenta STRING,
     tipo_cuenta STRING,
     tarjeta_transporte STRING,
+    tarjeta_banco STRING,
     codigo_trx STRING,
     valor DOUBLE,
     descripcion STRING

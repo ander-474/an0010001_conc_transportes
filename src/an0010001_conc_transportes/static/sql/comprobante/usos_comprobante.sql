@@ -88,7 +88,8 @@ MDM_INFO AS (
         COALESCE(B.nombre, C.nombre_o_razon_social) AS nombre,
         CAST(COALESCE(B.cuenta_activa, B.cuenta_cualquiera) AS STRING) AS nro_cuenta,
         COALESCE(B.tipo_cta_activa, B.tipo_cta_cualquiera) AS tipo_cuenta,
-        A.tarjeta_transporte, 
+        A.tarjeta_transporte,
+        cast(D.trmortb as string) as tarjeta_banco,
         A.codigo_trx, 
         A.valor, 
         A.descripcion
@@ -97,7 +98,7 @@ MDM_INFO AS (
                                 AND TRIM(A.codigo_trx) = TRIM(B.TRCODEMP)
     --Validaciones calidad de datos
     LEFT JOIN {zn_sp}.{mor} AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
-                                AND A.documento IS NULL
+                                --AND A.documento IS NULL
                                 AND D.year = {year_ayer} AND D.month = {month_ayer} 
                                 AND D.ingestion_day = {day_ayer}
     LEFT JOIN {zn_sc}.{tarj} AS E ON RIGHT(CAST(D.TRMORTB as string),10) = LPAD(CAST(E.TJNROTRJ AS STRING),10,'0')
@@ -114,7 +115,7 @@ MDM_INFO AS (
 
 )
 
-INSERT INTO {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_month='{month}', ingestion_day = '{day}') (
+INSERT OVERWRITE TABLE {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_month='{month}', ingestion_day = '{day}') (
     SELECT 
             origen, 
             fecha_proceso, 
@@ -125,6 +126,7 @@ INSERT INTO {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_m
             nro_cuenta, 
             tipo_cuenta,
             tarjeta_transporte,
+            tarjeta_banco,
             codigo_trx,
             valor,
             descripcion

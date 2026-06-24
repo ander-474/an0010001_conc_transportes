@@ -46,7 +46,9 @@ SELECT
 
     nro_cuenta,
     tipo_cuenta,
-    tarjeta_transporte,
+    GROUP_CONCAT(
+        tarjeta_transporte, ' | '
+    ) AS tarjeta_transporte,
     codigo_trx,
 
     LEFT(MAX(fecha_trx),8) AS fecha_trx,
@@ -78,7 +80,6 @@ GROUP BY
     fecha_proceso,
     nro_cuenta,
     tipo_cuenta,
-    tarjeta_transporte,
     codigo_trx;
 COMPUTE INCREMENTAL STATS {zn_p}.{acroni}_usos_agrupados
 PARTITION(

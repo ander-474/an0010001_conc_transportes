@@ -99,7 +99,7 @@ RESULTADO_FINAL AS (
     FROM DEPOSITOS_HUERFANOS
 
 )
-INSERT INTO {zn_r}.{acroni}_marcaciones
+INSERT OVERWRITE TABLE {zn_r}.{acroni}_marcaciones
 PARTITION(
     ingestion_year={year},
     ingestion_month={month}
@@ -186,7 +186,7 @@ PARTITION(
 
 
 
--- INSERT INTO {zn_r}.{acroni}_marcaciones PARTITION(ingestion_year={year}, ingestion_month={month}) (
+-- INSERT OVERWRITE TABLE {zn_r}.{acroni}_marcaciones PARTITION(ingestion_year={year}, ingestion_month={month}) (
 --                 SELECT
 --                     origen,
 --                     fecha_proceso,

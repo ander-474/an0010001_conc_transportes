@@ -122,7 +122,7 @@ MDM_INFO AS (
 
 )
 
-INSERT INTO {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, ingestion_month={month}) (
+INSERT OVERWRITE TABLE {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, ingestion_month={month}) (
     SELECT 
             origen, 
             fecha_proceso, 
