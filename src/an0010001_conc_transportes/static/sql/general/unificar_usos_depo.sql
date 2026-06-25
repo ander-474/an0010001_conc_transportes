@@ -41,7 +41,7 @@ INSERT INTO {zn_p}.{acroni}_usos_depo
         fecha_proceso,
         fecha_trx,
         documento,
-        '' as nombre,
+        nombre,
         nro_cuenta,
         tipo_cuenta,
         tarjeta_transporte,

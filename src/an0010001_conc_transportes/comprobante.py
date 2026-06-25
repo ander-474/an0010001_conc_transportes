@@ -53,7 +53,7 @@ class Comprobante(Conciliador):
             self.log.info(f"Realizando la consulta de comprobantes desde el dia {self.params['fecha_revisar']}")
             self.hp.ejecutar_archivo(self._unir_ruta(nombre="comprobantes_acumulados_pasados"), params=self.params)
         else:
-            self.log.info("Los comprobantes estan al día así que acumulamos")
+            self.log.info("Los comprobantes estan al día")
 
     def extract_info_depositos(self):
         """
@@ -67,8 +67,18 @@ class Comprobante(Conciliador):
         self.log.info("Consultando DRECO")
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="dreco", carpeta=self.general), params=self.params)
         self.log.info("DRECO ejecutado exitosamente")
-        
 
+    def extract_info_tarj(self):
+        """
+        Consulta los archivos maestro `TARJ` y `CTAS` para obtener el número de documento y 
+        número de cuenta a partir de una tarjeta transporte
+        """
+
+        self.log.info("Consultando TARJ y CTAS")
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="tarj_ctas", carpeta=self.general), params=self.params)
+        self.log.info("TARJ y CTAS ejecutado exitosamente")
+
+        
 
     def marcacion(self):
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="unificar_usos_depo", carpeta=self.general), params=self.params)

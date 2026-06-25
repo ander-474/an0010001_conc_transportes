@@ -45,6 +45,7 @@
                 "mae": "MAT_MATLIBRAMD_MATFFTRMAE",
                 "mor": "MAT_MATLIBRAMD_MATFFTRMOR",
                 "tarj": "CAB_CABLIBRAMD_CABFFTARJ",
+                "ctas": "CAB_CABLIBRAMD_CABFFCTAS",
                 "gldytd": "bks_ccsap_visionr_gldytd",
                 "pagos": "fcr_pab_transacciones_pagos",
                 "llavero": "FCR_MDM_LLAVERO_CLIENTES",
@@ -55,10 +56,12 @@
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
             },
-            "fecha_num": 20260623,
+            "banco_MasterDebit": 807,
+            "banco_Maestro": 907,
+            "fecha_num": 20260625,
             "year": 2026,
             "month": 6,
-            "day": 23
+            "day": 25
         },
         "maestro": {
             "activar": false,
@@ -91,6 +94,10 @@
             },
             {
                 "nombre": "validar_mdm",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_tarj",
                 "kwargs": []
             },
             {
