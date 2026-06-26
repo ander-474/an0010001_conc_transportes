@@ -1,5 +1,8 @@
+import pandas as pd
+
 from an0010001_conc_transportes.conciliador import Conciliador
 from datetime import timedelta, date
+from .motor_conciliacion import ejecutar_conciliacion
 
 
 
@@ -11,6 +14,7 @@ class Comprobante(Conciliador):
     Ejemplo de instanciación:
         step_comprobante = Comprobante(**kwargs_orquestador)
     """
+
     def __init__(self, **kwargs):
         kwargs.update({"nombre_carpeta": "comprobante", "archivo_usos": "usos_comprobante"})
         super().__init__(**kwargs)
@@ -81,9 +85,15 @@ class Comprobante(Conciliador):
         
 
     def marcacion(self):
-        self.hp.ejecutar_archivo(self._unir_ruta(nombre="unificar_usos_depo", carpeta=self.general), params=self.params)
-        df = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="descargar_usos_depo", carpeta=self.general), params=self.params)
-        df.to_excel("usos_depo_unificados.xlsx", index=False)
+        #self.hp.ejecutar_archivo(self._unir_ruta(nombre="unificar_usos_depo", carpeta=self.general), params=self.params)
+        #df = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="descargar_usos_depo", carpeta=self.general), params=self.params)
+        #df.to_excel("usos_depo_unificados.xlsx", index=False)
+        df = pd.read_excel(r'C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\usos_depo_unificados.xlsx')
+        conciliados, pendientes = ejecutar_conciliacion(df)
+        conciliados.to_excel('conciliados.xlsx')
+        pendientes.to_excel('pendientes.xlsx')
+
+        
         #self.hp.ejecutar_archivo(self._unir_ruta(nombre="agrupaciones", carpeta=self.general), params=self.params)
         #self.hp.ejecutar_archivo(self._unir_ruta(nombre="match_conciliacion", carpeta=self.general), params=self.params)
         #self.hp.ejecutar_archivo(self._unir_ruta(nombre="marcacion", carpeta=self.general), params=self.params)
