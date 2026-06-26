@@ -85,13 +85,26 @@ class Comprobante(Conciliador):
         
 
     def marcacion(self):
-        #self.hp.ejecutar_archivo(self._unir_ruta(nombre="unificar_usos_depo", carpeta=self.general), params=self.params)
-        #df = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="descargar_usos_depo", carpeta=self.general), params=self.params)
-        #df.to_excel("usos_depo_unificados.xlsx", index=False)
-        df = pd.read_excel(r'C:\Users\Jhon\OneDrive - Synaptica\Escritorio\transporte\calendarizar2\an0010001-conc-transportes\src\an0010001_conc_transportes\usos_depo_unificados.xlsx')
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="unificar_usos_depo", carpeta=self.general), params=self.params)
+        df = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="descargar_usos_depo", carpeta=self.general), params=self.params)
+        df.to_excel("usos_depo_unificados.xlsx", index=False)
+        
         conciliados, pendientes = ejecutar_conciliacion(df)
         conciliados.to_excel('conciliados.xlsx')
         pendientes.to_excel('pendientes.xlsx')
+
+        self.cdlz.load_df_lz(
+            df= conciliados,
+            zona_p=self.params.get("zn_p"),
+            zona_r=self.params.get("zn_r"),
+            tabla="conc_transporte_temp_pagos_conciliados"
+        )
+        self.cdlz.load_df_lz(
+            df= pendientes,
+            zona_p=self.params.get("zn_p"),
+            zona_r=self.params.get("zn_r"),
+            tabla="conc_transporte_temp_pagos_pendientes"
+        )
 
         
         #self.hp.ejecutar_archivo(self._unir_ruta(nombre="agrupaciones", carpeta=self.general), params=self.params)

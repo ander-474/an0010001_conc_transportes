@@ -1,27 +1,21 @@
 
-INSERT OVERWRITE TABLE {zn_r}.{acroni}_marcaciones PARTITION (ingestion_year='{year}', ingestion_month='{month}', ingestion_day='{day}')(
+INSERT OVERWRITE TABLE {zn_p}.{acroni}_usos_depo PARTITION (ingestion_year='{year}', ingestion_month='{month}', ingestion_day='{day}')(
 SELECT DISTINCT
         origen,
         fecha_proceso,
         fecha_trx,
+        fecha_proceso_busqueda,
         documento,
+        documento_sin_prefijo,
+        nombre,
         nro_cuenta,
         tipo_cuenta,
         tarjeta_transporte,
-        detalle_horas,
+        tarjeta_banco,
         codigo_trx,
         valor,
-        origen_depositos,
-        fecha_proceso_depositos,
-        documento_depositos,
-        valor_depositos,
-        detalle_depositos,
-        fecha_trx_depo,
-        valor_conciliado,
-        estado_conciliacion,
-        saldo_cuenta,
-        tipo_match
-FROM {zn_r}.{acroni}_marcaciones
+        descripcion
+FROM {zn_r}.{acroni}_pagos_pendientes_hist -- TODO: Aca toca cambiar sin el hist cuando se vaya a hacer con la zona de resultados real
 WHERE CONCAT(
         ingestion_year,
         LPAD(ingestion_month,2,'0'),
@@ -34,7 +28,6 @@ WHERE CONCAT(
       ) < '{fecha_num}'
         AND ingestion_year = '{year}' --particiones
         AND ingestion_month = '{month}'
-        AND estado_conciliacion = 'NO CONCILIADO'
 
 );
-COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_marcaciones PARTITION (ingestion_year='{year}', ingestion_month='{month}', ingestion_day='{day}');
+COMPUTE INCREMENTAL STATS {zn_p}.{acroni}_usos_depo PARTITION (ingestion_year='{year}', ingestion_month='{month}', ingestion_day='{day}');

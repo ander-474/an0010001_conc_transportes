@@ -3,8 +3,8 @@
         "cdp_endpoint": "https://bancolombia-de-prd03-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-de-prd03/cdp-proxy-ldap",
         "useSparky": true,
         "nube": true,
-        "dsn": "impala-prod-cdppc",
-        "username": "jhagalea",
+        "dsn": "impala-prod-cdp",
+        "username": "santposa",
         "logs_calendarizacion": {
             "compilacion": {
                 "porcentaje_limit": 5,
@@ -85,7 +85,79 @@
     "Comprobante": {
         "tareas": [
             {
+                "nombre": "cargar_configuracion",
+                "kwargs": []
+            },
+            {
+                "nombre": "actualizar_fechas",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_mdm",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_tarj",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_comun_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_calidad_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "control_comprobante_acumulado",
+                "kwargs": []
+            },
+            {
+                "nombre": "consultar_comprobantes_pasados",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_depositos",
+                "kwargs": []
+            },
+            {
                 "nombre": "marcacion",
+                "kwargs": []
+            }
+        ]
+    },
+    "SustentacionP": {
+        "tareas": [
+            {
+                "nombre": "actualizar_fechas",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_calidad_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_pagos",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_pagos",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_pagos_acumulados",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_gldytd",
                 "kwargs": []
             }
         ]
