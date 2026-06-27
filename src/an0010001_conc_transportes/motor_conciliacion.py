@@ -564,6 +564,12 @@ def procesar_llave(
         if df.empty:
             break
 
+        hay_pos = (df[columna_valor] > 0).any()
+        hay_neg = (df[columna_valor] < 0).any()
+
+        if not (hay_pos and hay_neg):
+            continue
+
         if nombre == "VALOR_OPUESTO":
             df, c = funcion(
                 df,
@@ -579,6 +585,7 @@ def procesar_llave(
                 tolerancia,
                 peso
             )
+        print(f"{nombre} conciliados:  -> {len(c)} Registros")
 
         if not c.empty:
             conciliados.append(c)
