@@ -154,6 +154,6 @@ class Conciliador(Step):
         self.sp = self.getSparky()
         self.debug = Debug(config=self.params, ruta = self.getFolderPath(), log=self.log)
         #self.hp.usuar = self.getGlobalConfiguration().get("username", "jhagalea") # solo es porque mi pc tiene otro usuario al de la LZ
-        self.cdlz = Config_utils(sparky= self.sp, cloud=nube, ruta_config=self.getFolderPath())     
+        self.cdlz = Config_utils(helper = self.hp, cloud=nube, ruta_config=self.getFolderPath())     
         self.enviar_reporte = EnviarReporte(log=self.log, ruta_config=self.getFolderPath())
         self.executeTasks()

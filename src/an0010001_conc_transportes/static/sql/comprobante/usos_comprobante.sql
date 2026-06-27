@@ -12,7 +12,7 @@
 WITH BASE AS (
     SELECT
         'MATFFTRHUS' AS origen,
-
+        trhusidt, 
         TREHUFEP AS fecha_proceso,
         TRHUSFEC AS fecha_trx,
         '' AS fecha_contable,
@@ -41,13 +41,13 @@ WITH BASE AS (
     )
 ),
 USOS_COMPLETO AS (
-    SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+    SELECT origen, trhusidt, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
     FROM {zn_r}.{acroni}_pagos_cta_banco
     WHERE ingestion_year = {year}
     AND ingestion_month = {month}
     AND ingestion_day = {day}
     UNION 
-    SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+    SELECT origen, trhusidt, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
     FROM BASE
 ),
 TRMOR AS (
@@ -107,10 +107,8 @@ MDM_INFO AS (
     LEFT JOIN MAE_PRIORIZADA AS B ON TRIM(A.tarjeta_transporte) = TRIM(B.TRNROTJT)
                                 AND TRIM(A.codigo_trx) = TRIM(B.TRCODEMP)
     --Validaciones calidad de datos
-    LEFT JOIN TRMOR AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
-                                AND A.documento IS NULL
-    LEFT JOIN {zn_p}.tmp_tarj_ctas AS E ON D.trmortb = E.tarjeta
-                                AND A.documento IS NULL                                   
+    LEFT JOIN TRMOR AS D ON LPAD(A.tarjeta_transporte,12,'0') = LPAD(D.TRMORTT,12,'0')
+    LEFT JOIN {zn_p}.tmp_tarj_ctas AS E ON D.trmortb = E.tarjeta                               
     LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(A.documento AS STRING) = C.numero_id
                                             AND C.year = {year_mdm} 
                                             AND C.month={month_mdm} 

@@ -2,6 +2,7 @@ INSERT OVERWRITE TABLE {zn_r}.{acroni}_pagos_cta_banco PARTITION(ingestion_year=
 
     SELECT
         'MATFFTRHUS' AS origen,
+        trhusidt, 
         TREHUFEP AS fecha_proceso,
         TRHUSFEC AS fecha_trx,
         '{fecha_otras}' AS fecha_contable,

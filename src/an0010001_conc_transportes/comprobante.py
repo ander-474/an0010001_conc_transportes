@@ -1,7 +1,7 @@
 from an0010001_conc_transportes.conciliador import Conciliador
 from datetime import timedelta, date
 from .motor_conciliacion import ejecutar_conciliacion
-
+import pandas as pd
 
 
 class Comprobante(Conciliador):
@@ -86,23 +86,25 @@ class Comprobante(Conciliador):
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="unificar_usos_depo", carpeta=self.general), params=self.params)
         df = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="descargar_usos_depo", carpeta=self.general), params=self.params)
         df.to_excel("usos_depo_unificados.xlsx", index=False)
-        
-        conciliados, pendientes = ejecutar_conciliacion(df)
+        #df = pd.read_excel("usos_depo_unificados.xlsx")
+        print("Parámetros: ",self.params)
+        conciliados, pendientes = ejecutar_conciliacion(df[~df['origen'].isin(['dreco'])])
         conciliados.to_excel('conciliados.xlsx')
+        pendientes = pd.concat([pendientes, df[df['origen'].isin(['dreco'])]], ignore_index=True)
         pendientes.to_excel('pendientes.xlsx')
 
-        self.cdlz.load_df_lz(
-            df= conciliados,
-            zona_p=self.params.get("zn_p"),
-            zona_r=self.params.get("zn_r"),
-            tabla="conc_transporte_temp_pagos_conciliados"
-        )
-        self.cdlz.load_df_lz(
-            df= pendientes,
-            zona_p=self.params.get("zn_p"),
-            zona_r=self.params.get("zn_r"),
-            tabla="conc_transporte_temp_pagos_pendientes"
-        )
+        # self.cdlz.load_df_lz(
+        #     df= conciliados,
+        #     zona_p=self.params.get("zn_p"),
+        #     zona_r=self.params.get("zn_r"),
+        #     tabla="conc_transporte_temp_pagos_conciliados"
+        # )
+        # self.cdlz.load_df_lz(
+        #     df= pendientes,
+        #     zona_p=self.params.get("zn_p"),
+        #     zona_r=self.params.get("zn_r"),
+        #     tabla="conc_transporte_temp_pagos_pendientes"
+        # )
 
         
         #self.hp.ejecutar_archivo(self._unir_ruta(nombre="agrupaciones", carpeta=self.general), params=self.params)

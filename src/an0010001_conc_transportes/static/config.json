@@ -113,14 +113,6 @@
                 "kwargs": []
             },
             {
-                "nombre": "control_comprobante_acumulado",
-                "kwargs": []
-            },
-            {
-                "nombre": "consultar_comprobantes_pasados",
-                "kwargs": []
-            },
-            {
                 "nombre": "extract_info_depositos",
                 "kwargs": []
             },
