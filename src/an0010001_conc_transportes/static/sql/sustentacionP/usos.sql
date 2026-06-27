@@ -13,7 +13,7 @@
 WITH BASE AS (
     SELECT
         'MATFFTRHUS' AS origen,
-
+        trhusidt, 
         TREHUFEP AS fecha_proceso,
         TRHUSFEC AS fecha_trx,
         CASE
@@ -48,13 +48,13 @@ WITH BASE AS (
 ),
 
 USOS_COMPLETO AS (
-    SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+    SELECT origen, trhusidt,  fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
     FROM {zn_r}.{acroni}_pagos_cta_banco
     WHERE ingestion_year = {year}
     AND ingestion_month = {month}
     AND ingestion_day = {day}
     UNION 
-    SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+    SELECT origen, trhusidt,  fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
     FROM BASE
 ),
 TRMOR AS (
@@ -98,6 +98,7 @@ MAE_PRIORIZADA AS (
 MDM_INFO AS (
     SELECT DISTINCT
         A.origen, 
+        A.trhusidt,
         CAST(A.fecha_proceso AS STRING) AS fecha_proceso, 
         A.fecha_trx, 
         A.fecha_contable,
@@ -115,10 +116,9 @@ MDM_INFO AS (
                                 AND TRIM(A.codigo_trx) = TRIM(B.TRCODEMP)
     --Validaciones calidad de datos
     LEFT JOIN TRMOR AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
-                                AND A.documento IS NULL
     LEFT JOIN {zn_p}.tmp_tarj_ctas AS E ON D.trmortb = E.tarjeta
-                                AND A.documento IS NULL                                   
-    LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(A.documento AS STRING) = C.numero_id
+    LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(E.tjnrodoc AS STRING) = C.numero_id
+                                            AND CAST(E.tjclsdoc AS STRING) = RIGHT(C.tipo_id,1)
                                             AND C.year = {year_mdm} 
                                             AND C.month={month_mdm} 
                                             AND C.day={day_mdm}

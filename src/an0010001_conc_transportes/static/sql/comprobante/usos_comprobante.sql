@@ -91,6 +91,7 @@ MAE_PRIORIZADA AS (
 MDM_INFO AS (
     SELECT DISTINCT
         A.origen, 
+        A.trhusidt,
         CAST(A.fecha_proceso AS STRING) AS fecha_proceso, 
         A.fecha_trx, 
         A.fecha_contable,
@@ -109,7 +110,8 @@ MDM_INFO AS (
     --Validaciones calidad de datos
     LEFT JOIN TRMOR AS D ON LPAD(A.tarjeta_transporte,12,'0') = LPAD(D.TRMORTT,12,'0')
     LEFT JOIN {zn_p}.tmp_tarj_ctas AS E ON D.trmortb = E.tarjeta                               
-    LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(A.documento AS STRING) = C.numero_id
+    LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(E.tjnrodoc AS STRING) = C.numero_id
+                                            AND CAST(E.tjclsdoc AS STRING) = RIGHT(C.tipo_id,1)
                                             AND C.year = {year_mdm} 
                                             AND C.month={month_mdm} 
                                             AND C.day={day_mdm}
