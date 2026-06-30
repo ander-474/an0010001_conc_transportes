@@ -93,18 +93,18 @@ class Comprobante(Conciliador):
         pendientes = pd.concat([pendientes, df[df['origen'].isin(['dreco'])]], ignore_index=True)
         pendientes.to_excel('pendientes.xlsx')
 
-        # self.cdlz.load_df_lz(
-        #     df= conciliados,
-        #     zona_p=self.params.get("zn_p"),
-        #     zona_r=self.params.get("zn_r"),
-        #     tabla="conc_transporte_temp_pagos_conciliados"
-        # )
-        # self.cdlz.load_df_lz(
-        #     df= pendientes,
-        #     zona_p=self.params.get("zn_p"),
-        #     zona_r=self.params.get("zn_r"),
-        #     tabla="conc_transporte_temp_pagos_pendientes"
-        # )
+        self.cdlz.load_df_lz(
+            df= conciliados,
+            zona_p=self.params.get("zn_p"),
+            zona_r=self.params.get("zn_r"),
+            tabla="conc_transporte_temp_pagos_conciliados"
+        )
+        self.cdlz.load_df_lz(
+            df= pendientes,
+            zona_p=self.params.get("zn_p"),
+            zona_r=self.params.get("zn_r"),
+            tabla="conc_transporte_temp_pagos_pendientes"
+        )
 
         
         #self.hp.ejecutar_archivo(self._unir_ruta(nombre="agrupaciones", carpeta=self.general), params=self.params)
