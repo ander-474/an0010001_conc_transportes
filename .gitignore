@@ -124,3 +124,4 @@ testing/
 Users/
 reports/
 reports/*.html
+*.txt

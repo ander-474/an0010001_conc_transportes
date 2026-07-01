@@ -12,7 +12,7 @@
 WITH BASE AS (
     SELECT
         'MATFFTRHUS' AS origen,
-
+        trhusidt, 
         TREHUFEP AS fecha_proceso,
         TRHUSFEC AS fecha_trx,
         '' AS fecha_contable,
@@ -41,19 +41,29 @@ WITH BASE AS (
     )
 ),
 USOS_COMPLETO AS (
-    SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+    SELECT origen, trhusidt, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
     FROM {zn_r}.{acroni}_pagos_cta_banco
     WHERE ingestion_year = {year}
     AND ingestion_month = {month}
     AND ingestion_day = {day}
     UNION 
-    SELECT origen, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
+    SELECT origen, trhusidt, fecha_proceso, fecha_trx, fecha_contable, documento, tarjeta_transporte, codigo_trx, valor, descripcion
     FROM BASE
+),
+TRMOR AS (
+    select cast(trmortb as string) as trmortb,
+        trmortt
+    from s_productos.mat_matlibramd_matfftrmor
+    where year = {year_ayer} 
+        and month = {month_ayer}
+        and ingestion_day = {day_ayer}
+    group by 1,2
 ),
 MAE_PRIORIZADA AS (
     SELECT
+        cast(TRNROTJB as string) as trnrotjb,
         TRNROTJT,
-        TRNRODOC,
+        cast(TRNRODOC as DECIMAL(13,0)) as trnrodoc,
         TRCODEMP,
         MAX(CONCAT(TRIM(trnombth), ' ', TRIM(trape1th), ' ', TRIM(trape2th))) AS nombre,
         MAX(
@@ -74,21 +84,23 @@ MAE_PRIORIZADA AS (
     WHERE year = {year_ayer}
     AND month = {month_ayer}
     AND ingestion_day = {day_ayer}
-    GROUP BY TRNRODOC, TRNROTJT, TRCODEMP
+    GROUP BY TRNROTJB, TRNRODOC, TRNROTJT, TRCODEMP
 ),
 
 
 MDM_INFO AS (
     SELECT DISTINCT
         A.origen, 
+        A.trhusidt,
         CAST(A.fecha_proceso AS STRING) AS fecha_proceso, 
         A.fecha_trx, 
         A.fecha_contable,
-        CAST(COALESCE(NULLIF(A.documento,0), E.tjnrodoc) AS STRING) AS documento, 
+        CAST(COALESCE(NULLIF(A.documento,0), B.trnrodoc, CAST(C.numero_id as DECIMAL(13,0)), E.tjnrodoc) AS STRING) AS documento, 
         COALESCE(B.nombre, C.nombre_o_razon_social) AS nombre,
-        CAST(COALESCE(B.cuenta_activa, B.cuenta_cualquiera) AS STRING) AS nro_cuenta,
-        COALESCE(B.tipo_cta_activa, B.tipo_cta_cualquiera) AS tipo_cuenta,
-        A.tarjeta_transporte, 
+        CAST(COALESCE(B.cuenta_activa, B.cuenta_cualquiera, E.cuenta) AS STRING) AS nro_cuenta,
+        COALESCE(B.tipo_cta_activa, B.tipo_cta_cualquiera, E.tipo_cuenta) AS tipo_cuenta,
+        A.tarjeta_transporte,
+        cast(COALESCE(B.trnrotjb, D.trmortb, E.tarjeta) as string) as tarjeta_banco,
         A.codigo_trx, 
         A.valor, 
         A.descripcion
@@ -96,25 +108,19 @@ MDM_INFO AS (
     LEFT JOIN MAE_PRIORIZADA AS B ON TRIM(A.tarjeta_transporte) = TRIM(B.TRNROTJT)
                                 AND TRIM(A.codigo_trx) = TRIM(B.TRCODEMP)
     --Validaciones calidad de datos
-    LEFT JOIN {zn_sp}.{mor} AS D ON A.tarjeta_transporte = LPAD(D.TRMORTT,8,'0')
-                                AND A.documento IS NULL
-                                AND D.year = {year_ayer} AND D.month = {month_ayer} 
-                                AND D.ingestion_day = {day_ayer}
-    LEFT JOIN {zn_sc}.{tarj} AS E ON RIGHT(CAST(D.TRMORTB as string),10) = LPAD(CAST(E.TJNROTRJ AS STRING),10,'0')
-                                AND A.documento IS NULL
-                                AND E.year = {year_ayer} AND E.month = {month_ayer} AND E.day = {day_ayer}
-                                   
-    LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(A.documento AS STRING) = C.numero_id
+    LEFT JOIN TRMOR AS D ON LPAD(A.tarjeta_transporte,12,'0') = LPAD(D.TRMORTT,12,'0')
+    LEFT JOIN {zn_p}.tmp_tarj_ctas AS E ON D.trmortb = E.tarjeta                               
+    LEFT JOIN {zn_rf}.{datos_generales} AS C ON CAST(E.tjnrodoc AS STRING) = C.numero_id
+                                            AND CAST(E.tjclsdoc AS STRING) = RIGHT(C.tipo_id,1)
                                             AND C.year = {year_mdm} 
                                             AND C.month={month_mdm} 
                                             AND C.day={day_mdm}
                                             AND C.desc_estado_cliente = 'ACTIVO'
-                                            AND B.nombre is null
                                             AND c.numero_id IS NOT NULL
 
 )
 
-INSERT INTO {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_month='{month}', ingestion_day = '{day}') (
+INSERT OVERWRITE TABLE {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_month='{month}', ingestion_day = '{day}') (
     SELECT 
             origen, 
             fecha_proceso, 
@@ -125,6 +131,7 @@ INSERT INTO {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_m
             nro_cuenta, 
             tipo_cuenta,
             tarjeta_transporte,
+            tarjeta_banco,
             codigo_trx,
             valor,
             descripcion

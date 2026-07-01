@@ -1,5 +1,5 @@
 
-INSERT INTO {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}) (
+INSERT OVERWRITE TABLE {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}) (
 SELECT DISTINCT 'dtrnp' AS origen,
         CAST(A.DTPSDT AS STRING) AS fecha_proceso, 
         CAST(A.DTDATE AS STRING) AS fecha_trx,
@@ -9,6 +9,7 @@ SELECT DISTINCT 'dtrnp' AS origen,
         CAST(A.dtacct AS STRING) AS nro_cuenta,
         A.dttapc AS tipo_cuenta,
         'N/A' AS tarjeta_transporte,
+        LEFT(dtdes2,16) AS tarjeta_banco,
         CAST(A.dttxcd AS STRING) AS codigo_trx,
         CASE WHEN A.dttxcd = 6071 THEN "CR"
              WHEN A.dttxcd = 6072 THEN "DB"

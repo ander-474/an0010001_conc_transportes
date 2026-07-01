@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta 
 from jinja2 import Environment, FileSystemLoader
 from orquestador2.emailer import Emailer
 import holidays_co
@@ -31,6 +31,8 @@ class Scheduler():
         # fechas para crear la consulta y la condición en el where
         
         fecha = self.fecha
+        mes_anterior = fecha - timedelta(days=30) 
+        mes_anterior_actual = f"in ({mes_anterior.month}, {fecha.month})"
         fecha_bogota = fecha
         fecha_pereira = fecha - timedelta(days=2)
         fecha_otras = fecha - timedelta(days=1)
@@ -51,6 +53,7 @@ class Scheduler():
 
         # anexo final en un diccionario
         fechas = {
+            "mes_anterior_actual": mes_anterior_actual,
             "fecha_pereira": fecha_pereira.strftime("%Y%m%d"), 
             "fecha_otras": fecha_otras.strftime("%Y%m%d"), 
             "fecha_ayer": fecha_ayer, 
@@ -160,3 +163,5 @@ class EnviarReporte():
         )
         self.emailer.send_email(self.sender, self.receivers, self.asunto, msg)
         self.log.info("Reporte enviado exitosamente")
+
+

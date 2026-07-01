@@ -3,8 +3,8 @@
         "cdp_endpoint": "https://bancolombia-de-prd03-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-de-prd03/cdp-proxy-ldap",
         "useSparky": true,
         "nube": true,
-        "dsn": "impala-prod-cdppc",
-        "username": "jhagalea",
+        "dsn": "impala-prod-cdp",
+        "username": "santposa",
         "logs_calendarizacion": {
             "compilacion": {
                 "porcentaje_limit": 5,
@@ -46,6 +46,7 @@
                 "mae": "MAT_MATLIBRAMD_MATFFTRMAE",
                 "mor": "MAT_MATLIBRAMD_MATFFTRMOR",
                 "tarj": "CAB_CABLIBRAMD_CABFFTARJ",
+                "ctas": "CAB_CABLIBRAMD_CABFFCTAS",
                 "gldytd": "bks_ccsap_visionr_gldytd",
                 "pagos": "fcr_pab_transacciones_pagos",
                 "llavero": "FCR_MDM_LLAVERO_CLIENTES",
@@ -56,10 +57,12 @@
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
             },
-            "fecha_num": 20260622,
+            "banco_MasterDebit": 807,
+            "banco_Maestro": 907,
+            "fecha_num": 20260626,
             "year": 2026,
             "month": 6,
-            "day": 22
+            "day": 26
         },
         "maestro": {
             "activar": false,
@@ -72,10 +75,10 @@
         "email": {
             "activar": true,
             "enviar_automatico": false,
-            "sender": "jhagalea@bancolombia.com.co",
+            "sender": "santposa@bancolombia.com.co",
             "receivers": [
-                "jhagalea@bancolombia.com.co",
-                "jhagalea@bancolombia.com.co"
+                "santposa@bancolombia.com.co",
+                "santposa@bancolombia.com.co"
             ],
             "subject": "Resumen de Ejecucion - an0010001-conc-transportes"
         }
@@ -92,6 +95,10 @@
             },
             {
                 "nombre": "validar_mdm",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_tarj",
                 "kwargs": []
             },
             {

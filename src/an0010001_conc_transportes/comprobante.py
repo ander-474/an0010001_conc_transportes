@@ -1,6 +1,7 @@
 from an0010001_conc_transportes.conciliador import Conciliador
 from datetime import timedelta, date
-
+from .motor_conciliacion import ejecutar_conciliacion
+import pandas as pd
 
 
 class Comprobante(Conciliador):
@@ -11,6 +12,7 @@ class Comprobante(Conciliador):
     Ejemplo de instanciación:
         step_comprobante = Comprobante(**kwargs_orquestador)
     """
+
     def __init__(self, **kwargs):
         kwargs.update({"nombre_carpeta": "comprobante", "archivo_usos": "usos_comprobante"})
         super().__init__(**kwargs)
@@ -46,14 +48,14 @@ class Comprobante(Conciliador):
             self.log.info(f"No se encontraron comprobantes para la fecha {self.params['fecha_revisar']}, retrocediendo fecha")
             fecha_revisar -= timedelta(days=1)
 
-        self.log.info(f"ultimo comprobante con saldo diferente de cero, con fecha: {comprobante_ant['gntram']}")
+        self.log.info(f"ultimo comprobante con saldo diferente de cero, con fecha: {comprobante_ant['gndttr']}")
 
     def consultar_comprobantes_pasados(self):
         if int(self.params['fecha_revisar']) < int(self.params['fecha_ayer']):
             self.log.info(f"Realizando la consulta de comprobantes desde el dia {self.params['fecha_revisar']}")
             self.hp.ejecutar_archivo(self._unir_ruta(nombre="comprobantes_acumulados_pasados"), params=self.params)
         else:
-            self.log.info("Los comprobantes estan al día así que acumulamos")
+            self.log.info("Los comprobantes estan al día")
 
     def extract_info_depositos(self):
         """
@@ -67,11 +69,45 @@ class Comprobante(Conciliador):
         self.log.info("Consultando DRECO")
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="dreco", carpeta=self.general), params=self.params)
         self.log.info("DRECO ejecutado exitosamente")
+
+    def extract_info_tarj(self):
+        """
+        Consulta los archivos maestro `TARJ` y `CTAS` para obtener el número de documento y 
+        número de cuenta a partir de una tarjeta transporte
+        """
+
+        self.log.info("Consultando TARJ y CTAS")
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="tarj_ctas", carpeta=self.general), params=self.params)
+        self.log.info("TARJ y CTAS ejecutado exitosamente")
+
         
 
-
     def marcacion(self):
-        self.hp.ejecutar_archivo(self._unir_ruta(nombre="agrupaciones", carpeta=self.general), params=self.params)
-        self.hp.ejecutar_archivo(self._unir_ruta(nombre="match_conciliacion", carpeta=self.general), params=self.params)
-        self.hp.ejecutar_archivo(self._unir_ruta(nombre="marcacion", carpeta=self.general), params=self.params)
-        self.hp.ejecutar_archivo(self._unir_ruta(nombre="pendientes_detalle", carpeta=self.general), params=self.params)
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="unificar_usos_depo", carpeta=self.general), params=self.params)
+        df = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="descargar_usos_depo", carpeta=self.general), params=self.params)
+        df.to_excel("usos_depo_unificados.xlsx", index=False)
+        #df = pd.read_excel("usos_depo_unificados.xlsx")
+        print("Parámetros: ",self.params)
+        conciliados, pendientes = ejecutar_conciliacion(df[~df['origen'].isin(['dreco'])])
+        conciliados.to_excel('conciliados.xlsx')
+        pendientes = pd.concat([pendientes, df[df['origen'].isin(['dreco'])]], ignore_index=True)
+        pendientes.to_excel('pendientes.xlsx')
+
+        self.cdlz.load_df_lz(
+            df= conciliados,
+            zona_p=self.params.get("zn_p"),
+            zona_r=self.params.get("zn_r"),
+            tabla="conc_transporte_temp_pagos_conciliados"
+        )
+        self.cdlz.load_df_lz(
+            df= pendientes,
+            zona_p=self.params.get("zn_p"),
+            zona_r=self.params.get("zn_r"),
+            tabla="conc_transporte_temp_pagos_pendientes"
+        )
+
+        
+        #self.hp.ejecutar_archivo(self._unir_ruta(nombre="agrupaciones", carpeta=self.general), params=self.params)
+        #self.hp.ejecutar_archivo(self._unir_ruta(nombre="match_conciliacion", carpeta=self.general), params=self.params)
+        #self.hp.ejecutar_archivo(self._unir_ruta(nombre="marcacion", carpeta=self.general), params=self.params)
+        #self.hp.ejecutar_archivo(self._unir_ruta(nombre="pendientes_detalle", carpeta=self.general), params=self.params)
