@@ -1,24 +1,4 @@
-DROP TABLE IF EXISTS {zn_p}.{acroni}_usos_depo;
-
-CREATE TABLE IF NOT EXISTS {zn_p}.{acroni}_usos_depo (
-    origen STRING,
-    fecha_proceso STRING,
-    fecha_trx STRING,
-    fecha_proceso_busqueda STRING,
-    documento STRING,
-    documento_sin_prefijo STRING,
-    nombre STRING, 
-    nro_cuenta STRING,
-    tipo_cuenta STRING,
-    tarjeta_transporte STRING,
-    tarjeta_banco STRING,
-    codigo_trx STRING,
-    valor DOUBLE,
-    descripcion STRING
-)
-;
-
-INSERT INTO {zn_p}.{acroni}_usos_depo
+INSERT INTO {zn_p}.{acroni}_usos_depo PARTITION (ingestion_year={year}, ingestion_month={month}, ingestion_day={day}) (
     SELECT  origen, 
             fecha_proceso, 
             fecha_trx,
@@ -52,9 +32,9 @@ INSERT INTO {zn_p}.{acroni}_usos_depo
     WHERE ingestion_year='{year}'
     AND ingestion_month='{month}'
     AND ingestion_day = '{day}'
-;
+);
 
-INSERT INTO {zn_p}.{acroni}_usos_depo
+INSERT INTO {zn_p}.{acroni}_usos_depo PARTITION (ingestion_year={year}, ingestion_month={month}, ingestion_day={day})(
     SELECT
         origen,
         fecha_proceso,
@@ -77,6 +57,6 @@ INSERT INTO {zn_p}.{acroni}_usos_depo
     WHERE ingestion_year={year}
     AND ingestion_month={month}
     AND ingestion_day={day}
-;
+);
 
-COMPUTE STATS {zn_p}.{acroni}_usos_depo;
+COMPUTE INCREMENTAL STATS {zn_p}.{acroni}_usos_depo PARTITION (ingestion_year={year}, ingestion_month={month}, ingestion_day={day});

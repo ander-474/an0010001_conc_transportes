@@ -1,5 +1,5 @@
 from an0010001_conc_transportes.conciliador import Conciliador
-from datetime import timedelta, date
+from datetime import datetime, timedelta, date
 from .motor_conciliacion import ejecutar_conciliacion
 import pandas as pd
 
@@ -52,6 +52,21 @@ class Comprobante(Conciliador):
 
     def consultar_comprobantes_pasados(self):
         if int(self.params['fecha_revisar']) < int(self.params['fecha_ayer']):
+            fecha_revisar = datetime.strptime(self.params.get("fecha_revisar"), "%Y%m%d").date()
+            fecha_ayer = datetime.strptime(self.params.get("fecha_ayer"), "%Y%m%d").date()
+            anio_revisar = fecha_revisar.year
+            anio_ayer = fecha_ayer.year
+            if fecha_revisar.year != fecha_ayer.year:
+                anio = (anio_revisar, anio_ayer)
+            else:
+                anio = (anio_revisar)
+            mes_revisar = fecha_revisar.month
+            mes_ayer = fecha_ayer.month
+            if fecha_revisar.month != fecha_ayer.month:
+                mes = (mes_revisar, mes_ayer)
+            else:
+                mes = (mes_revisar)
+            self.params.update({"anio": anio, "mes": mes})
             self.log.info(f"Realizando la consulta de comprobantes desde el dia {self.params['fecha_revisar']}")
             self.hp.ejecutar_archivo(self._unir_ruta(nombre="comprobantes_acumulados_pasados"), params=self.params)
         else:
@@ -89,22 +104,35 @@ class Comprobante(Conciliador):
         #df = pd.read_excel("usos_depo_unificados.xlsx")
         print("Parámetros: ",self.params)
         conciliados, pendientes = ejecutar_conciliacion(df[~df['origen'].isin(['dreco'])])
-        conciliados.to_excel('conciliados.xlsx')
+        conciliados.to_excel('conciliados.xlsx', index=False)
         pendientes = pd.concat([pendientes, df[df['origen'].isin(['dreco'])]], ignore_index=True)
-        pendientes.to_excel('pendientes.xlsx')
+        pendientes.to_excel('pendientes.xlsx', index=False)
+        
+        # conciliados = pd.read_excel("conciliados.xlsx")
+        # conciliados["year"] = self.params.get("year")
+        # conciliados["month"] = self.params.get("month")
+        # conciliados["day"] = self.params.get("day")
+        # pendientes = pd.read_excel("pendientes.xlsx")
+        # pendientes["year"] = self.params.get("year")
+        # pendientes["month"] = self.params.get("month")
+        # pendientes["day"] = self.params.get("day")
+        partitions = dict()
+        partitions = {"year": "int", "month": "int", "day": "int"}
 
-        # self.cdlz.load_df_lz(
-        #     df= conciliados,
-        #     zona_p=self.params.get("zn_p"),
-        #     zona_r=self.params.get("zn_r"),
-        #     tabla="conc_transporte_temp_pagos_conciliados"
-        # )
-        # self.cdlz.load_df_lz(
-        #     df= pendientes,
-        #     zona_p=self.params.get("zn_p"),
-        #     zona_r=self.params.get("zn_r"),
-        #     tabla="conc_transporte_temp_pagos_pendientes"
-        # )
+        self.cdlz.load_df_lz(
+            df= conciliados,
+            zona_p=self.params.get("zn_p"),
+            zona_r=self.params.get("zn_r"),
+            tabla="conc_transporte_temp_pagos_conciliados",
+            partition=partitions
+        )
+        self.cdlz.load_df_lz(
+            df= pendientes,
+            zona_p=self.params.get("zn_p"),
+            zona_r=self.params.get("zn_r"),
+            tabla="conc_transporte_temp_pagos_pendientes",
+            partition=partitions
+        )
 
         
         #self.hp.ejecutar_archivo(self._unir_ruta(nombre="agrupaciones", carpeta=self.general), params=self.params)

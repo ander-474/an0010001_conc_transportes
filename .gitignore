@@ -125,3 +125,4 @@ Users/
 reports/
 reports/*.html
 *.txt
+*.parq

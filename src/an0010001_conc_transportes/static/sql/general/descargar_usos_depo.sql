@@ -11,5 +11,11 @@ SELECT origen,
         tarjeta_banco,
         codigo_trx,
         valor,
-        descripcion
+        descripcion,
+        ingestion_year as year,
+        ingestion_month as month,
+        ingestion_day as day
 FROM {zn_p}.{acroni}_usos_depo
+where ingestion_year={year} 
+and ingestion_month={month} 
+and ingestion_day={day};
