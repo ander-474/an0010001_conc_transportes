@@ -137,7 +137,7 @@ class Conciliador(Step):
         if calidad.empty:
             self.log.info("La calidad de la data es correcta")
         else:
-            self.log.info("La calidad de la data que se trato de hacer no funciono por completo, por favor completar la información del cliente")
+            self.log.info("Los metodos para completar la calidad de la data que se trato no funciono por completo, por favor completar la información del cliente")
             self.enviar_reporte.enviar(
                 df = calidad,
                 tipo_mensaje = "error",
@@ -153,7 +153,6 @@ class Conciliador(Step):
         self.hp = self.getHelper()
         self.sp = self.getSparky()
         self.debug = Debug(config=self.params, ruta = self.getFolderPath(), log=self.log)
-        #self.hp.usuar = self.getGlobalConfiguration().get("username", "jhagalea") # solo es porque mi pc tiene otro usuario al de la LZ
         self.cdlz = Config_utils(helper = self.hp, cloud=nube, ruta_config=self.getFolderPath())     
         self.enviar_reporte = EnviarReporte(log=self.log, ruta_config=self.getFolderPath())
         self.executeTasks()

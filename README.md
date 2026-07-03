@@ -101,6 +101,7 @@ Para que el pipeline pueda escribir los resultados usando `INSERT OVERWRITE` o `
 -- 1. Tabla Temporal de Usos
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos_cta_banco (
     origen STRING,
+    trhusidt DECIMAL(20,0),
     fecha_proceso DECIMAL(8,0),
     fecha_trx STRING,
     fecha_contable STRING,
@@ -172,29 +173,29 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_usos_sustentacionP (
 --COMPUTE STATS proceso.conc_transporte_temp_usos_sustentacionP;
 
 -- 5. Tabla de Marcación / Conciliación
-CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
-    origen STRING,
-    fecha_proceso STRING,
-    fecha_trx STRING,
-    documento STRING,
-    nro_cuenta STRING,
-    tipo_cuenta STRING,
-    tarjeta_transporte STRING,
-    detalle_horas STRING,
-    codigo_trx STRING,
-    valor DOUBLE,
-    origen_depositos STRING,
-    fecha_proceso_depositos STRING,
-    documento_depositos STRING,
-    valor_depositos DOUBLE,
-    detalle_depositos STRING,
-    fecha_trx_depo STRING,
-    valor_conciliado DOUBLE,
-    estado_conciliacion STRING,
-    saldo_cuenta STRING,
-    tipo_match STRING,
-    ingestion_day INT
-) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+--CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
+--    origen STRING,
+--    fecha_proceso STRING,
+--    fecha_trx STRING,
+--    documento STRING,
+--    nro_cuenta STRING,
+--    tipo_cuenta STRING,
+--    tarjeta_transporte STRING,
+--    detalle_horas STRING,
+--    codigo_trx STRING,
+--    valor DOUBLE,
+--    origen_depositos STRING,
+--    fecha_proceso_depositos STRING,
+--    documento_depositos STRING,
+--    valor_depositos DOUBLE,
+--    detalle_depositos STRING,
+--    fecha_trx_depo STRING,
+--    valor_conciliado DOUBLE,
+--    estado_conciliacion STRING,
+--    saldo_cuenta STRING,
+--    tipo_match STRING,
+--    ingestion_day INT
+--) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
 --COMPUTE STATS proceso.conc_transporte_temp_marcaciones;
 
 -- 6. TABLA DONDE SE ALMACENAN LOS COMBROBANTES QUE ARROJA LA CONCILIACIÓN
@@ -263,27 +264,27 @@ PARTITIONED BY (
 STORED AS PARQUET;
 
 
-CREATE TABLE proceso.conc_transporte_temp_pendientes_detalle (
-  fecha_proceso STRING,
-  fecha_trx STRING,
-  fecha_contable STRING,
-  documento STRING,
-  nombre STRING,
-  nro_cuenta STRING,
-  tipo_cuenta STRING,
-  tarjeta_transporte STRING,
-  codigo_trx STRING,
-  valor DOUBLE,
-  valor_saldado DOUBLE,
-  valor_pendiente DOUBLE,
-    ingestion_day INT
-)
-PARTITIONED BY (
-  ingestion_year INT,
-  ingestion_month INT
-  
-)
-STORED AS PARQUET;
+--CREATE TABLE proceso.conc_transporte_temp_pendientes_detalle (
+--  fecha_proceso STRING,
+--  fecha_trx STRING,
+--  fecha_contable STRING,
+--  documento STRING,
+--  nombre STRING,
+--  nro_cuenta STRING,
+--  tipo_cuenta STRING,
+--  tarjeta_transporte STRING,
+--  codigo_trx STRING,
+--  valor DOUBLE,
+--  valor_saldado DOUBLE,
+--  valor_pendiente DOUBLE,
+--    ingestion_day INT
+--)
+--PARTITIONED BY (
+--  ingestion_year INT,
+--  ingestion_month INT
+--  
+--)
+--STORED AS PARQUET;
 
 
 
