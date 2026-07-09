@@ -41,7 +41,7 @@ class Conciliador(Step):
         self.__validar_ambiente()
         # actualizamos los parametros de fecha segun si es en pruebas o no
         if self.fecha_arg:
-            self.params.update({"year": self.fecha_arg[0:4], "month": self.fecha_arg[4:6], "day": self.fecha_arg[6:8]}) #20260301
+            self.params.update({"year": self.fecha_arg[0:4], "month": int(self.fecha_arg[4:6]), "day": int(self.fecha_arg[6:8])}) #20260301
             self.params.update({"fecha_num": int(self.fecha_arg)})
             self.log.info(f"Fecha del argumento: {self.fecha_arg}")
 
