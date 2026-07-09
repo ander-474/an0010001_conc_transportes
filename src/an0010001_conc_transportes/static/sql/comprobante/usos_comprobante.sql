@@ -120,7 +120,7 @@ MDM_INFO AS (
 
 )
 
-INSERT OVERWRITE TABLE {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_month='{month}', ingestion_day = '{day}') (
+INSERT OVERWRITE TABLE {zn_r}.{comprobantes} PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day = {day}) (
     SELECT 
             origen, 
             fecha_proceso, 
@@ -139,4 +139,4 @@ INSERT OVERWRITE TABLE {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', 
 );
 
 
-COMPUTE INCREMENTAL STATS {zn_r}.{comprobantes} PARTITION(ingestion_year='{year}', ingestion_month='{month}', ingestion_day = '{day}');
+COMPUTE INCREMENTAL STATS {zn_r}.{comprobantes} PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day = {day});

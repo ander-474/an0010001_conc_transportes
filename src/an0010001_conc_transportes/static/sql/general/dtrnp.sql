@@ -1,5 +1,5 @@
 
-INSERT OVERWRITE TABLE {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}) (
+INSERT OVERWRITE TABLE {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day={day}) (
 SELECT DISTINCT 'dtrnp' AS origen,
         CAST(A.DTPSDT AS STRING) AS fecha_proceso, 
         CAST(A.DTDATE AS STRING) AS fecha_trx,
@@ -25,8 +25,7 @@ SELECT DISTINCT 'dtrnp' AS origen,
              WHEN A.dttxcd = 6075 THEN "COBRO VIAJE TRANSPORTE MASIVO CX"
              WHEN A.dttxcd = 5785 THEN "REV COBRO VIAJE DE TRANSPORTES"
         END AS descripcion,
-        'N/A' AS serie_tarjeta,
-        {day} AS ingestion_day
+        'N/A' AS serie_tarjeta
         FROM {zn_sp}.{dtrnp} AS A
         LEFT JOIN {zn_rf}.{relacion_c_p} AS B ON A.dtacct = B.num_prod
                                              AND B.year = {year_mdm} 
@@ -50,5 +49,5 @@ SELECT DISTINCT 'dtrnp' AS origen,
 
 );
 
-COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month});
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day={day});
 

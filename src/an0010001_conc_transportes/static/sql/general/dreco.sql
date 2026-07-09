@@ -9,7 +9,7 @@
 -----------------------------------------------------------------------------
 -------------------------------- Query Start --------------------------------
 
-INSERT INTO {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}) (
+INSERT INTO {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day={day}) (
 
 
 SELECT DISTINCT 'dreco' AS origen,
@@ -27,8 +27,7 @@ SELECT DISTINCT 'dreco' AS origen,
         'N/A' AS nro_rastreo,
         A.drevlr AS valor,
         'N/A' AS descripcion,
-        'N/A' AS serie_tarjeta,
-        {day} AS ingestion_day
+        'N/A' AS serie_tarjeta
         FROM {zn_sp}.{dreco} AS A
         LEFT JOIN {zn_rf}.{relacion_c_p} AS B ON A.drenct = B.num_prod
                                              AND B.year = {year_mdm} 
@@ -51,4 +50,4 @@ SELECT DISTINCT 'dreco' AS origen,
 
 );
 
-COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month});
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day={day});

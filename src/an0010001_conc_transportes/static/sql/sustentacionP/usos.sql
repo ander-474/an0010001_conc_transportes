@@ -127,7 +127,7 @@ MDM_INFO AS (
 
 )
 
-INSERT OVERWRITE TABLE {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, ingestion_month={month}) (
+INSERT OVERWRITE TABLE {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day={day}) (
     SELECT 
             origen, 
             fecha_proceso, 
@@ -141,9 +141,8 @@ INSERT OVERWRITE TABLE {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_ye
             tarjeta_banco,
             codigo_trx,
             valor,
-            descripcion,
-            {day} AS ingestion_day
+            descripcion
     FROM MDM_INFO
 );
 
-COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, ingestion_month={month});
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day={day});
