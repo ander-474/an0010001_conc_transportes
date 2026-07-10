@@ -17,7 +17,7 @@ SELECT
 WHERE fecha_transmision >= {fecha_revisar} AND fecha_transmision < {fecha_num}
   AND nit_originador = '000000890903938'
   AND secuencia_lote in ('a0', 'A0')
-  AND year = {year} AND month = {month};
+  AND year = {year} AND month = {month});
 
 COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_pagos PARTITION(ingestion_year = {year}, ingestion_month = {month}, ingestion_day = {day});
 

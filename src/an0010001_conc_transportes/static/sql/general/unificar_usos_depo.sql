@@ -29,9 +29,9 @@ INSERT INTO {zn_p}.{acroni}_usos_depo PARTITION (ingestion_year={year}, ingestio
             valor,
             descripcion
     FROM {zn_r}.{comprobantes}
-    WHERE ingestion_year='{year}'
-    AND ingestion_month='{month}'
-    AND ingestion_day = '{day}'
+    WHERE ingestion_year={year}
+    AND ingestion_month={month}
+    AND ingestion_day = {day}
 );
 
 INSERT INTO {zn_p}.{acroni}_usos_depo PARTITION (ingestion_year={year}, ingestion_month={month}, ingestion_day={day})(
