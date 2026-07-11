@@ -1,5 +1,4 @@
-INSERT OVERWRITE TABLE {zn_r}.{acroni}_pagos_pendientes_historico PARTITION (year={year}, month={month}, day={day}) (
-    with t1 as (
+with t1 as (
         select fecha_ejecucion
         from {zn_r}.{acroni}_pagos_pendientes_hist
         where year={year} 
@@ -8,10 +7,12 @@ INSERT OVERWRITE TABLE {zn_r}.{acroni}_pagos_pendientes_historico PARTITION (yea
         order by fecha_ejecucion desc
         limit 1
     )
+
+INSERT OVERWRITE TABLE {zn_r}.{acroni}_pagos_pendientes_hist PARTITION (year={year}, month={month}, day={day}) (
     select ingestion_year,
         ingestion_month,
         ingestion_day,
-        fecha_ejecucion,
+        t1.fecha_ejecucion,
         origen,
         fecha_proceso,
         fecha_trx,

@@ -15,7 +15,7 @@ SELECT  cast(origen as string) as origen,
         cast(valor as double) as valor,
         cast(descripcion as string) as descripcion
 FROM {zn_r}.{acroni}_pagos_pendientes_hist -- TODO: Aca toca cambiar sin el hist cuando se vaya a hacer con la zona de resultados real
-WHERE year*10000+month*100+day > {fecha_revisar}
+WHERE year*10000+month*100+day >= {fecha_ayer}
         AND year*10000+month*100+day < {fecha_num}
         AND year in ({anio}) --particiones
         AND month in ({mes}) --particiones

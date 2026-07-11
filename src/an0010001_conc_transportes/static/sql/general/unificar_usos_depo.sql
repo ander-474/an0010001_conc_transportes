@@ -1,4 +1,4 @@
-INSERT INTO {zn_p}.{acroni}_usos_depo PARTITION (ingestion_year={year}, ingestion_month={month}, ingestion_day={day}) (
+INSERT OVERWRITE TABLE {zn_p}.{acroni}_usos_depo PARTITION (ingestion_year={year}, ingestion_month={month}, ingestion_day={day}) (
     SELECT  origen, 
             fecha_proceso, 
             fecha_trx,

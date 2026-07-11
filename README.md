@@ -114,6 +114,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos_cta_banco (
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
 --COMPUTE STATS proceso.conc_transporte_temp_pagos_cta_banco
 
+-- 2. Tabla Consolidada de Depósitos
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_depositos (
     origen STRING,
     fecha_proceso STRING,
@@ -124,7 +125,6 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_depositos (
     nro_cuenta STRING,
     tipo_cuenta STRING,
     tarjeta_transporte STRING,
-    tarjeta_banco STRING,
     codigo_trx STRING,
     naturaleza STRING,
     nro_rastreo STRING,
@@ -147,8 +147,9 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos (
     valor_trx DECIMAL(18,2),
     descripcion_respuesta STRING,
     nro_rastreo BIGINT,
-    estado_pago STRING
-) PARTITIONED BY (ingestion_year INT, ingestion_month INT, ingestion_day INT);
+    estado_pago STRING,
+    ingestion_day INT
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
 --COMPUTE STATS proceso.conc_transporte_temp_pagos;
 
 -- 4. Tabla Usos Sustentación
@@ -162,37 +163,36 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_usos_sustentacionP (
     nro_cuenta STRING, 
     tipo_cuenta STRING,
     tarjeta_transporte STRING,
-    tarjeta_banco STRING,
     codigo_trx STRING,
     valor DOUBLE,
-    descripcion STRING
-) PARTITIONED BY (ingestion_year INT, ingestion_month INT, ingestion_day INT);
+    descripcion STRING,
+    ingestion_day INT
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
 --COMPUTE STATS proceso.conc_transporte_temp_usos_sustentacionP;
 
 -- 5. Tabla de Marcación / Conciliación
---CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
---    origen STRING,
---    fecha_proceso STRING,
---    fecha_trx STRING,
---    documento STRING,
---    nro_cuenta STRING,
---    tipo_cuenta STRING,
---    tarjeta_transporte STRING,
---    detalle_horas STRING,
---    codigo_trx STRING,
---    valor DOUBLE,
---    origen_depositos STRING,
---    fecha_proceso_depositos STRING,
---    documento_depositos STRING,
---    valor_depositos DOUBLE,
---    detalle_depositos STRING,
---    fecha_trx_depo STRING,
---    valor_conciliado DOUBLE,
---    estado_conciliacion STRING,
---    saldo_cuenta STRING,
---    tipo_match STRING,
---    ingestion_day INT
---) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
+CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
+    origen STRING,
+    fecha_proceso STRING,
+    fecha_trx STRING,
+    documento STRING,
+    nro_cuenta STRING,
+    tipo_cuenta STRING,
+    tarjeta_transporte STRING,
+    detalle_horas STRING,
+    codigo_trx STRING,
+    valor DOUBLE,
+    origen_depositos STRING,
+    fecha_proceso_depositos STRING,
+    documento_depositos STRING,
+    valor_depositos DOUBLE,
+    detalle_depositos STRING,
+    valor_conciliado DOUBLE,
+    fecha_trx_depo STRING,
+    estado_conciliacion STRING,
+    saldo_cuenta STRING,
+    ingestion_day INT
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
 --COMPUTE STATS proceso.conc_transporte_temp_marcaciones;
 
 -- 6. TABLA DONDE SE ALMACENAN LOS COMBROBANTES QUE ARROJA LA CONCILIACIÓN
@@ -228,12 +228,12 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_contabilidad (
     record STRING COMMENT 'Campo de registro/referencia (gnnoba)',
     valor DOUBLE COMMENT 'Valor acumulado de la transacción (gntram)',
     descripcion STRING COMMENT 'Descripción del movimiento SAP (gndesc)',
-    naturaleza STRING COMMENT 'Naturaleza del movimiento / código de registro (gntrcd)'
+    naturaleza STRING COMMENT 'Naturaleza del movimiento / código de registro (gntrcd)',
+    ingestion_day INT COMMENT 'Día lógico de partición'
 )
 PARTITIONED BY (
     ingestion_year INT COMMENT 'Año lógico de partición',
-    ingestion_month INT COMMENT 'Mes lógico de partición',
-    ingestion_day INT COMMENT 'Día lógico de partición'
+    ingestion_month INT COMMENT 'Mes lógico de partición'
 )
 COMMENT 'Tabla temporal de contabilidad para conciliación de transporte'
 STORED AS PARQUET;
@@ -254,38 +254,39 @@ CREATE TABLE proceso.comprobantes_conc_transporte_manual (
     ingestion_day STRING
 )
 PARTITIONED BY (
-  ingestion_year INT,
-  ingestion_month INT
+  ingestion_year STRING,
+  ingestion_month STRING
+  
 )
 STORED AS PARQUET;
+--COMPUTE STATS proceso.comprobantes_conc_transporte_manual;
+
+CREATE TABLE proceso.conc_transporte_temp_pendientes_detalle (
+  fecha_proceso STRING,
+  --fecha_trx STRING,
+  fecha_contable STRING,
+  documento STRING,
+  nombre STRING,
+  nro_cuenta STRING,
+  tipo_cuenta STRING,
+  tarjeta_transporte STRING,
+  codigo_trx STRING,
+  valor DOUBLE,
+  valor_saldado DOUBLE,
+  valor_pendiente DOUBLE,
+    ingestion_day INT
+)
+PARTITIONED BY (
+  ingestion_year INT,
+  ingestion_month INT
+  
+)
+STORED AS PARQUET;
+--COMPUTE STATS proceso.conc_transporte_temp_pendientes_detalle;
 
 
---CREATE TABLE proceso.conc_transporte_temp_pendientes_detalle (
---  fecha_proceso STRING,
---  fecha_trx STRING,
---  fecha_contable STRING,
---  documento STRING,
---  nombre STRING,
---  nro_cuenta STRING,
---  tipo_cuenta STRING,
---  tarjeta_transporte STRING,
---  codigo_trx STRING,
---  valor DOUBLE,
---  valor_saldado DOUBLE,
---  valor_pendiente DOUBLE,
---    ingestion_day INT
---)
---PARTITIONED BY (
---  ingestion_year INT,
---  ingestion_month INT
---  
---)
---STORED AS PARQUET;
 
-
-
-
-CREATE TABLE proceso.conc_transporte_temp_mala_calidad (
+CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_mala_calidad (
   origen STRING, 
     fecha_proceso STRING, 
     fecha_trx STRING, 
@@ -307,6 +308,7 @@ PARTITIONED BY (
 )
 STORED AS PARQUET;
 
+
 CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_usos_depo (
     origen STRING,
     fecha_proceso STRING,
@@ -314,7 +316,7 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_usos_depo (
     fecha_proceso_busqueda STRING,
     documento STRING,
     documento_sin_prefijo STRING,
-    nombre STRING, 
+    nombre STRING,
     nro_cuenta STRING,
     tipo_cuenta STRING,
     tarjeta_transporte STRING,
@@ -324,11 +326,14 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_usos_depo (
     descripcion STRING
 )
 PARTITIONED BY (
-  ingestion_year INT,
-  ingestion_month INT,
-  ingestion_day INT
+    ingestion_year INT,
+    ingestion_month INT,
+    ingestion_day INT
 )
 STORED AS PARQUET;
+
+
+
 
 
 --DROP TABLES:
@@ -383,9 +388,8 @@ Es necesario para la implementacion de este Repo contar con los siguientes permi
   > .\venv\Scripts\activate
   >
 * 3. Instalar librerias (Calendarizable )
-  >  pip install -e .
 
-  > pip install an0010001-conc-transportes # si no funciona la de arriba
+  > pip install an0010001-conc-transportes
   >
 
 ---
