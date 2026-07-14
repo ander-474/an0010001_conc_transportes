@@ -58,10 +58,10 @@
             },
             "banco_MasterDebit": 807,
             "banco_Maestro": 907,
-            "fecha_num": 20260711,
+            "fecha_num": 20260714,
             "year": 2026,
             "month": 7,
-            "day": 11
+            "day": 14
         },
         "maestro": {
             "activar": false,
@@ -74,10 +74,10 @@
         "email": {
             "activar": true,
             "enviar_automatico": false,
-            "sender": "santposa@bancolombia.com.co",
+            "sender": "agomez@bancolombia.com.co",
             "receivers": [
-                "santposa@bancolombia.com.co",
-                "santposa@bancolombia.com.co"
+                "agomez@bancolombia.com.co",
+                "agomez@bancolombia.com.co"
             ],
             "subject": "Resumen de Ejecucion - an0010001-conc-transportes"
         }
@@ -86,42 +86,6 @@
         "tareas": [
             {
                 "nombre": "cargar_configuracion",
-                "kwargs": []
-            },
-            {
-                "nombre": "actualizar_fechas",
-                "kwargs": []
-            },
-            {
-                "nombre": "validar_mdm",
-                "kwargs": []
-            },
-            {
-                "nombre": "extract_info_tarj",
-                "kwargs": []
-            },
-            {
-                "nombre": "extract_comun_usos",
-                "kwargs": []
-            },
-            {
-                "nombre": "extract_info_usos",
-                "kwargs": []
-            },
-            {
-                "nombre": "validar_calidad_usos",
-                "kwargs": []
-            },
-            {
-                "nombre": "control_comprobante_acumulado",
-                "kwargs": []
-            },
-            {
-                "nombre": "consultar_comprobantes_pasados",
-                "kwargs": []
-            },
-            {
-                "nombre": "extract_info_depositos",
                 "kwargs": []
             },
             {

@@ -1,5 +1,7 @@
 from an0010001_conc_transportes.conciliador import Conciliador
 from datetime import datetime, timedelta, date
+from ImpalaHelper.Impala_Helper import Helper
+import getpass
 from .motor_conciliacion import ejecutar_conciliacion
 import pandas as pd
 
@@ -118,6 +120,14 @@ class Comprobante(Conciliador):
         # pendientes["day"] = self.params.get("day")
         partitions = dict()
         partitions = {"year": "int", "month": "int", "day": "int"}
+
+        dnsCdp = "impala-prod-cdppc"
+        cloud_server = "https://bancolombia-de-prd03-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-de-prd03/cdp-proxy-ldap"
+        password = getpass.getpass("Escriba su contraseña: ")
+        serverOpts = {"user" : "ajgomez", "password": password, "cloud_server": cloud_server, "parquet": "True"}
+        hp = Helper({"connStr" : f"DSN={dnsCdp}" , "db" : "proceso"}, cloud=True) 
+        hp.fromPandasDF(conciliados,"proceso.conciliados", serverOpts)
+        print("------------------------------------------------------------------")
 
         self.cdlz.load_df_lz(
             df= conciliados,
