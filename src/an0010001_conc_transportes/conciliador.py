@@ -151,7 +151,7 @@ class Conciliador(Step):
         self.params = self.getGlobalConfiguration()["parametros_lz"]
         nube = self.getGlobalConfiguration()["nube"]
         self.hp = self.getHelper()
-        self.sp = self.getSparky()
+        #self.sp = self.getSparky()
         self.debug = Debug(config=self.params, ruta = self.getFolderPath(), log=self.log)
         folder_path = os.path.join(self.getFolderPath(),'config.json')
         print("self.foldre:", folder_path)

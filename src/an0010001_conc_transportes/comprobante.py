@@ -124,19 +124,17 @@ class Comprobante(Conciliador):
             zona_p='proceso', #cambia a tu zona de procesamiento
             zona_r='proceso',
             tabla="conc_transporte_temp_pagos_conciliados",
-            #partition=partitions,
-            borrar_temp=True
+            partition=partitions
         )
-        #self.hp.ejecutar_archivo(self._unir_ruta(nombre="insertar_conciliados"), params=self.params)
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="insertar_conciliados"), params=self.params)
         self.cdlz.load_df_lz(
             df= pendientes,
             zona_p='proceso', #cambia a tu zona de procesamiento
             zona_r='proceso',
             tabla="conc_transporte_temp_pagos_pendientes",
-            #partition=partitions,
-            borrar_temp=True
+            partition=partitions
         )
-        #self.hp.ejecutar_archivo(self._unir_ruta(nombre="insertar_pendientes"), params=self.params)
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="insertar_pendientes"), params=self.params)
 
         
         #self.hp.ejecutar_archivo(self._unir_ruta(nombre="agrupaciones", carpeta=self.general), params=self.params)
