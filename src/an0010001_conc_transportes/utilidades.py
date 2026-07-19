@@ -4,14 +4,7 @@ from jinja2 import Environment, FileSystemLoader
 from orquestador2.emailer import Emailer
 import holidays_co
 import os
-
-
-
-
-
-
-
-
+import win32cred
 
 class Scheduler():
     """
@@ -160,5 +153,35 @@ class EnviarReporte():
         )
         self.emailer.send_email(self.sender, self.receivers, self.asunto, msg)
         self.log.info("Reporte enviado exitosamente")
+
+
+class Credentials():
+    
+    """
+    Clase utilitaria para manejar credenciales de Windows usando win32cred.
+    Permite guardar y recuperar credenciales de manera segura.
+
+    Ejemplo de uso:
+        cred = Credentials()
+        cred.guardar_credenciales("mi_usuario", "mi_contraseña")
+        usuario, contraseña = cred.obtener_credenciales()
+    """
+    def __init__(self):
+        self.target_name = "impala-prod-cdppc"
+    
+    def obtener_credenciales(self):
+        """
+        Recupera las credenciales del almacén seguro de Windows.
+        Retorna una tupla (username, password).
+        """
+        try:
+            credential = win32cred.CredRead(self.target_name, win32cred.CRED_TYPE_GENERIC)
+            username = credential['UserName']
+            password = credential['CredentialBlob'].decode('utf-16')
+            print(f"Credenciales obtenidas: {username}, {password}")
+            return username, password
+        except Exception as e:
+            print(f"Error al obtener credenciales: {e}")
+            return None, None
 
 

@@ -147,14 +147,11 @@ class Conciliador(Step):
             self.hp.ejecutar_archivo(self._unir_ruta(nombre="guardar_usos_incompletos", carpeta=self.general), params=self.params)
 
     def ejecutar(self):
-        #self.setGlobalConfig(self.initGlobalConfiguration())
         self.params = self.getGlobalConfiguration()["parametros_lz"]
         nube = self.getGlobalConfiguration()["nube"]
         self.hp = self.getHelper()
-        #self.sp = self.getSparky()
         self.debug = Debug(config=self.params, ruta = self.getFolderPath(), log=self.log)
         folder_path = os.path.join(self.getFolderPath(),'config.json')
-        print("self.foldre:", folder_path)
         self.cdlz = Config_utils(helper = self.hp, cloud=nube, ruta_config=folder_path)     
         self.enviar_reporte = EnviarReporte(log=self.log, ruta_config=self.getFolderPath())
         self.executeTasks()
