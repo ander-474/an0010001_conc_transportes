@@ -178,7 +178,6 @@ class Credentials():
             credential = win32cred.CredRead(self.target_name, win32cred.CRED_TYPE_GENERIC)
             username = credential['UserName']
             password = credential['CredentialBlob'].decode('utf-16')
-            print(f"Credenciales obtenidas: {username}, {password}")
             return username, password
         except Exception as e:
             print(f"Error al obtener credenciales: {e}")
