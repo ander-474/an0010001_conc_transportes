@@ -44,10 +44,11 @@ SELECT DISTINCT 'dreco' AS origen,
                                                 AND D.month={month_mdm}
                                                 AND D.day={day_mdm}
         WHERE A.drectr IN (2741, 932)
-            AND A.drefee = {fecha_ayer}
+            AND A.drefee > {fecha_revisar} 
+            AND A.drefee <= {fecha_ayer}
             AND A.year = {year}
             
-
+    
 );
 
 COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day={day});
