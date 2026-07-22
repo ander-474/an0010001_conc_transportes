@@ -1,4 +1,39 @@
 
+
+WITH llavero_priorizado AS (
+
+    SELECT
+        B.num_prod,
+        C.llave_mdm,
+        C.llave_fuente,
+        C.desc_tipo_documento,
+        ROW_NUMBER() OVER (
+            PARTITION BY B.num_prod
+            ORDER BY CASE
+                WHEN UPPER(TRIM(C.desc_tipo_documento)) <> 'NIT' THEN 1
+                ELSE 2
+            END
+        ) AS rn
+
+    FROM {zn_rf}.{relacion_c_p} B
+
+    INNER JOIN {zn_rf}.{llavero} C
+        ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
+       AND C.year = {year_mdm}
+       AND C.month = {month_mdm}
+       AND C.day = {day_mdm}
+
+    WHERE B.year = {year_mdm}
+      AND B.month = {month_mdm}
+      AND B.day = {day_mdm}
+      AND TRIM(B.desc_cod_prod) IN (
+          'CUENTA DE AHORROS',
+          'CUENTA CORRIENTE'
+      )
+      AND TRIM(B.desc_tipo_relacion) = 'TITULAR'
+
+)
+
 INSERT OVERWRITE TABLE {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day={day}) (
 SELECT DISTINCT 'dtrnp' AS origen,
         CAST(A.DTPSDT AS STRING) AS fecha_proceso, 
@@ -27,21 +62,19 @@ SELECT DISTINCT 'dtrnp' AS origen,
         END AS descripcion,
         'N/A' AS serie_tarjeta
         FROM {zn_sp}.{dtrnp} AS A
-        LEFT JOIN {zn_rf}.{relacion_c_p} AS B ON A.dtacct = B.num_prod
-                                             AND B.year = {year_mdm} 
-                                             AND B.month={month_mdm}
-                                             AND B.day={day_mdm}
-                                             AND (TRIM(B.desc_cod_prod) = 'CUENTA DE AHORROS' OR  TRIM(B.desc_cod_prod) = 'CUENTA CORRIENTE')
-                                             AND TRIM(B.desc_tipo_relacion) = 'TITULAR'
-                                             
-        LEFT JOIN {zn_rf}.{llavero} AS C ON B.llave_sistema = CAST(C.llave_fuente AS BIGINT)
-                                             AND C.year = {year_mdm} 
-                                             AND C.month={month_mdm}
-                                             AND C.day={day_mdm}
-        LEFT JOIN {zn_rf}.{datos_generales} AS D ON C.llave_mdm = D.llave_mdm
-                                             AND D.year = {year_mdm} 
-                                             AND D.month={month_mdm}
-                                             AND D.day={day_mdm}
+        
+        LEFT JOIN llavero_priorizado C
+               ON A.dtacct = C.num_prod
+               AND C.rn = 1
+
+          LEFT JOIN {zn_rf}.{datos_generales} D
+               ON C.llave_mdm = D.llave_mdm
+               AND D.year = {year_mdm}
+               AND D.month = {month_mdm}
+               AND D.day = {day_mdm}
+
+
+               
         WHERE A.dttxcd IN (6071, 6072, 5784, 6075, 5785) 
         AND A.year = {year} AND A.month= {month} AND A.day={day}
         AND A.DTPSDT = {fecha_ayer}
