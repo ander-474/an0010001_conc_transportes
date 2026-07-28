@@ -285,7 +285,7 @@ STORED AS PARQUET;
 
 
 
-CREATE TABLE proceso.conc_transporte_temp_mala_calidad (
+CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_mala_calidad (
   origen STRING, 
     fecha_proceso STRING, 
     fecha_trx STRING, 
