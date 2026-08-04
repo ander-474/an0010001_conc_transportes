@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from jinja2 import Environment, FileSystemLoader
 from orquestador2.emailer import Emailer
 import holidays_co
+import time
 import os
 import win32cred
 
@@ -15,6 +16,7 @@ class Scheduler():
         scheduler = Scheduler(fecha=datetime.now())
         fechas = scheduler.fn_fechas_sustentacion()
     """
+    CANTIDAD_REINTENTOS = 24
     def __init__(self, **kwargs):
         fecha =kwargs.get("fecha")
         self.fecha =  datetime.strptime(fecha, "%Y%m%d") if fecha else datetime.now()
@@ -62,7 +64,74 @@ class Scheduler():
             "fecha_contable_bogota": fecha_contable_bogota,
             "fecha_bogota": fecha_bogota.strftime("%Y%m%d"),
             }
-        return fechas    
+        return fechas
+
+    
+    def _to_in_clause(self, values: list[int]) -> str:
+        if not values:
+            return "()"
+        resultado = f"({', '.join(map(str, values))})"
+        print("resultado",resultado)
+        return resultado
+
+    
+    def fn_fechas_acumuladas(self, fecha_revisar):
+        ayer = self.fecha - timedelta(days=1)
+        fecha_revisar = datetime.strptime(fecha_revisar, "%Y%m%d")
+
+        if ayer == fecha_revisar:
+            return tuple(fecha_revisar.year), tuple(fecha_revisar.month), tuple(fecha_revisar.day)
+
+        fechas = []
+
+        while fecha_revisar <= ayer:
+            fechas.append(fecha_revisar)
+            fecha_revisar += timedelta(days=1)
+
+        anios = sorted({fecha.year for fecha in fechas})
+        meses = sorted({fecha.month for fecha in fechas})
+        dias = sorted({fecha.day for fecha in fechas})
+
+        return (
+            self._to_in_clause(anios),
+            self._to_in_clause(meses),
+            self._to_in_clause(dias),
+        )
+
+    def __restar_tiempo_reintento(self, path):
+        with open(os.path.join(path, "config.json"), "r") as f:
+            config = json.load(f)
+        config["global"]["parametros_lz"]["cant_reintento"] = config["global"]["parametros_lz"]["cant_reintento"] - 1
+        with open(os.path.join(path, "config.json"), "w") as f:
+            json.dump(config, f, indent=4)
+
+
+
+    def fn_reintentos(self, params, path):
+        """"
+        Maneja los reintentos dandoles el tiempo del config, y escribe en el config la cantidad restante, para tener un archivo con el estado
+        de los reintentos, y si se agotan, lanza una excepción personalizada SeAgotaronReintentos.
+        """
+        cantidad_reintentos = params.get("cant_reintento", 0)
+        tiempo_reintento = params.get("dur_reintento", 5)
+        if cantidad_reintentos == 0:
+            self.log.info("Se agotaron los reintentos")
+            raise SeAgotaronReintentos("Se agotaron los reintentos")
+        for intento in range(cantidad_reintentos):
+            self.log.info(f"Intento {intento + 1} de {cantidad_reintentos}")
+            self.log.info(f"Esperando {tiempo_reintento} minutos antes del siguiente intento")
+            self.__restar_tiempo_reintento(path)
+            self.log.info("esperando...")
+            time.sleep(tiempo_reintento)
+            self.log.info("Reintentando...")
+        self.executeTasks()
+
+    def fn_limpiar_reintentos(self, path):
+        with open(os.path.join(path, "config.json"), "r") as f:
+            config = json.load(f)
+        config["global"]["parametros_lz"]["cant_reintento"] = self.CANTIDAD_REINTENTOS  # Importante cambiar tambien cuando se requiera cambiar la cantidad en el json, para que se mantenga sincronizado
+        with open(os.path.join(path, "config.json"), "w") as f:
+            json.dump(config, f, indent=4)
 
 
 
@@ -183,4 +252,8 @@ class Credentials():
             print(f"Error al obtener credenciales: {e}")
             return None, None
 
-
+class SeAgotaronReintentos(Exception):
+    """
+    Excepción personalizada para indicar que se han agotado los reintentos.
+    """
+    pass

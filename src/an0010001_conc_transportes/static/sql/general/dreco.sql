@@ -26,7 +26,10 @@ SELECT DISTINCT 'dreco' AS origen,
         'DB' AS naturaleza,
         'N/A' AS nro_rastreo,
         A.drevlr AS valor,
-        'N/A' AS descripcion,
+        CASE WHEN A.drectr = 2741 THEN 'Descripcion 2741'
+             WHEN A.drectr = 932 THEN 'AJUSTE DB TRX AGILES DEPOSITOS'
+             ELSE 'N/A'
+        END AS descripcion,
         'N/A' AS serie_tarjeta
         FROM {zn_sp}.{dreco} AS A
         LEFT JOIN {zn_rf}.{relacion_c_p} AS B ON A.drenct = B.num_prod

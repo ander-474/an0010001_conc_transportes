@@ -114,8 +114,7 @@ class Conciliador(Step):
 
     def extract_info_usos(self):
         """
-        Descarga el set de datos de usos y, si está en modo debug, lo exporta a un archivo Excel.
-        Utiliza el helper `hp` provisto por el orquestador.
+        Descarga el set de datos de usos dependiendo del paso en el que este.
         """
         self.hp.ejecutar_archivo(self._unir_ruta(nombre=self.archivo_usos), params=self.params)
 

@@ -60,8 +60,8 @@ def crear_orquestador(args, ruta_static, config, user, psw):
     kw["password"] = psw
 
     steps = [
-        Comprobante(**kw),
-        SustentacionP(**kw)
+        SustentacionP(**kw),
+        Comprobante(**kw)
     ]
 
     nom_proyecto = config["global"]["parametros_lz"]["nom_proyecto"]

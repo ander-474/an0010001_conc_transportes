@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+import pandas as pd
 from .conciliador import Conciliador
 
 
@@ -12,18 +13,44 @@ class SustentacionP(Conciliador):
     Ejemplo de instanciación:
         step_sustentacion = SustentacionP(**kwargs_orquestador)
     """
+    MOV_CONTA = "mov_cont_pagos"
+
     def __init__(self, **kwargs):
         kwargs.setdefault("nombre_carpeta", "sustentacionP")
         kwargs.setdefault("archivo_usos", "usos")
         super().__init__(**kwargs)
 
     def actualizar_fechas(self):
-        self.params = self.getPayload()
+        fechas =self.scheduler.fn_fechas_sustentacion()
+        fechas["year_ayer"] = fechas["fecha_ayer"].year
+        fechas["month_ayer"] = fechas["fecha_ayer"].month
+        fechas["day_ayer"] = fechas["fecha_ayer"].day
+        fechas["fecha_ayer"] = fechas["fecha_ayer"].strftime("%Y%m%d")
+        self.params.update(fechas)
+        self.setPayload(self.params)
 
-    def extract_info_gldytd(self):
-        self.log.info("Realizando la consulta al GLDYTD")
-        self.hp.ejecutar_archivo(self._unir_ruta(nombre="contabilidad"), params=self.params)
-        self.log.info("GLDYTD ejecutado exitosamente")
+    def extract_info_tarj(self):
+        """
+        Consulta los archivos maestro `TARJ` y `CTAS` para obtener el número de documento y 
+        número de cuenta a partir de una tarjeta transporte
+        """
+
+        self.log.info("Consultando TARJ y CTAS")
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="tarj_ctas", carpeta=self.general), params=self.params)
+        self.log.info("TARJ y CTAS ejecutado exitosamente")
+
+    def extract_info_depositos(self):
+            """
+            Consulta las fuentes financieras `DTRNP` y `DRECO` extrayendo los DataFrames 
+            necesarios para el cruce y cuadre contable.
+            """
+            #TODO: cambiar los SQL de create table a selects
+            self.log.info("Consultando DTRNP")
+            self.hp.ejecutar_archivo(self._unir_ruta(nombre="dtrnp", carpeta=self.general), params=self.params)
+            self.log.info("DTRNP ejecutado exitosamente")
+            self.log.info("Consultando DRECO")
+            self.hp.ejecutar_archivo(self._unir_ruta(nombre="dreco", carpeta=self.general), params=self.params)
+            self.log.info("DRECO ejecutado exitosamente")
 
     def extract_info_pagos(self):
         self.log.info("Realizando la consulta a pagos")
@@ -99,7 +126,56 @@ class SustentacionP(Conciliador):
             self.log.info("Hay pagos devueltos, acumulando ultimo pago")
             self.__traer_datos_acumulados(fecha_encontrada - timedelta(days=1))
             
+    def extract_info_gldytd(self):
+            self.log.info("Realizando la consulta al GLDYTD")
+            self.hp.ejecutar_archivo(self._unir_ruta(nombre="contabilidad"), params=self.params)
+            self.log.info("GLDYTD ejecutado exitosamente")
             
+
+    def control_mov_contable_pagos(self):
+        year_acum, month_acum, day_acum = self.scheduler.fn_fechas_acumuladas(self.params["fecha_revisar"])
+        self.params.update({"year_acum": year_acum, "month_acum": month_acum, "day_acum": day_acum})
+        self.log.info("Realizando la validacion de movimientos contables de pagos")
+        contabilidad = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "descargar_contabilidad"), params=self.params)
+        usos = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "usos"), params=self.params)
+        depositos = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "depositos"), params=self.params)
+        coomprobante = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "comprobante"), params=self.params)
+        trx = pd.concat([usos, depositos, coomprobante])
+        trx = trx.rename(columns={"valor": "Resultados_Con"})
+        contabilidad = contabilidad.rename(columns={"valor": "Movimiento_SAP"})
+        df = contabilidad.merge(trx, on=["fecha", "descripcion", "naturaleza"], how="left", suffixes=("_SAP", "_Con"))
+        print(df)
+        # si vienen vacios llenarlos de ceros
+        df["Resultados_Con"] = df["Resultados_Con"].fillna(0)
+        df["Movimiento_SAP"] = df["Movimiento_SAP"].fillna(0)
+        # calculamos la diferencia
+        df["Diferencia"] = (
+            df["Resultados_Con"]
+            - df["Movimiento_SAP"]
+        )
+
+        df_diferencias = df.loc[
+            df["Diferencia"] != 0
+        ]
+
+        if df_diferencias.empty:
+            self.scheduler.fn_limpiar_reintentos(self.getFolderPath())
+            self.log.info("No se encontraron diferencias entre los movimientos contables de pagos")
+        else:
+            self.log.info("Se encontraron diferencias entre los movimientos contables de pagos")
+            hora_start, next_hour, amount_retries = self.scheduler.fn_reintentos(self.params, self.getFolderPath())
+            self.enviar_reporte.enviar(
+                df = df,
+                tipo_mensaje = "error",
+                mensaje = f"Se encontraron diferencias entre los movimientos contables de pagos, por favor revisar porque existe una desconciliación, el proximo reintento es a las {next_hour} y quedan {amount_retries} reintentos",
+                asunto = f"{hora_start} - Error en la validacion de movimientos contables de pagos - an0010001-conc-transportes"
+            )
+
+
+
+
+
+
 
 
 

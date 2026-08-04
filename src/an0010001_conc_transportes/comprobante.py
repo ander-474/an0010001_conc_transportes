@@ -18,13 +18,8 @@ class Comprobante(Conciliador):
         super().__init__(**kwargs)
     
     def actualizar_fechas(self):
-        fechas =self.scheduler.fn_fechas_sustentacion()
-        fechas["year_ayer"] = fechas["fecha_ayer"].year
-        fechas["month_ayer"] = fechas["fecha_ayer"].month
-        fechas["day_ayer"] = fechas["fecha_ayer"].day
-        fechas["fecha_ayer"] = fechas["fecha_ayer"].strftime("%Y%m%d")
-        self.params.update(fechas)
-        self.setPayload(self.params)
+        self.params = self.getPayload()
+        
 
     def control_comprobante_acumulado(self):
         """
@@ -32,7 +27,7 @@ class Comprobante(Conciliador):
         hasta encontrar un saldo diferente de cero que necesite acumulación.
         """
         fecha_revisar = date(int(self.params["year"]), int(self.params["month"]), int(self.params["day"])) - timedelta(days=1)
-        max_retries = 5
+        max_retries = 10
         while True:
             self.params["fecha_revisar"] = fecha_revisar.strftime('%Y%m%d')
             
@@ -72,30 +67,6 @@ class Comprobante(Conciliador):
         else:
             self.log.info("Los comprobantes estan al día")
 
-    def extract_info_depositos(self):
-        """
-        Consulta las fuentes financieras `DTRNP` y `DRECO` extrayendo los DataFrames 
-        necesarios para el cruce y cuadre contable.
-        """
-        #TODO: cambiar los SQL de create table a selects
-        self.log.info("Consultando DTRNP")
-        self.hp.ejecutar_archivo(self._unir_ruta(nombre="dtrnp", carpeta=self.general), params=self.params)
-        self.log.info("DTRNP ejecutado exitosamente")
-        self.log.info("Consultando DRECO")
-        self.hp.ejecutar_archivo(self._unir_ruta(nombre="dreco", carpeta=self.general), params=self.params)
-        self.log.info("DRECO ejecutado exitosamente")
-
-    def extract_info_tarj(self):
-        """
-        Consulta los archivos maestro `TARJ` y `CTAS` para obtener el número de documento y 
-        número de cuenta a partir de una tarjeta transporte
-        """
-
-        self.log.info("Consultando TARJ y CTAS")
-        self.hp.ejecutar_archivo(self._unir_ruta(nombre="tarj_ctas", carpeta=self.general), params=self.params)
-        self.log.info("TARJ y CTAS ejecutado exitosamente")
-
-        
 
     def marcacion(self):
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="unificar_usos_depo", carpeta=self.general), params=self.params)
@@ -108,14 +79,7 @@ class Comprobante(Conciliador):
         pendientes = pd.concat([pendientes, df[df['origen'].isin(['dreco'])]], ignore_index=True)
         pendientes.to_excel('pendientes.xlsx', index=False)
         
-        # conciliados = pd.read_excel("conciliados.xlsx")
-        # conciliados["year"] = self.params.get("year")
-        # conciliados["month"] = self.params.get("month")
-        # conciliados["day"] = self.params.get("day")
-        # pendientes = pd.read_excel("pendientes.xlsx")
-        # pendientes["year"] = self.params.get("year")
-        # pendientes["month"] = self.params.get("month")
-        # pendientes["day"] = self.params.get("day")
+        
         partitions = dict()
         partitions = {"year": "int", "month": "int", "day": "int"}
 

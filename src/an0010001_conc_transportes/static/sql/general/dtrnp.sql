@@ -47,18 +47,18 @@ SELECT DISTINCT 'dtrnp' AS origen,
         LEFT(dtdes2,16) AS tarjeta_banco,
         CAST(A.dttxcd AS STRING) AS codigo_trx,
         CASE WHEN A.dttxcd = 6071 THEN "CR"
-             WHEN A.dttxcd = 6072 THEN "DB"
              WHEN A.dttxcd = 5784 THEN "CR"
              WHEN A.dttxcd = 6075 THEN "CR"
-             WHEN A.dttxcd = 5785 THEN "DB"
+             --WHEN A.dttxcd = 6072 THEN "DB"
+             --WHEN A.dttxcd = 5785 THEN "DB"
         END AS naturaleza,
         CAST(A.dtpodn AS STRING) AS nro_rastreo,
-        A.dtamt AS valor,
-        CASE WHEN A.dttxcd = 6071 THEN "COBRO VIAJE TRANSPORTE MASIVO"
-             WHEN A.dttxcd = 6072 THEN "REV COBRO VIAJE TRANSPORTE MASIVO"
-             WHEN A.dttxcd = 5784 THEN "COBRO VIAJE DE TRANSPORTES"
-             WHEN A.dttxcd = 6075 THEN "COBRO VIAJE TRANSPORTE MASIVO CX"
-             WHEN A.dttxcd = 5785 THEN "REV COBRO VIAJE DE TRANSPORTES"
+        A.dtamt * -1 AS valor,
+        CASE WHEN A.dttxcd = 6071 THEN "DÉBITO X UTILIZ TARJERA EN MED" 
+             WHEN A.dttxcd = 5784 THEN "REV ABONO EMPRESA DE TRANSPORT"
+             WHEN A.dttxcd = 6075 THEN "CXC NO MONETARIA DEBITO UTILIZ"
+             --WHEN A.dttxcd = 6072 THEN "REV COBRO VIAJE TRANSPORTE MASIVO" 
+             --WHEN A.dttxcd = 5785 THEN "REV COBRO VIAJE DE TRANSPORTES"
         END AS descripcion,
         'N/A' AS serie_tarjeta
         FROM {zn_sp}.{dtrnp} AS A
@@ -75,7 +75,7 @@ SELECT DISTINCT 'dtrnp' AS origen,
 
 
                
-        WHERE A.dttxcd IN (6071, 6072, 5784, 6075, 5785) 
+        WHERE A.dttxcd IN (6071, 5784, 6075 ) -- 6072 5785
         AND A.year = {year} AND A.month= {month} AND A.day={day}
         AND A.DTPSDT = {fecha_ayer}
         AND A.dtamt <> 0

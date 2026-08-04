@@ -60,7 +60,7 @@ USOS_COMPLETO AS (
 TRMOR AS (
     select cast(trmortb as string) as trmortb,
         trmortt
-    from s_productos.mat_matlibramd_matfftrmor
+    from {zn_sp}.mat_matlibramd_matfftrmor
     where year = {year_ayer} 
         and month = {month_ayer}
         and ingestion_day = {day_ayer}

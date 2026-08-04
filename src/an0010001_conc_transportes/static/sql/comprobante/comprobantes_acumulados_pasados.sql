@@ -18,7 +18,7 @@ FROM {zn_r}.{acroni}_pagos_pendientes_hist -- TODO: Aca toca cambiar sin el hist
 WHERE year*10000+month*100+day >= {fecha_ayer}
         AND year*10000+month*100+day < {fecha_num}
         AND year in ({anio}) --particiones
-        AND month in ({mes}) --particiones
+        AND month in {mes} --particiones
 
 );
 COMPUTE INCREMENTAL STATS {zn_p}.{acroni}_usos_depo PARTITION (ingestion_year={year}, ingestion_month={month}, ingestion_day={day});

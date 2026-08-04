@@ -14,7 +14,7 @@ INSERT OVERWRITE TABLE {zn_r}.{acroni}_pagos_cta_banco PARTITION(ingestion_year=
         TREHUSSET AS tarjeta_transporte,
         TRHUSCBC AS codigo_trx,
         TREHUSMT AS valor,
-        'ABONO A EMPRESAS DE TRANSPORTES' AS descripcion,
+        'ABONO A EMPRESAS DE TRANSPORTE' AS descripcion,
         {day} AS ingestion_day
 
     FROM {zn_sp}.{usos}
