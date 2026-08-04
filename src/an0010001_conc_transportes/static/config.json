@@ -135,6 +135,10 @@
                 "kwargs": []
             },
             {
+                "nombre": "control_comprobante_acumulado",
+                "kwargs": []
+            },
+            {
                 "nombre": "control_mov_contable_pagos",
                 "kwargs": []
             }
@@ -152,10 +156,6 @@
             },
             {
                 "nombre": "validar_calidad_usos",
-                "kwargs": []
-            },
-            {
-                "nombre": "control_comprobante_acumulado",
                 "kwargs": []
             },
             {

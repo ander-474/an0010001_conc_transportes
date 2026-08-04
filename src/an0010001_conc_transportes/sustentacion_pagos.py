@@ -130,6 +130,30 @@ class SustentacionP(Conciliador):
             self.log.info("Realizando la consulta al GLDYTD")
             self.hp.ejecutar_archivo(self._unir_ruta(nombre="contabilidad"), params=self.params)
             self.log.info("GLDYTD ejecutado exitosamente")
+
+    def control_comprobante_acumulado(self):
+        """
+        Verifica el saldo de días anteriores en `GLDYTD`. Retrocede día por día 
+        hasta encontrar un saldo diferente de cero que necesite acumulación.
+        """
+        fecha_revisar = date(int(self.params["year"]), int(self.params["month"]), int(self.params["day"])) - timedelta(days=1)
+        max_retries = 10
+        while True:
+            self.params["fecha_revisar"] = fecha_revisar.strftime('%Y%m%d')
+            
+            comprobante_ant = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="comprobante_validar"), params=self.params)
+            if not comprobante_ant.empty:
+                break
+
+            if max_retries == 0:
+                self.log.info("No se encontraron comprobantes para la fecha")
+                break
+            max_retries -= 1
+
+            self.log.info(f"No se encontraron comprobantes para la fecha {self.params['fecha_revisar']}, retrocediendo fecha")
+            fecha_revisar -= timedelta(days=1)
+
+        self.log.info(f"ultimo comprobante con saldo diferente de cero, con fecha: {comprobante_ant['gndttr']}")
             
 
     def control_mov_contable_pagos(self):
