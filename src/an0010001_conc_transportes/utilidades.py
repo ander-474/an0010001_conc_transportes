@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from jinja2 import Environment, FileSystemLoader
 from orquestador2.emailer import Emailer
 import holidays_co
+from collections import defaultdict
 import time
 import os
 import win32cred
@@ -75,29 +76,33 @@ class Scheduler():
         return resultado
 
     
-    def fn_fechas_acumuladas(self, fecha_revisar):
+    def fn_fechas_acumuladas(self, fecha_revisar: str) -> str:
         ayer = self.fecha - timedelta(days=1)
         fecha_revisar = datetime.strptime(fecha_revisar, "%Y%m%d")
 
-        if ayer == fecha_revisar:
-            return tuple(fecha_revisar.year), tuple(fecha_revisar.month), tuple(fecha_revisar.day)
-
-        fechas = []
+        # Agrupar los días por (año, mes)
+        particiones = defaultdict(list)
 
         while fecha_revisar <= ayer:
-            fechas.append(fecha_revisar)
+            particiones[(fecha_revisar.year, fecha_revisar.month)].append(fecha_revisar.day)
             fecha_revisar += timedelta(days=1)
 
-        anios = sorted({fecha.year for fecha in fechas})
-        meses = sorted({fecha.month for fecha in fechas})
-        dias = sorted({fecha.day for fecha in fechas})
+        bloques = []
 
-        return (
-            self._to_in_clause(anios),
-            self._to_in_clause(meses),
-            self._to_in_clause(dias),
-        )
+        for (anio, mes), dias in sorted(particiones.items()):
+            dias_sql = ", ".join(map(str, dias))
 
+            bloques.append(
+                f"""(
+                    ingestion_year = {anio}
+                    AND ingestion_month = {mes}
+                    AND ingestion_day IN ({dias_sql})
+                )"""
+            )
+
+        return "\nOR\n".join(bloques)
+
+    
     def __restar_tiempo_reintento(self, path):
         with open(os.path.join(path, "config.json"), "r") as f:
             config = json.load(f)

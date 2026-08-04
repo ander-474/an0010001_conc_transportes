@@ -4,7 +4,5 @@ SELECT
     1 as naturaleza,
     SUM(valor) AS valor
 FROM {zn_r}.{acroni}_usos_sustentacionP
-WHERE ingestion_year IN {year_acum}
-    AND ingestion_month IN {month_acum}
-    AND ingestion_day IN {day_acum}
+WHERE {dias_acumulados}
 GROUP BY fecha, descripcion

@@ -6,7 +6,5 @@ SELECT
     END AS naturaleza,
     SUM(valor) AS valor
     FROM {zn_r}.{acroni}_depositos
-    WHERE ingestion_year IN {year_acum}
-    AND ingestion_month IN {month_acum}
-    AND ingestion_day IN {day_acum}
+    WHERE {dias_acumulados}
     group by fecha, descripcion, naturaleza
