@@ -38,6 +38,7 @@ class Conciliador(Step):
         Carga la configuración base ajustando los parámetros según si el ambiente 
         es enmascarado o producción, y parsea las fechas proporcionadas en los argumentos.
         """
+        print("parametro:", self.params)
         self.__validar_ambiente()
         # actualizamos los parametros de fecha segun si es en pruebas o no
         if self.fecha_arg:

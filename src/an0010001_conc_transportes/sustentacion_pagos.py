@@ -162,13 +162,56 @@ class SustentacionP(Conciliador):
         self.log.info("Realizando la validacion de movimientos contables de pagos")
         contabilidad = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "descargar_contabilidad"), params=self.params)
         usos = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "usos"), params=self.params)
+        usos["fecha"] = pd.to_datetime(usos["fecha"])
+        usos["fecha"] = usos["fecha"] - timedelta(days=1)
+        usos["fecha"] = usos["fecha"].dt.strftime('%Y%m%d')
         depositos = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "depositos"), params=self.params)
-        coomprobante = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "comprobante"), params=self.params)
-        trx = pd.concat([usos, depositos, coomprobante])
+        comprobante = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "comprobante"), params=self.params)
+        trx = pd.concat([usos, depositos, comprobante])
+        trx["fecha"] = (
+            trx["fecha"]
+            .astype(str)
+            .str.strip()
+        )
+        trx["descripcion"] = (
+            trx["descripcion"]
+            .astype(str)
+            .str.normalize("NFKC")
+            .str.upper()
+            .str.strip()
+            .str.replace(r"\s+", " ", regex=True)
+        )
+        trx["naturaleza"] = (
+            trx["naturaleza"]
+            .astype(str)
+            .str.strip()
+        )
+
+        contabilidad["fecha"] = (
+            contabilidad["fecha"]
+            .astype(str)
+            .str.strip()
+        )
+        contabilidad["descripcion"] = (
+            contabilidad["descripcion"]
+            .astype(str)
+            .str.normalize("NFKC")
+            .str.upper()
+            .str.strip()
+            .str.replace(r"\s+", " ", regex=True)
+        )
+        contabilidad["naturaleza"] = (
+            contabilidad["naturaleza"]
+            .astype(str)
+            .str.strip()
+        )
         trx = trx.rename(columns={"valor": "Resultados_Con"})
         contabilidad = contabilidad.rename(columns={"valor": "Movimiento_SAP"})
-        df = contabilidad.merge(trx, on=["fecha", "descripcion", "naturaleza"], how="left", suffixes=("_SAP", "_Con"))
-        print(df)
+        trx.to_excel("trx.xlsx")
+        contabilidad.to_excel("contabilidad.xlsx")
+        df = contabilidad.merge(trx, on=["fecha", "descripcion", "naturaleza"], how="outer", indicator=True, suffixes=("_SAP", "_Con"))
+        print(contabilidad.dtypes)
+        print(trx.dtypes)
         # si vienen vacios llenarlos de ceros
         df["Resultados_Con"] = df["Resultados_Con"].fillna(0)
         df["Movimiento_SAP"] = df["Movimiento_SAP"].fillna(0)
@@ -177,6 +220,8 @@ class SustentacionP(Conciliador):
             df["Resultados_Con"]
             - df["Movimiento_SAP"]
         )
+        print(df)
+        df.to_excel("diff.xlsx")
 
         df_diferencias = df.loc[
             df["Diferencia"] != 0
@@ -187,7 +232,7 @@ class SustentacionP(Conciliador):
             self.log.info("No se encontraron diferencias entre los movimientos contables de pagos")
         else:
             self.log.info("Se encontraron diferencias entre los movimientos contables de pagos")
-            hora_start, next_hour, amount_retries = self.scheduler.fn_reintentos(self.params, self.getFolderPath())
+            hora_start, next_hour, amount_retries = self.scheduler.fn_reintentos(self.params, self.getFolderPath(), self.executeTasks)
             self.enviar_reporte.enviar(
                 df = df,
                 tipo_mensaje = "error",

@@ -77,8 +77,9 @@ class Scheduler():
 
     
     def fn_fechas_acumuladas(self, fecha_revisar: str) -> str:
-        ayer = self.fecha - timedelta(days=1)
+        ayer = self.fecha 
         fecha_revisar = datetime.strptime(fecha_revisar, "%Y%m%d")
+        fecha_revisar = fecha_revisar + timedelta(days=1)
 
         # Agrupar los días por (año, mes)
         particiones = defaultdict(list)
@@ -112,7 +113,7 @@ class Scheduler():
 
 
 
-    def fn_reintentos(self, params, path):
+    def fn_reintentos(self, params, path, executeTasks):
         """"
         Maneja los reintentos dandoles el tiempo del config, y escribe en el config la cantidad restante, para tener un archivo con el estado
         de los reintentos, y si se agotan, lanza una excepción personalizada SeAgotaronReintentos.
@@ -120,16 +121,16 @@ class Scheduler():
         cantidad_reintentos = params.get("cant_reintento", 0)
         tiempo_reintento = params.get("dur_reintento", 5)
         if cantidad_reintentos == 0:
-            self.log.info("Se agotaron los reintentos")
+            print("Se agotaron los reintentos")
             raise SeAgotaronReintentos("Se agotaron los reintentos")
         for intento in range(cantidad_reintentos):
-            self.log.info(f"Intento {intento + 1} de {cantidad_reintentos}")
-            self.log.info(f"Esperando {tiempo_reintento} minutos antes del siguiente intento")
+            print(f"Intento {intento + 1} de {cantidad_reintentos}")
+            print(f"Esperando {tiempo_reintento} minutos antes del siguiente intento")
             self.__restar_tiempo_reintento(path)
-            self.log.info("esperando...")
+            print("esperando...")
             time.sleep(tiempo_reintento)
-            self.log.info("Reintentando...")
-        self.executeTasks()
+            print("Reintentando...")
+            executeTasks()
 
     def fn_limpiar_reintentos(self, path):
         with open(os.path.join(path, "config.json"), "r") as f:

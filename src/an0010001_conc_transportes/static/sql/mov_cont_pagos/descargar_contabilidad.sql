@@ -9,4 +9,4 @@ FROM {zn_r}.{acroni}_contabilidad
 --particiones:
 WHERE {dias_acumulados} 
 and nro_cuenta = 279505328
-GROUP BY fecha_contable, nro_cuenta, record, descripcion, naturaleza
+GROUP BY fecha_contable, descripcion, naturaleza
