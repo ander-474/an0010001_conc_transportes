@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime
 import pandas as pd
 from .conciliador import Conciliador
 
@@ -157,6 +157,7 @@ class SustentacionP(Conciliador):
             
 
     def control_mov_contable_pagos(self):
+        self.params["fecha_revisar"] = (date(int(self.params["year"]), int(self.params["month"]), int(self.params["day"])) - timedelta(days=1)).strftime('%Y%m%d')
         dias_acumulados= self.scheduler.fn_fechas_acumuladas(self.params["fecha_revisar"])
         self.params.update({"dias_acumulados": dias_acumulados})
         self.log.info("Realizando la validacion de movimientos contables de pagos")
@@ -205,13 +206,12 @@ class SustentacionP(Conciliador):
             .astype(str)
             .str.strip()
         )
+        trx["valor"] = trx["valor"].astype('int')
+        contabilidad["valor"] = contabilidad["valor"].astype('int')
         trx = trx.rename(columns={"valor": "Resultados_Con"})
         contabilidad = contabilidad.rename(columns={"valor": "Movimiento_SAP"})
-        trx.to_excel("trx.xlsx")
-        contabilidad.to_excel("contabilidad.xlsx")
-        df = contabilidad.merge(trx, on=["fecha", "descripcion", "naturaleza"], how="outer", indicator=True, suffixes=("_SAP", "_Con"))
-        print(contabilidad.dtypes)
-        print(trx.dtypes)
+        df = contabilidad.merge(trx, on=["fecha", "descripcion", "naturaleza"], how="left", suffixes=("_SAP", "_Con"))
+        
         # si vienen vacios llenarlos de ceros
         df["Resultados_Con"] = df["Resultados_Con"].fillna(0)
         df["Movimiento_SAP"] = df["Movimiento_SAP"].fillna(0)
@@ -221,10 +221,9 @@ class SustentacionP(Conciliador):
             - df["Movimiento_SAP"]
         )
         print(df)
-        df.to_excel("diff.xlsx")
 
         df_diferencias = df.loc[
-            df["Diferencia"] != 0
+            df["Diferencia"].abs() > 0.0001
         ]
 
         if df_diferencias.empty:
@@ -232,13 +231,29 @@ class SustentacionP(Conciliador):
             self.log.info("No se encontraron diferencias entre los movimientos contables de pagos")
         else:
             self.log.info("Se encontraron diferencias entre los movimientos contables de pagos")
-            hora_start, next_hour, amount_retries = self.scheduler.fn_reintentos(self.params, self.getFolderPath(), self.executeTasks)
+            pasos = [
+                self.extract_info_tarj,
+                self.extract_comun_usos,
+                self.extract_info_usos,
+                self.validar_calidad_usos,
+                self.extract_info_pagos,
+                self.validar_pagos,
+                self.validar_pagos_acumulados,
+                self.extract_info_depositos,
+                self.extract_info_gldytd,
+                self.control_comprobante_acumulado,
+                self.control_mov_contable_pagos
+            ]
+            self.log.info("Enviando reporte")
             self.enviar_reporte.enviar(
-                df = df,
+                df = df.sort_values(by="Diferencia", ascending=False),
                 tipo_mensaje = "error",
-                mensaje = f"Se encontraron diferencias entre los movimientos contables de pagos, por favor revisar porque existe una desconciliación, el proximo reintento es a las {next_hour} y quedan {amount_retries} reintentos",
-                asunto = f"{hora_start} - Error en la validacion de movimientos contables de pagos - an0010001-conc-transportes"
+                mensaje = f"Se encontraron diferencias entre los movimientos contables de pagos, por favor revisar porque existe una desconciliación, el proximo reintento es a las {datetime.now() + timedelta(minutes=30)}",
+                asunto = f"{date.today()} - Error en la validacion de movimientos contables de pagos - an0010001-conc-transportes"
             )
+
+            self.scheduler.fn_reintentos(self.params, self.getFolderPath(), pasos)
+            
 
 
 

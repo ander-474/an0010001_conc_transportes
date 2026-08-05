@@ -18,8 +18,8 @@
             "indice": "conctranspor",
             "enmascarado": false,
             "debug": false,
-            "dur_reintento": 5,
-            "cant_reintento": 23,
+            "dur_reintento": 100,
+            "cant_reintento": 14,
             "acroni": "conc_transporte_temp",
             "zonas": {
                 "enmas": {
@@ -92,6 +92,46 @@
             },
             {
                 "nombre": "actualizar_fechas",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_mdm",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_tarj",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_comun_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_calidad_usos",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_pagos",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_pagos",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_pagos_acumulados",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_depositos",
+                "kwargs": []
+            },
+            {
+                "nombre": "extract_info_gldytd",
                 "kwargs": []
             },
             {

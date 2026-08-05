@@ -111,26 +111,31 @@ class Scheduler():
         with open(os.path.join(path, "config.json"), "w") as f:
             json.dump(config, f, indent=4)
 
+    def __leer_reintentos(self, path):
+        with open(os.path.join(path, "config.json"), "r") as f:
+            config = json.load(f)
+        return config["global"]["parametros_lz"]["cant_reintento"]
 
 
-    def fn_reintentos(self, params, path, executeTasks):
+    def fn_reintentos(self, params, path,  pasos):
         """"
         Maneja los reintentos dandoles el tiempo del config, y escribe en el config la cantidad restante, para tener un archivo con el estado
         de los reintentos, y si se agotan, lanza una excepción personalizada SeAgotaronReintentos.
         """
-        cantidad_reintentos = params.get("cant_reintento", 0)
-        tiempo_reintento = params.get("dur_reintento", 5)
+        cantidad_reintentos = self.__leer_reintentos(path)
+        tiempo_reintento = params.get("dur_reintento", 1800)
         if cantidad_reintentos == 0:
             print("Se agotaron los reintentos")
             raise SeAgotaronReintentos("Se agotaron los reintentos")
         for intento in range(cantidad_reintentos):
             print(f"Intento {intento + 1} de {cantidad_reintentos}")
-            print(f"Esperando {tiempo_reintento} minutos antes del siguiente intento")
+            print(f"Esperando {tiempo_reintento} segundos antes del siguiente intento")
             self.__restar_tiempo_reintento(path)
             print("esperando...")
             time.sleep(tiempo_reintento)
             print("Reintentando...")
-            executeTasks()
+            for paso in pasos:
+                paso()
 
     def fn_limpiar_reintentos(self, path):
         with open(os.path.join(path, "config.json"), "r") as f:
@@ -200,7 +205,7 @@ class EnviarReporte():
             self.log.info("DataFrame vacio enviado pro correo")
             self.mensaje += "<p>DataFrame vacio enviado pro correo</p>"
         else:
-            self.df = self.df.head(5)
+            self.df = self.df.head(10)
         
     def enviar(self, **kw):
         """
