@@ -19,7 +19,7 @@
             "enmascarado": false,
             "debug": false,
             "dur_reintento": 100,
-            "cant_reintento": 14,
+            "cant_reintento": 15,
             "acroni": "conc_transporte_temp",
             "zonas": {
                 "enmas": {
@@ -76,10 +76,10 @@
         "email": {
             "activar": true,
             "enviar_automatico": false,
-            "sender": "jhagalea@bancolombia.com.co",
+            "sender": "ajgomez@bancolombia.com.co",
             "receivers": [
-                "jhagalea@bancolombia.com.co",
-                "jhagalea@bancolombia.com.co"
+                "ajgomez@bancolombia.com.co",
+                "ajgomez@bancolombia.com.co"
             ],
             "subject": "Resumen de Ejecucion - an0010001-conc-transportes"
         }
@@ -127,15 +127,15 @@
                 "kwargs": []
             },
             {
+                "nombre": "control_comprobante_acumulado",
+                "kwargs": []
+            },
+            {
                 "nombre": "extract_info_depositos",
                 "kwargs": []
             },
             {
                 "nombre": "extract_info_gldytd",
-                "kwargs": []
-            },
-            {
-                "nombre": "control_comprobante_acumulado",
                 "kwargs": []
             },
             {

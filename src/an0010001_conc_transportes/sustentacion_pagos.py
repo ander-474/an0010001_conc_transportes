@@ -45,6 +45,7 @@ class SustentacionP(Conciliador):
             necesarios para el cruce y cuadre contable.
             """
             #TODO: cambiar los SQL de create table a selects
+            self.params["fecha_revisa_1"] = (datetime.strptime(self.params["fecha_revisar"], "%Y%m%d") - timedelta(days=1)).strftime("%Y%m%d")
             self.log.info("Consultando DTRNP")
             self.hp.ejecutar_archivo(self._unir_ruta(nombre="dtrnp", carpeta=self.general), params=self.params)
             self.log.info("DTRNP ejecutado exitosamente")
