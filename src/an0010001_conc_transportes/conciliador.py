@@ -38,7 +38,7 @@ class Conciliador(Step):
         Carga la configuración base ajustando los parámetros según si el ambiente 
         es enmascarado o producción, y parsea las fechas proporcionadas en los argumentos.
         """
-        print("parametro:", self.params)
+       
         self.__validar_ambiente()
         # actualizamos los parametros de fecha segun si es en pruebas o no
         if self.fecha_arg:
@@ -67,7 +67,7 @@ class Conciliador(Step):
         self.log.info("Validando la ultima ingestion de MDM")
         fecha_ayer = datetime.strptime(self.params.get("fecha_ayer"), "%Y%m%d").date()
         
-        try:#self.log.info(f"Tablas a validar: {self._nombre_tabla('datos_generales', 'zn_rf')}, {self._nombre_tabla('llavero', 'zn_rf')}, {self._nombre_tabla('relacion_c_p', 'zn_rf')}")
+        try:
             ingestion_general = self.hp.obtener_ultima_ingestion(self._nombre_tabla("datos_generales", "zn_rf"))
             ingestion_llavero = self.hp.obtener_ultima_ingestion(self._nombre_tabla("llavero", "zn_rf"))
             ingestion_relacion = self.hp.obtener_ultima_ingestion(self._nombre_tabla("relacion_c_p", "zn_rf"))
@@ -140,9 +140,9 @@ class Conciliador(Step):
             self.log.info("Los metodos para completar la calidad de la data que se trato no funciono por completo, por favor completar la información del cliente")
             self.enviar_reporte.enviar(
                 df = calidad,
-                tipo_mensaje = "error",
-                mensaje = "La calidad de la data que se trato de hacer no funciono por completo, revisar los usos, no se pudo completar la informacion",
-                asunto = "Error en la calidad de la data - an0010001-conc-transportes"
+                tipo_mensaje = "alerta",
+                mensaje = "La calidad de la data que se trato de hacer no funciono por completo, revisar los usos, no se pudo completar la informacion, por favor revisar la tabla resultados_vspc_medios_de_pago.conc_transporte_temp_mala_calidad",
+                asunto = "Alerta en la calidad de la data - an0010001-conc-transportes"
                 )
             self.hp.ejecutar_archivo(self._unir_ruta(nombre="guardar_usos_incompletos", carpeta=self.general), params=self.params)
 

@@ -39,24 +39,10 @@ class SustentacionP(Conciliador):
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="tarj_ctas", carpeta=self.general), params=self.params)
         self.log.info("TARJ y CTAS ejecutado exitosamente")
 
-    def extract_info_depositos(self):
-            """
-            Consulta las fuentes financieras `DTRNP` y `DRECO` extrayendo los DataFrames 
-            necesarios para el cruce y cuadre contable.
-            """
-            #TODO: cambiar los SQL de create table a selects
-            self.params["fecha_revisa_1"] = (datetime.strptime(self.params["fecha_revisar"], "%Y%m%d") - timedelta(days=1)).strftime("%Y%m%d")
-            self.log.info("Consultando DTRNP")
-            self.hp.ejecutar_archivo(self._unir_ruta(nombre="dtrnp", carpeta=self.general), params=self.params)
-            self.log.info("DTRNP ejecutado exitosamente")
-            self.log.info("Consultando DRECO")
-            self.hp.ejecutar_archivo(self._unir_ruta(nombre="dreco", carpeta=self.general), params=self.params)
-            self.log.info("DRECO ejecutado exitosamente")
-
     def extract_info_pagos(self):
-        self.log.info("Realizando la consulta a pagos")
-        self.hp.ejecutar_archivo(self._unir_ruta(nombre="pagos"), params=self.params)
-        self.log.info("Pagos ejecutado exitosamente")
+            self.log.info("Realizando la consulta a pagos")
+            self.hp.ejecutar_archivo(self._unir_ruta(nombre="pagos"), params=self.params)
+            self.log.info("Pagos ejecutado exitosamente")
 
     def validar_pagos(self):
         """
@@ -64,9 +50,33 @@ class SustentacionP(Conciliador):
         Si el pago no tiene un estado exitoso o en progreso ('E', 'P'), 
         acumula los errores y envía una alerta por correo a través de `EnviarReporte`.
         """
+        pasos = [
+            self.extract_info_tarj,
+            self.extract_comun_usos,
+            self.extract_info_usos,
+            self.validar_calidad_usos,
+            self.extract_info_pagos,
+            self.validar_pagos,
+            self.validar_pagos_acumulados,
+            self.extract_info_depositos,
+            self.extract_info_gldytd,
+            self.control_mov_contable_pagos
+        ]
         self.log.info("Realizando la validacion de pagos")
         self.estado_pago = "ok"
         pagos = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="validar_data_pagos"), params=self.params)
+        # empieza la validacion si no encontramos pagos
+        if pagos.empty:
+            self.enviar_reporte.enviar(
+                df = pagos,
+                tipo_mensaje = "error",
+                mensaje = f"No se encontraron registros de pagos para la fecha, por favor validar y corregir, el proximo reintento es a las {datetime.now() + timedelta(minutes=30)}",
+                asunto = "Error en la validacion de pagos - an0010001-conc-transportes"
+            )
+            self.scheduler.fn_reintentos(self.params, self.getFolderPath(), pasos)
+
+        self.scheduler.fn_limpiar_reintentos(self.getFolderPath())
+
         pagos_con_error = pagos[~pagos["estado_pago"].isin(["E", "P"])]
         if not pagos_con_error.empty:
             self.estado_pago = "R"
@@ -75,25 +85,9 @@ class SustentacionP(Conciliador):
                         tipo_mensaje = "error",
                         mensaje = "No fueron procesados correctamente los pagos",
                         asunto = "Error en la validacion de pagos - an0010001-conc-transportes"
-                )
-        
-    def __traer_datos_acumulados(self, fecha_revisar):
-        self.log.info(
-            f"Adicionando información de pagos desde "
-            f"{fecha_revisar.strftime('%Y%m%d')}"
-        )
+                        )
 
-        params = {
-            **self.params,
-            "fecha_revisar": fecha_revisar.strftime("%Y%m%d")
-        }
 
-        self.hp.ejecutar_archivo(
-            self._unir_ruta(nombre="pagos_acumular"),
-            params=params
-        )
-        
-    
     def validar_pagos_acumulados(self):
         """
         Busca si hay registros de pagos previos devueltos ('R'). 
@@ -126,40 +120,66 @@ class SustentacionP(Conciliador):
         if self.estado_pago == "R":
             self.log.info("Hay pagos devueltos, acumulando ultimo pago")
             self.__traer_datos_acumulados(fecha_encontrada - timedelta(days=1))
-            
+
+    def ultima_fecha_comprobante(self):
+        """
+        Verifica la última fecha de la última transaccion que no tiene comprobante automtico, es decir, esta pendeinte de ser conciliada
+        """
+        self.params["3_meses_partiton"] = self.scheduler.fn_3_meses()
+        self.params["fecha_revisar"] = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="encontrar_fecha_comprobantes"), params=self.params).iloc[0,0]
+        print("Ultima fecha de comprobante: ", self.params["fecha_revisar"])
+
+    def extract_info_depositos(self):
+        """
+        Consulta las fuentes financieras `DTRNP` y `DRECO` extrayendo los DataFrames 
+        necesarios para el cruce y cuadre contable.
+        """
+        if self.params["fecha_revisar"] is not None:
+            self.params["fecha_revisa_1"] = (
+                datetime.strptime(
+                    self.params["fecha_revisar"],
+                    "%Y%m%d"
+                ) - timedelta(days=1)
+            ).strftime("%Y%m%d")
+        else:
+            self.params["fecha_revisa_1"] = self.params["fecha_ayer"]
+        self.log.info("Consultando DTRNP")
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="dtrnp", carpeta=self.general), params=self.params)
+        self.log.info("DTRNP ejecutado exitosamente")
+        self.log.info("Consultando DRECO")
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="dreco", carpeta=self.general), params=self.params)
+        self.log.info("DRECO ejecutado exitosamente")
+
+    def __traer_datos_acumulados(self, fecha_revisar):
+        self.log.info(
+            f"Adicionando información de pagos desde "
+            f"{fecha_revisar.strftime('%Y%m%d')}"
+        )
+
+        params = {
+            **self.params,
+            "fecha_revisar": fecha_revisar.strftime("%Y%m%d")
+        }
+
+        self.hp.ejecutar_archivo(
+            self._unir_ruta(nombre="pagos_acumular"),
+            params=params
+        )
+
+    
+
+
     def extract_info_gldytd(self):
             self.log.info("Realizando la consulta al GLDYTD")
             self.hp.ejecutar_archivo(self._unir_ruta(nombre="contabilidad"), params=self.params)
             self.log.info("GLDYTD ejecutado exitosamente")
 
-    def control_comprobante_acumulado(self):
-        """
-        Verifica el saldo de días anteriores en `GLDYTD`. Retrocede día por día 
-        hasta encontrar un saldo diferente de cero que necesite acumulación.
-        """
-        fecha_revisar = date(int(self.params["year"]), int(self.params["month"]), int(self.params["day"])) - timedelta(days=1)
-        max_retries = 10
-        while True:
-            self.params["fecha_revisar"] = fecha_revisar.strftime('%Y%m%d')
-            
-            comprobante_ant = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="comprobante_validar"), params=self.params)
-            if not comprobante_ant.empty:
-                break
-
-            if max_retries == 0:
-                self.log.info("No se encontraron comprobantes para la fecha")
-                break
-            max_retries -= 1
-
-            self.log.info(f"No se encontraron comprobantes para la fecha {self.params['fecha_revisar']}, retrocediendo fecha")
-            fecha_revisar -= timedelta(days=1)
-
-        self.log.info(f"ultimo comprobante con saldo diferente de cero, con fecha: {comprobante_ant['gndttr']}")
-            
 
     def control_mov_contable_pagos(self):
-        self.params["fecha_revisar"] = (date(int(self.params["year"]), int(self.params["month"]), int(self.params["day"])) - timedelta(days=1)).strftime('%Y%m%d')
-        dias_acumulados= self.scheduler.fn_fechas_acumuladas(self.params["fecha_revisar"])
+        if self.params["fecha_revisar"] is not None:
+            dias_acumulados= self.scheduler.fn_fechas_acumuladas(self.params["fecha_revisar"])
+        else:
+            dias_acumulados = f"ingestion_year = {self.params['year_ayer']} AND ingestion_month = {self.params['month_ayer']} AND ingestion_day = {self.params['day_ayer']}"
         self.params.update({"dias_acumulados": dias_acumulados})
         self.log.info("Realizando la validacion de movimientos contables de pagos")
         contabilidad = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "descargar_contabilidad"), params=self.params)
@@ -242,7 +262,6 @@ class SustentacionP(Conciliador):
                 self.validar_pagos_acumulados,
                 self.extract_info_depositos,
                 self.extract_info_gldytd,
-                self.control_comprobante_acumulado,
                 self.control_mov_contable_pagos
             ]
             self.log.info("Enviando reporte")

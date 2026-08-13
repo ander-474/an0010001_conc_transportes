@@ -21,42 +21,40 @@ class Comprobante(Conciliador):
         self.params = self.getPayload()
         
 
-    def consultar_comprobantes_pasados(self):
-        if int(self.params['fecha_revisar']) < int(self.params['fecha_ayer']):
-            fecha_revisar = datetime.strptime(self.params.get("fecha_revisar"), "%Y%m%d").date()
-            fecha_ayer = datetime.strptime(self.params.get("fecha_ayer"), "%Y%m%d").date()
-            anio_revisar = fecha_revisar.year
-            anio_ayer = fecha_ayer.year
-            if fecha_revisar.year != fecha_ayer.year:
-                anio = (anio_revisar, anio_ayer)
-            else:
-                anio = (anio_revisar)
-            mes_revisar = fecha_revisar.month
-            mes_ayer = fecha_ayer.month
-            if fecha_revisar.month != fecha_ayer.month:
-                mes = (mes_revisar, mes_ayer)
-            else:
-                mes = (mes_revisar)
-            self.params.update({"anio": anio, "mes": mes})
-            self.log.info(f"Realizando la consulta de comprobantes desde el dia {self.params['fecha_revisar']}")
-            self.hp.ejecutar_archivo(self._unir_ruta(nombre="comprobantes_acumulados_pasados"), params=self.params)
-        else:
-            self.log.info("Los comprobantes estan al día")
+    # def consultar_comprobantes_pasados(self):
+    #     if int(self.params['fecha_revisar']) < int(self.params['fecha_ayer']):
+    #         fecha_revisar = datetime.strptime(self.params.get("fecha_revisar"), "%Y%m%d").date()
+    #         fecha_ayer = datetime.strptime(self.params.get("fecha_ayer"), "%Y%m%d").date()
+    #         anio_revisar = fecha_revisar.year
+    #         anio_ayer = fecha_ayer.year
+    #         if fecha_revisar.year != fecha_ayer.year:
+    #             anio = (anio_revisar, anio_ayer)
+    #         else:
+    #             anio = (anio_revisar)
+    #         mes_revisar = fecha_revisar.month
+    #         mes_ayer = fecha_ayer.month
+    #         if fecha_revisar.month != fecha_ayer.month:
+    #             mes = (mes_revisar, mes_ayer)
+    #         else:
+    #             mes = (mes_revisar)
+    #         self.params.update({"anio": anio, "mes": mes})
+    #         self.log.info(f"Realizando la consulta de comprobantes desde el dia {self.params['fecha_revisar']}")
+    #         self.hp.ejecutar_archivo(self._unir_ruta(nombre="comprobantes_acumulados_pasados"), params=self.params)
+    #     else:
+    #         self.log.info("Los comprobantes estan al día")
 
 
     def marcacion(self):
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="unificar_usos_depo", carpeta=self.general), params=self.params)
         df = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="descargar_usos_depo", carpeta=self.general), params=self.params)
         df.to_excel("usos_depo_unificados.xlsx", index=False)
-        #df = pd.read_excel("usos_depo_unificados.xlsx")
-        print("Parámetros: ",self.params)
+        print(self.params)
         conciliados, pendientes = ejecutar_conciliacion(df[~df['origen'].isin(['dreco'])])
         conciliados.to_excel('conciliados.xlsx', index=False)
         pendientes = pd.concat([pendientes, df[df['origen'].isin(['dreco'])]], ignore_index=True)
         pendientes.to_excel('pendientes.xlsx', index=False)
         
         
-        partitions = dict()
         partitions = {"year": "int", "month": "int", "day": "int"}
 
         self.cdlz.load_df_lz(
@@ -83,7 +81,5 @@ class Comprobante(Conciliador):
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="insertar_pendientes"), params=self.params)
 
         
-        #self.hp.ejecutar_archivo(self._unir_ruta(nombre="agrupaciones", carpeta=self.general), params=self.params)
-        #self.hp.ejecutar_archivo(self._unir_ruta(nombre="match_conciliacion", carpeta=self.general), params=self.params)
-        #self.hp.ejecutar_archivo(self._unir_ruta(nombre="marcacion", carpeta=self.general), params=self.params)
-        #self.hp.ejecutar_archivo(self._unir_ruta(nombre="pendientes_detalle", carpeta=self.general), params=self.params)
+    def marcar_comprobantes(self):
+        self.hp.ejecutar_archivo(self._unir_ruta(nombre="marcar_comprobantes"), params=self.params)

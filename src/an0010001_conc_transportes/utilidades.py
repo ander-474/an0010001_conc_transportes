@@ -1,6 +1,7 @@
 import json
 from datetime import datetime, timedelta 
 from jinja2 import Environment, FileSystemLoader
+from dateutil.relativedelta import relativedelta
 from orquestador2.emailer import Emailer
 import holidays_co
 from collections import defaultdict
@@ -143,6 +144,37 @@ class Scheduler():
         config["global"]["parametros_lz"]["cant_reintento"] = self.CANTIDAD_REINTENTOS  # Importante cambiar tambien cuando se requiera cambiar la cantidad en el json, para que se mantenga sincronizado
         with open(os.path.join(path, "config.json"), "w") as f:
             json.dump(config, f, indent=4)
+
+    def fn_3_meses(self):
+        fecha = self.fecha
+
+        # Últimos tres meses (incluyendo el actual)
+        fechas = [
+            fecha - relativedelta(months=2),
+            fecha - relativedelta(months=1),
+            fecha,
+        ]
+
+        # Agrupar meses por año
+        anios_meses = defaultdict(list)
+
+        for f in fechas:
+            if f.month not in anios_meses[f.year]:
+                anios_meses[f.year].append(f.month)
+
+        bloques = []
+
+        for anio in sorted(anios_meses):
+            meses = ",".join(map(str, sorted(anios_meses[anio])))
+
+            bloques.append(
+                f"""(
+                ingestion_year = {anio}
+                AND ingestion_month IN ({meses})
+                )"""
+            )
+
+        return "\nOR\n".join(bloques)
 
 
 
