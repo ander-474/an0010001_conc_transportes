@@ -102,7 +102,11 @@ class Scheduler():
                 )"""
             )
 
-        return "\nOR\n".join(bloques)
+        particiones = []
+        for bloque in bloques:
+            particiones.append(bloque.replace("ingestion_", ""))
+
+        return "\nOR\n".join(particiones), "\nOR\n".join(bloques)
 
     
     def __restar_tiempo_reintento(self, path):

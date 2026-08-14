@@ -177,10 +177,11 @@ class SustentacionP(Conciliador):
 
     def control_mov_contable_pagos(self):
         if self.params["fecha_revisar"] is not None:
-            dias_acumulados= self.scheduler.fn_fechas_acumuladas(self.params["fecha_revisar"])
+            partitons_acumulados, dias_acumulados= self.scheduler.fn_fechas_acumuladas(self.params["fecha_revisar"])
         else:
             dias_acumulados = f"ingestion_year = {self.params['year_ayer']} AND ingestion_month = {self.params['month_ayer']} AND ingestion_day = {self.params['day_ayer']}"
-        self.params.update({"dias_acumulados": dias_acumulados})
+            partitons_acumulados = f"year = {self.params['year_ayer']} AND month = {self.params['month_ayer']} AND day = {self.params['day_ayer']}"
+        self.params.update({"dias_acumulados": dias_acumulados, "part_acumulados":partitons_acumulados})
         self.log.info("Realizando la validacion de movimientos contables de pagos")
         contabilidad = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "descargar_contabilidad"), params=self.params)
         usos = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "usos"), params=self.params)

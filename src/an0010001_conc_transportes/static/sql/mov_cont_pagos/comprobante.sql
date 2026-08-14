@@ -4,5 +4,5 @@ SELECT
     1 as naturaleza,
     sum(valor) as valor
 FROM {zn_r}.{comprobante_manual}
-WHERE {dias_acumulados}
+WHERE {part_acumulados}
 GROUP BY fecha, descripcion

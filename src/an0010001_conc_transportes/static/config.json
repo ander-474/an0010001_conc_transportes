@@ -16,10 +16,10 @@
         "parametros_lz": {
             "nom_proyecto": "an0010001-conc-transportes",
             "indice": "conctranspor",
-            "enmascarado": true,
+            "enmascarado": false,
             "debug": false,
             "dur_reintento": 100,
-            "cant_reintento": 24,
+            "cant_reintento": 23,
             "acroni": "conc_transporte_temp",
             "zonas": {
                 "enmas": {
@@ -60,10 +60,10 @@
             },
             "banco_MasterDebit": 807,
             "banco_Maestro": 907,
-            "fecha_num": 20260812,
+            "fecha_num": 20260813,
             "year": 2026,
             "month": 8,
-            "day": 12
+            "day": 13
         },
         "maestro": {
             "activar": false,
@@ -76,10 +76,10 @@
         "email": {
             "activar": true,
             "enviar_automatico": false,
-            "sender": "jhagalea@bancolombia.com.co",
+            "sender": "ajgomez@bancolombia.com.co",
             "receivers": [
-                "jhagalea@bancolombia.com.co",
-                "jhagalea@bancolombia.com.co"
+                "ajgomez@bancolombia.com.co",
+                "ajgomez@bancolombia.com.co"
             ],
             "subject": "Resumen de Ejecucion - an0010001-conc-transportes"
         }

@@ -141,7 +141,7 @@ class Conciliador(Step):
             self.enviar_reporte.enviar(
                 df = calidad,
                 tipo_mensaje = "alerta",
-                mensaje = "La calidad de la data que se trato de hacer no funciono por completo, revisar los usos, no se pudo completar la informacion, por favor revisar la tabla resultados_vspc_medios_de_pago.conc_transporte_temp_mala_calidad",
+                mensaje = f"La calidad de la data que se trato {'para los usos del comprobante' if self.archivo_usos else 'para los usos que se hacen el vs contra la contabiliadad deld ia'} no alcanzo a completar toda la información del cliente, revisar los usos, no se pudo completar la informacion, por favor revisar la tabla resultados_vspc_medios_de_pago.conc_transporte_temp_mala_calidad",
                 asunto = "Alerta en la calidad de la data - an0010001-conc-transportes"
                 )
             self.hp.ejecutar_archivo(self._unir_ruta(nombre="guardar_usos_incompletos", carpeta=self.general), params=self.params)
