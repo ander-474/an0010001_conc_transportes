@@ -57,7 +57,7 @@ class Comprobante(Conciliador):
         
         partitions = {"year": "int", "month": "int", "day": "int"}
 
-        self.cdlz.load_df_lz(
+        conc = self.cdlz.load_df_lz(
             df= conciliados,
             zona_p='proceso', #cambia a tu zona de procesamiento
             zona_r=self.params.get("zn_r"),
@@ -67,14 +67,18 @@ class Comprobante(Conciliador):
         conciliados = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="validar_conciliados"), params=self.params)
         if conciliados.empty:
             raise RuntimeError("No se pudo cargar los conciliados a la LZ")
+        if conc is False:
+             raise RuntimeError("No se pudo cargar los conciliados a la LZ")
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="insertar_conciliados"), params=self.params)
-        self.cdlz.load_df_lz(
+        pen = self.cdlz.load_df_lz(
             df= pendientes,
             zona_p='proceso', #cambia a tu zona de procesamiento
             zona_r=self.params.get("zn_r"),
             tabla="conc_transporte_temp_pagos_pendientes",
             partition=partitions
         )
+        if pen is False:
+             raise RuntimeError("No se pudo cargar los pendientes a la LZ")
         pendientes = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="validar_pendientes"), params=self.params)
         if pendientes.empty:
             raise RuntimeError("No se pudo cargar los pendientes a la LZ")

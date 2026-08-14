@@ -19,7 +19,7 @@
             "enmascarado": false,
             "debug": false,
             "dur_reintento": 100,
-            "cant_reintento": 23,
+            "cant_reintento": 24,
             "acroni": "conc_transporte_temp",
             "zonas": {
                 "enmas": {
@@ -60,10 +60,10 @@
             },
             "banco_MasterDebit": 807,
             "banco_Maestro": 907,
-            "fecha_num": 20260813,
+            "fecha_num": 20260814,
             "year": 2026,
             "month": 8,
-            "day": 13
+            "day": 14
         },
         "maestro": {
             "activar": false,
@@ -136,10 +136,6 @@
             },
             {
                 "nombre": "extract_info_gldytd",
-                "kwargs": []
-            },
-            {
-                "nombre": "control_mov_contable_pagos",
                 "kwargs": []
             }
         ]
