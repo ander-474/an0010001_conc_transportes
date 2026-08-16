@@ -139,10 +139,15 @@ class SustentacionP(Conciliador):
                 datetime.strptime(
                     self.params["fecha_revisar"],
                     "%Y%m%d"
-                ) - timedelta(days=1)
+                ) - timedelta(days=2)
             ).strftime("%Y%m%d")
         else:
-            self.params["fecha_revisa_1"] = self.params["fecha_ayer"]
+            self.params["fecha_revisa_1"] = (
+                datetime.strptime(
+                self.params["fecha_ayer"],
+                "%Y%m%d"
+                ) - timedelta(days=2)
+            ).strftime("%Y%m%d")
         self.log.info("Consultando DTRNP")
         self.hp.ejecutar_archivo(self._unir_ruta(nombre="dtrnp", carpeta=self.general), params=self.params)
         self.log.info("DTRNP ejecutado exitosamente")
