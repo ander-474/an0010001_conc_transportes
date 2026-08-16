@@ -32,7 +32,8 @@ INSERT OVERWRITE TABLE {zn_r}.{acroni}_pagos_conciliados_hist PARTITION (year={y
         llave_conciliacion,
         tipo_match,
         peso_llave,
-        hash_grupo
+        hash_grupo,
+        tipos_trx_grupo
     from {zn_r}.{acroni}_pagos_conciliados_hist t2
     inner join t1 
     on t2.fecha_ejecucion = t1.fecha_ejecucion

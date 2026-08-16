@@ -51,7 +51,7 @@ INSERT INTO {zn_p}.{acroni}_usos_depo PARTITION (ingestion_year={year}, ingestio
         tarjeta_transporte,
         tarjeta_banco,
         codigo_trx,
-        (valor * (-1)) AS valor,
+        valor AS valor,
         descripcion
     FROM {zn_r}.{acroni}_depositos
     WHERE ingestion_year={year}
