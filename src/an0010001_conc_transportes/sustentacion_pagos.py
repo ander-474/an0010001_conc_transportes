@@ -195,10 +195,12 @@ class SustentacionP(Conciliador):
         self.params.update({"dias_acumulados": dias_acumulados, "part_acumulados":partitons_acumulados})
         self.log.info("Realizando la validacion de movimientos contables de pagos")
         contabilidad = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "descargar_contabilidad"), params=self.params)
+        lista_fechas = tuple(contabilidad["fecha_contable"].unique().tolist())
         usos = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "usos"), params=self.params)
         usos["fecha"] = pd.to_datetime(usos["fecha"])
         usos["fecha"] = usos["fecha"] - timedelta(days=1)
         usos["fecha"] = usos["fecha"].dt.strftime('%Y%m%d')
+        self.params["lista_fechas"] = lista_fechas
         depositos = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "depositos"), params=self.params)
         comprobante = self.hp.obtener_dataframe_archivo(self._unir_ruta(carpeta = self.MOV_CONTA, nombre = "comprobante"), params=self.params)
         trx = pd.concat([usos, depositos, comprobante])

@@ -53,7 +53,8 @@
                 "datos_generales": "fcr_mdm_datos_generales_clientes",
                 "relacion_c_p": "fcr_mdm_relacion_cliente_producto",
                 "comprobantes": "comprobantes_conc_transporte",
-                "comprobante_manual": "comprobantes_conc_transporte_manual"
+                "comprobante_manual": "comprobantes_conc_transporte_manual",
+                "maestro_comprobantes": "conc_transporte_temp_maestro_comprobantes"
             },
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
