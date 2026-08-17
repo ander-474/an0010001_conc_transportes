@@ -141,6 +141,12 @@ class SustentacionP(Conciliador):
                     "%Y%m%d"
                 ) - timedelta(days=2)
             ).strftime("%Y%m%d")
+            self.params["fecha_revisa"] = (
+                    datetime.strptime(
+                        self.params["fecha_revisar"],
+                        "%Y%m%d"
+                    ) - timedelta(days=1)
+            ).strftime("%Y%m%d")
         else:
             self.params["fecha_revisa_1"] = (
                 datetime.strptime(
