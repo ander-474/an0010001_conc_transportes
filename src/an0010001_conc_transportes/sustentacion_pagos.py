@@ -135,6 +135,7 @@ class SustentacionP(Conciliador):
         necesarios para el cruce y cuadre contable.
         """
         if self.params["fecha_revisar"] is not None:
+            print("self.fecha revisar es none")
             self.params["fecha_revisa_1"] = (
                 datetime.strptime(
                     self.params["fecha_revisar"],
@@ -148,6 +149,7 @@ class SustentacionP(Conciliador):
                     ) - timedelta(days=1)
             ).strftime("%Y%m%d")
         else:
+            print("self fecha revisar es no none")
             self.params["fecha_revisa_1"] = (
                 datetime.strptime(
                 self.params["fecha_ayer"],
