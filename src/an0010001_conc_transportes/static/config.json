@@ -61,10 +61,10 @@
             },
             "banco_MasterDebit": 807,
             "banco_Maestro": 907,
-            "fecha_num": 20260816,
+            "fecha_num": 20260817,
             "year": 2026,
             "month": 8,
-            "day": 16
+            "day": 17
         },
         "maestro": {
             "activar": false,
