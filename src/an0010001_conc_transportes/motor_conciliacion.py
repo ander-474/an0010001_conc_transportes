@@ -55,6 +55,12 @@ def registrar_conciliados(
         df
     )
 
+    codigos = sorted(
+        df["codigo_trx"]
+        .astype(str)
+        .unique()
+    )
+
     df["LLAVE_CONCILIACION"] = "|".join(llave)
 
     df["TIPO_MATCH"] = tipo_match
@@ -62,6 +68,8 @@ def registrar_conciliados(
     df["PESO_LLAVE"] = peso
 
     df["HASH_GRUPO"] = hash_grupo
+
+    df["TIPOS_TRX_GRUPO"] = "|".join(codigos)
 
     return df
 

@@ -9,7 +9,7 @@
 -----------------------------------------------------------------------------
 -------------------------------- Query Start --------------------------------
 
-INSERT INTO {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}) (
+INSERT INTO {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day={day}) (
 
 
 SELECT DISTINCT 'dreco' AS origen,
@@ -26,9 +26,11 @@ SELECT DISTINCT 'dreco' AS origen,
         'DB' AS naturaleza,
         'N/A' AS nro_rastreo,
         A.drevlr AS valor,
-        'N/A' AS descripcion,
-        'N/A' AS serie_tarjeta,
-        {day} AS ingestion_day
+        CASE WHEN A.drectr = 2741 THEN 'AJUSTE DB TRX AGILES DEPOSITOS'
+             WHEN A.drectr = 932 THEN 'AJUSTE DB TRX AGILES DEPOSITOS'
+             ELSE 'N/A'
+        END AS descripcion,
+        'N/A' AS serie_tarjeta
         FROM {zn_sp}.{dreco} AS A
         LEFT JOIN {zn_rf}.{relacion_c_p} AS B ON A.drenct = B.num_prod
                                              AND B.year = {year_mdm} 
@@ -45,10 +47,11 @@ SELECT DISTINCT 'dreco' AS origen,
                                                 AND D.month={month_mdm}
                                                 AND D.day={day_mdm}
         WHERE A.drectr IN (2741, 932)
-            AND A.drefee = {fecha_ayer}
+            AND A.drefee > {fecha_revisa_1} 
+            AND A.drefee <= {fecha_ayer}
             AND A.year = {year}
             
-
+    
 );
 
-COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month});
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_depositos PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day={day});

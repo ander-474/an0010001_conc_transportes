@@ -38,9 +38,10 @@ class Conciliador(Step):
         Carga la configuración base ajustando los parámetros según si el ambiente 
         es enmascarado o producción, y parsea las fechas proporcionadas en los argumentos.
         """
+       
         self.__validar_ambiente()
         if self.fecha_arg:
-            self.params.update({"year": self.fecha_arg[0:4], "month": self.fecha_arg[4:6], "day": self.fecha_arg[6:8]}) #20260301
+            self.params.update({"year": self.fecha_arg[0:4], "month": int(self.fecha_arg[4:6]), "day": int(self.fecha_arg[6:8])}) #20260301
             self.params.update({"fecha_num": int(self.fecha_arg)})
             self.log.info(f"Fecha del argumento: {self.fecha_arg}")
 
@@ -65,7 +66,7 @@ class Conciliador(Step):
         self.log.info("Validando la ultima ingestion de MDM")
         fecha_ayer = datetime.strptime(self.params.get("fecha_ayer"), "%Y%m%d").date()
         
-        try:#self.log.info(f"Tablas a validar: {self._nombre_tabla('datos_generales', 'zn_rf')}, {self._nombre_tabla('llavero', 'zn_rf')}, {self._nombre_tabla('relacion_c_p', 'zn_rf')}")
+        try:
             ingestion_general = self.hp.obtener_ultima_ingestion(self._nombre_tabla("datos_generales", "zn_rf"))
             ingestion_llavero = self.hp.obtener_ultima_ingestion(self._nombre_tabla("llavero", "zn_rf"))
             ingestion_relacion = self.hp.obtener_ultima_ingestion(self._nombre_tabla("relacion_c_p", "zn_rf"))
@@ -113,8 +114,7 @@ class Conciliador(Step):
 
     def extract_info_usos(self):
         """
-        Descarga el set de datos de usos y, si está en modo debug, lo exporta a un archivo Excel.
-        Utiliza el helper `hp` provisto por el orquestador.
+        Descarga el set de datos de usos dependiendo del paso en el que este.
         """
         self.hp.ejecutar_archivo(self._unir_ruta(nombre=self.archivo_usos), params=self.params)
 
@@ -125,34 +125,32 @@ class Conciliador(Step):
         """
         self.log.info("Validando calidad de usos")
         tbl_calidad = self.params.get("comprobantes") if self.archivo_usos == "usos_comprobante" else self.params.get("acroni") + "_usos_sustentacionP"
-        ingestion_comprobantes = f"ingestion_year = '{self.params.get('year')}' AND ingestion_month = '{self.params.get('month')}' AND ingestion_day = '{self.params.get('day')}'"
+        ingestion_comprobantes = f"ingestion_year = {self.params.get('year')} AND ingestion_month = {self.params.get('month')} AND ingestion_day = {self.params.get('day')}"
         ingestion_sustentacion = f"ingestion_year = {self.params.get('year')} AND ingestion_month = {self.params.get('month')} AND ingestion_day = {self.params.get('day')}"
         ingestion = ingestion_comprobantes if self.archivo_usos == "usos_comprobante" else ingestion_sustentacion
         self.params.update({"tbl_calidad": tbl_calidad, "ingestion": ingestion})
 
         calidad = self.hp.obtener_dataframe_archivo(self._unir_ruta(nombre="verificar_calidad", carpeta=self.general), params=self.params)
-        
+        resultado = 'para los usos del comprobante' if self.archivo_usos else 'para los usos que se hacen el vs contra la contabiliadad deld ia'
         self.debug.imprimir_dataframe_excel(calidad, f"calidad_{self.params['fecha_num']}.xlsx")
         if calidad.empty:
             self.log.info("La calidad de la data es correcta")
         else:
-            self.log.info("La calidad de la data que se trato de hacer no funciono por completo, por favor completar la información del cliente")
+            self.log.info("Los metodos para completar la calidad de la data que se trato no funciono por completo, por favor completar la información del cliente")
             self.enviar_reporte.enviar(
                 df = calidad,
-                tipo_mensaje = "error",
-                mensaje = "La calidad de la data que se trato de hacer no funciono por completo, revisar los usos, no se pudo completar la informacion",
-                asunto = "Error en la calidad de la data - an0010001-conc-transportes"
+                tipo_mensaje = "alerta",
+                mensaje = f"La calidad de la data que se trato {resultado} no alcanzo a completar toda la información del cliente, revisar los usos, no se pudo completar la informacion, por favor revisar la tabla resultados_vspc_medios_de_pago.conc_transporte_temp_mala_calidad",
+                asunto = "Alerta en la calidad de la data - an0010001-conc-transportes"
                 )
             self.hp.ejecutar_archivo(self._unir_ruta(nombre="guardar_usos_incompletos", carpeta=self.general), params=self.params)
 
     def ejecutar(self):
-        #self.setGlobalConfig(self.initGlobalConfiguration())
         self.params = self.getGlobalConfiguration()["parametros_lz"]
         nube = self.getGlobalConfiguration()["nube"]
         self.hp = self.getHelper()
-        self.sp = self.getSparky()
         self.debug = Debug(config=self.params, ruta = self.getFolderPath(), log=self.log)
-        #self.hp.usuar = self.getGlobalConfiguration().get("username", "jhagalea") # solo es porque mi pc tiene otro usuario al de la LZ
-        self.cdlz = Config_utils(helper = self.hp, cloud=nube, ruta_config=self.getFolderPath())     
+        folder_path = os.path.join(self.getFolderPath(),'config.json')
+        self.cdlz = Config_utils(helper = self.hp, cloud=nube, ruta_config=folder_path)     
         self.enviar_reporte = EnviarReporte(log=self.log, ruta_config=self.getFolderPath())
         self.executeTasks()

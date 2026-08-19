@@ -21,9 +21,9 @@ from datetime import datetime
 from orquestador2.orquestador2 import Orchestrator
 from master_validation import Master_val
 from vspc_respaldo_logs import Respaldo_logs
-from vspc_config_utils.envio import EnvioCorreos
+# from vspc_config_utils.envio import EnvioCorreos
 
-
+from an0010001_conc_transportes.utilidades import Credentials
 from an0010001_conc_transportes.sustentacion_pagos import SustentacionP
 from an0010001_conc_transportes.comprobante import Comprobante
 from an0010001_conc_transportes.rechazos import Rechazos
@@ -44,17 +44,21 @@ def cargar_configuracion():
         "xlsx",
         "conctranspor_ctrl_masterval_transportes.xlsm"
     )
+    cred = Credentials()
+    user, psw = cred.obtener_credenciales()
 
     df = pd.read_excel(ruta_ctrl, index_col=False)
 
     with open(ruta_config, 'r') as f:
         config = json.load(f)
 
-    return ruta_static, ruta_config, df, config
+    return ruta_static, ruta_config, df, config, user, psw
 
-def crear_orquestador(args, ruta_static, config):
+def crear_orquestador(args, ruta_static, config, user, psw):
     kw = establecer_logs(args.lcomp, args.lest, ruta_static, config)
     kw["fecha_arg"] = args.pruebas
+    kw["username"] = user
+    kw["password"] = psw
 
     steps = [
         Comprobante(**kw),
@@ -97,12 +101,14 @@ def ejecutar(args):
     start = datetime.now()
     warnings.resetwarnings()
 
-    ruta_static, ruta_config, df, config = cargar_configuracion()
+    ruta_static, ruta_config, df, config, user, psw = cargar_configuracion()
 
     orquestador = crear_orquestador(
         args,
         ruta_static,
-        config
+        config,
+        user,
+        psw
     )
 
     mv = Master_val(

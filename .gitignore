@@ -2,7 +2,9 @@
 __pycache__/
 *.py[cod]
 *$py.class
-
+conciliados.xlsx
+usos_depo_unificados.xlsx
+pendientes.xlsx
 logs/
 log/
 
@@ -125,3 +127,4 @@ Users/
 reports/
 reports/*.html
 *.txt
+*.parq

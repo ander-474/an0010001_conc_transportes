@@ -1,9 +1,13 @@
 import json
 from datetime import datetime, timedelta 
 from jinja2 import Environment, FileSystemLoader
+from dateutil.relativedelta import relativedelta
 from orquestador2.emailer import Emailer
 import holidays_co
+from collections import defaultdict
+import time
 import os
+import win32cred
 
 class Scheduler():
     """
@@ -14,6 +18,7 @@ class Scheduler():
         scheduler = Scheduler(fecha=datetime.now())
         fechas = scheduler.fn_fechas_sustentacion()
     """
+    CANTIDAD_REINTENTOS = 24
     def __init__(self, **kwargs):
         fecha =kwargs.get("fecha")
         self.fecha =  datetime.strptime(fecha, "%Y%m%d") if fecha else datetime.now()
@@ -61,7 +66,119 @@ class Scheduler():
             "fecha_contable_bogota": fecha_contable_bogota,
             "fecha_bogota": fecha_bogota.strftime("%Y%m%d"),
             }
-        return fechas 
+        return fechas
+
+    
+    def _to_in_clause(self, values: list[int]) -> str:
+        if not values:
+            return "()"
+        resultado = f"({', '.join(map(str, values))})"
+        print("resultado",resultado)
+        return resultado
+
+    
+    def fn_fechas_acumuladas(self, fecha_revisar: str) -> str:
+        ayer = self.fecha 
+        fecha_revisar = datetime.strptime(fecha_revisar, "%Y%m%d")
+        fecha_revisar = fecha_revisar + timedelta(days=1)
+
+        # Agrupar los días por (año, mes)
+        particiones = defaultdict(list)
+
+        while fecha_revisar <= ayer:
+            particiones[(fecha_revisar.year, fecha_revisar.month)].append(fecha_revisar.day)
+            fecha_revisar += timedelta(days=1)
+
+        bloques = []
+
+        for (anio, mes), dias in sorted(particiones.items()):
+            dias_sql = ", ".join(map(str, dias))
+
+            bloques.append(
+                f"""(
+                    ingestion_year = {anio}
+                    AND ingestion_month = {mes}
+                    AND ingestion_day IN ({dias_sql})
+                )"""
+            )
+
+        particiones = []
+        for bloque in bloques:
+            particiones.append(bloque.replace("ingestion_", ""))
+
+        return "\nOR\n".join(particiones), "\nOR\n".join(bloques)
+
+    
+    def __restar_tiempo_reintento(self, path):
+        with open(os.path.join(path, "config.json"), "r") as f:
+            config = json.load(f)
+        config["global"]["parametros_lz"]["cant_reintento"] = config["global"]["parametros_lz"]["cant_reintento"] - 1
+        with open(os.path.join(path, "config.json"), "w") as f:
+            json.dump(config, f, indent=4)
+
+    def __leer_reintentos(self, path):
+        with open(os.path.join(path, "config.json"), "r") as f:
+            config = json.load(f)
+        return config["global"]["parametros_lz"]["cant_reintento"]
+
+
+    def fn_reintentos(self, params, path,  pasos):
+        """"
+        Maneja los reintentos dandoles el tiempo del config, y escribe en el config la cantidad restante, para tener un archivo con el estado
+        de los reintentos, y si se agotan, lanza una excepción personalizada SeAgotaronReintentos.
+        """
+        cantidad_reintentos = self.__leer_reintentos(path)
+        tiempo_reintento = params.get("dur_reintento", 1800)
+        if cantidad_reintentos == 0:
+            print("Se agotaron los reintentos")
+            raise SeAgotaronReintentos("Se agotaron los reintentos")
+        for intento in range(cantidad_reintentos):
+            print(f"Intento {intento + 1} de {cantidad_reintentos}")
+            print(f"Esperando {tiempo_reintento} segundos antes del siguiente intento")
+            self.__restar_tiempo_reintento(path)
+            print("esperando...")
+            time.sleep(tiempo_reintento)
+            print("Reintentando...")
+            for paso in pasos:
+                paso()
+
+    def fn_limpiar_reintentos(self, path):
+        with open(os.path.join(path, "config.json"), "r") as f:
+            config = json.load(f)
+        config["global"]["parametros_lz"]["cant_reintento"] = self.CANTIDAD_REINTENTOS  # Importante cambiar tambien cuando se requiera cambiar la cantidad en el json, para que se mantenga sincronizado
+        with open(os.path.join(path, "config.json"), "w") as f:
+            json.dump(config, f, indent=4)
+
+    def fn_3_meses(self):
+        fecha = self.fecha
+
+        # Últimos tres meses (incluyendo el actual)
+        fechas = [
+            fecha - relativedelta(months=2),
+            fecha - relativedelta(months=1),
+            fecha,
+        ]
+
+        # Agrupar meses por año
+        anios_meses = defaultdict(list)
+
+        for f in fechas:
+            if f.month not in anios_meses[f.year]:
+                anios_meses[f.year].append(f.month)
+
+        bloques = []
+
+        for anio in sorted(anios_meses):
+            meses = ",".join(map(str, sorted(anios_meses[anio])))
+
+            bloques.append(
+                f"""(
+                ingestion_year = {anio}
+                AND ingestion_month IN ({meses})
+                )"""
+            )
+
+        return "\nOR\n".join(bloques)
 
     def fn_fechas_rechazos(self) -> dict:
         fecha = self.fecha
@@ -135,7 +252,7 @@ class EnviarReporte():
             self.log.info("DataFrame vacio enviado pro correo")
             self.mensaje += "<p>DataFrame vacio enviado pro correo</p>"
         else:
-            self.df = self.df.head(5)
+            self.df = self.df.head(10)
         
     def enviar(self, **kw):
         """
@@ -165,3 +282,36 @@ class EnviarReporte():
         self.log.info("Reporte enviado exitosamente")
 
 
+class Credentials():
+    
+    """
+    Clase utilitaria para manejar credenciales de Windows usando win32cred.
+    Permite guardar y recuperar credenciales de manera segura.
+
+    Ejemplo de uso:
+        cred = Credentials()
+        cred.guardar_credenciales("mi_usuario", "mi_contraseña")
+        usuario, contraseña = cred.obtener_credenciales()
+    """
+    def __init__(self):
+        self.target_name = "impala-prod-cdppc"
+    
+    def obtener_credenciales(self):
+        """
+        Recupera las credenciales del almacén seguro de Windows.
+        Retorna una tupla (username, password).
+        """
+        try:
+            credential = win32cred.CredRead(self.target_name, win32cred.CRED_TYPE_GENERIC)
+            username = credential['UserName']
+            password = credential['CredentialBlob'].decode('utf-16')
+            return username, password
+        except Exception as e:
+            print(f"Error al obtener credenciales: {e}")
+            return None, None
+
+class SeAgotaronReintentos(Exception):
+    """
+    Excepción personalizada para indicar que se han agotado los reintentos.
+    """
+    pass

@@ -60,7 +60,7 @@ USOS_COMPLETO AS (
 TRMOR AS (
     select cast(trmortb as string) as trmortb,
         trmortt
-    from s_productos.mat_matlibramd_matfftrmor
+    from {zn_sp}.mat_matlibramd_matfftrmor
     where year = {year_ayer} 
         and month = {month_ayer}
         and ingestion_day = {day_ayer}
@@ -127,7 +127,7 @@ MDM_INFO AS (
 
 )
 
-INSERT OVERWRITE TABLE {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, ingestion_month={month}) (
+INSERT OVERWRITE TABLE {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day={day}) (
     SELECT 
             origen, 
             fecha_proceso, 
@@ -141,9 +141,8 @@ INSERT OVERWRITE TABLE {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_ye
             tarjeta_banco,
             codigo_trx,
             valor,
-            descripcion,
-            {day} AS ingestion_day
+            descripcion
     FROM MDM_INFO
 );
 
-COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, ingestion_month={month});
+COMPUTE INCREMENTAL STATS {zn_r}.{acroni}_usos_sustentacionP PARTITION(ingestion_year={year}, ingestion_month={month}, ingestion_day={day});

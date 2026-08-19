@@ -1,10 +1,9 @@
 {
     "global": {
         "cdp_endpoint": "https://bancolombia-de-prd03-master0.bco-cdp.i5u2-f1yr.cloudera.site/bancolombia-de-prd03/cdp-proxy-ldap",
-        "useSparky": true,
+        "useSparky": false,
         "nube": true,
-        "dsn": "impala-prod-cdp",
-        "username": "santposa",
+        "dsn": "impala-prod-cdppc",
         "logs_calendarizacion": {
             "compilacion": {
                 "porcentaje_limit": 5,
@@ -19,6 +18,8 @@
             "indice": "conctranspor",
             "enmascarado": true,
             "debug": false,
+            "dur_reintento": 100,
+            "cant_reintento": 24,
             "acroni": "conc_transporte_temp",
             "zonas": {
                 "enmas": {
@@ -52,17 +53,19 @@
                 "llavero": "FCR_MDM_LLAVERO_CLIENTES",
                 "datos_generales": "fcr_mdm_datos_generales_clientes",
                 "relacion_c_p": "fcr_mdm_relacion_cliente_producto",
-                "comprobantes": "comprobantes_conc_transporte"
+                "comprobantes": "comprobantes_conc_transporte",
+                "comprobante_manual": "comprobantes_conc_transporte_manual",
+                "maestro_comprobantes": "conc_transporte_temp_maestro_comprobantes"
             },
             "nom_tablas": {
                 "logs": "conctranspor_logs_transportes"
             },
             "banco_MasterDebit": 807,
             "banco_Maestro": 907,
-            "fecha_num": 20260626,
+            "fecha_num": 20260818,
             "year": 2026,
-            "month": 6,
-            "day": 26
+            "month": 8,
+            "day": 18
         },
         "maestro": {
             "activar": false,
@@ -75,15 +78,15 @@
         "email": {
             "activar": true,
             "enviar_automatico": false,
-            "sender": "santposa@bancolombia.com.co",
+            "sender": "ajgomez@bancolombia.com.co",
             "receivers": [
-                "santposa@bancolombia.com.co",
-                "santposa@bancolombia.com.co"
+                "ajgomez@bancolombia.com.co",
+                "ajgomez@bancolombia.com.co"
             ],
             "subject": "Resumen de Ejecucion - an0010001-conc-transportes"
         }
     },
-    "Comprobante": {
+    "SustentacionP": {
         "tareas": [
             {
                 "nombre": "cargar_configuracion",
@@ -114,11 +117,19 @@
                 "kwargs": []
             },
             {
-                "nombre": "control_comprobante_acumulado",
+                "nombre": "extract_info_pagos",
                 "kwargs": []
             },
             {
-                "nombre": "consultar_comprobantes_pasados",
+                "nombre": "validar_pagos",
+                "kwargs": []
+            },
+            {
+                "nombre": "validar_pagos_acumulados",
+                "kwargs": []
+            },
+            {
+                "nombre": "ultima_fecha_comprobante",
                 "kwargs": []
             },
             {
@@ -126,12 +137,12 @@
                 "kwargs": []
             },
             {
-                "nombre": "marcacion",
+                "nombre": "extract_info_gldytd",
                 "kwargs": []
             }
         ]
     },
-    "SustentacionP": {
+    "Comprobante": {
         "tareas": [
             {
                 "nombre": "actualizar_fechas",
@@ -146,19 +157,11 @@
                 "kwargs": []
             },
             {
-                "nombre": "extract_info_pagos",
+                "nombre": "marcacion",
                 "kwargs": []
             },
             {
-                "nombre": "validar_pagos",
-                "kwargs": []
-            },
-            {
-                "nombre": "validar_pagos_acumulados",
-                "kwargs": []
-            },
-            {
-                "nombre": "extract_info_gldytd",
+                "nombre": "marcar_comprobantes",
                 "kwargs": []
             }
         ]

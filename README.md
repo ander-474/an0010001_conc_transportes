@@ -99,8 +99,9 @@ Para que el pipeline pueda escribir los resultados usando `INSERT OVERWRITE` o `
 ```sql
 
 -- 1. Tabla Temporal de Usos
-CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos_cta_banco (
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_pagos_cta_banco (
     origen STRING,
+    trhusidt DECIMAL(20,0),
     fecha_proceso DECIMAL(8,0),
     fecha_trx STRING,
     fecha_contable STRING,
@@ -111,10 +112,9 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos_cta_banco (
     descripcion STRING,
     ingestion_day INT
 ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
---COMPUTE STATS proceso.conc_transporte_temp_pagos_cta_banco
 
--- 2. Tabla Consolidada de Depósitos
-CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_depositos (
+
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_depositos (
     origen STRING,
     fecha_proceso STRING,
     fecha_trx STRING,
@@ -130,13 +130,12 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_depositos (
     nro_rastreo STRING,
     valor DECIMAL(15,2),
     descripcion STRING,
-    serie_tarjeta STRING,
-    ingestion_day INT
-) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
---COMPUTE STATS proceso.conc_transporte_temp_depositos;
+    serie_tarjeta STRING
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT, ingestion_day INT);
+
 
 -- 3. Tabla de Pagos Procesados
-CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos (
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_pagos (
     fecha_transmision BIGINT,
     fecha_envio BIGINT,
     nit_banco STRING,
@@ -148,13 +147,12 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_pagos (
     valor_trx DECIMAL(18,2),
     descripcion_respuesta STRING,
     nro_rastreo BIGINT,
-    estado_pago STRING,
-    ingestion_day INT
-) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
---COMPUTE STATS proceso.conc_transporte_temp_pagos;
+    estado_pago STRING
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT, ingestion_day INT);
+
 
 -- 4. Tabla Usos Sustentación
-CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_usos_sustentacionP (
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_usos_sustentacionP (
     origen STRING, 
     fecha_proceso STRING, 
     fecha_trx STRING, 
@@ -164,43 +162,16 @@ CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_usos_sustentacionP (
     nro_cuenta STRING, 
     tipo_cuenta STRING,
     tarjeta_transporte STRING,
+    tarjeta_banco STRING,
     codigo_trx STRING,
     valor DOUBLE,
-    descripcion STRING,
-    ingestion_day INT
-) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
---COMPUTE STATS proceso.conc_transporte_temp_usos_sustentacionP;
+    descripcion STRING
+) PARTITIONED BY (ingestion_year INT, ingestion_month INT, ingestion_day INT);
 
--- 5. Tabla de Marcación / Conciliación
-CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_marcaciones (
-    origen STRING,
-    fecha_proceso STRING,
-    fecha_trx STRING,
-    documento STRING,
-    nro_cuenta STRING,
-    tipo_cuenta STRING,
-    tarjeta_transporte STRING,
-    detalle_horas STRING,
-    codigo_trx STRING,
-    valor DOUBLE,
-    origen_depositos STRING,
-    nro_cuenta_depo STRING,
-    tipo_cuenta_depo STRING,
-    fecha_proceso_depositos STRING,
-    documento_depositos STRING,
-    valor_depositos DECIMAL(38,2),
-    detalle_depositos STRING,
-    fecha_trx_depo STRING,
-    valor_conciliado DOUBLE,
-    estado_conciliacion STRING,
-    saldo_cuenta STRING,
-    tipo_match STRING,
-    ingestion_day INT
-) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
---COMPUTE STATS proceso.conc_transporte_temp_marcaciones;
+
 
 -- 6. TABLA DONDE SE ALMACENAN LOS COMBROBANTES QUE ARROJA LA CONCILIACIÓN
-CREATE TABLE IF NOT EXISTS proceso.comprobantes_conc_transporte (
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.comprobantes_conc_transporte (
     origen STRING,
     fecha_proceso STRING,
     fecha_trx STRING,
@@ -216,35 +187,33 @@ CREATE TABLE IF NOT EXISTS proceso.comprobantes_conc_transporte (
     descripcion STRING
 )
 PARTITIONED BY (
-    ingestion_year STRING,
-    ingestion_month STRING,
-    ingestion_day STRING
+    ingestion_year INT,
+    ingestion_month INT,
+    ingestion_day INT
 )
 STORED AS PARQUET;
---COMPUTE STATS proceso.comprobantes_conc_transporte;
 
 
 -- para guardar la contabilidad:
-CREATE TABLE IF NOT EXISTS proceso.conc_transporte_temp_contabilidad (
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_contabilidad (
     fecha_efectiva DECIMAL(8,0) COMMENT 'Fecha efectiva de la transacción (gndten)',
     fecha_contable DECIMAL(8,0) COMMENT 'Fecha contable del registro (gndttr)',
     nro_cuenta DECIMAL(12,0) COMMENT 'Número de la cuenta SAP (gnnoac)',
     record STRING COMMENT 'Campo de registro/referencia (gnnoba)',
     valor DOUBLE COMMENT 'Valor acumulado de la transacción (gntram)',
     descripcion STRING COMMENT 'Descripción del movimiento SAP (gndesc)',
-    naturaleza STRING COMMENT 'Naturaleza del movimiento / código de registro (gntrcd)',
-    ingestion_day INT COMMENT 'Día lógico de partición'
+    naturaleza STRING COMMENT 'Naturaleza del movimiento / código de registro (gntrcd)'
 )
 PARTITIONED BY (
     ingestion_year INT COMMENT 'Año lógico de partición',
-    ingestion_month INT COMMENT 'Mes lógico de partición'
+    ingestion_month INT COMMENT 'Mes lógico de partición',
+    ingestion_day INT COMMENT 'Día lógico de partición'
 )
 COMMENT 'Tabla temporal de contabilidad para conciliación de transporte'
 STORED AS PARQUET;
---COMPUTE STATS proceso.conc_transporte_temp_contabilidad;
 
 --los comprobantes que sube el usuario desde la interfaz
-CREATE TABLE proceso.comprobantes_conc_transporte_manual (
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.comprobantes_conc_transporte_manual (
   tarjeta_td STRING,
   cedula STRING,
   empresa STRING,
@@ -258,40 +227,12 @@ CREATE TABLE proceso.comprobantes_conc_transporte_manual (
     ingestion_day STRING
 )
 PARTITIONED BY (
-  ingestion_year STRING,
-  ingestion_month STRING
-  
-)
-STORED AS PARQUET;
-
-
-CREATE TABLE proceso.conc_transporte_temp_pendientes_detalle (
-  origen STRING,
-  fecha_proceso STRING,
-  fecha_contable STRING,
-  documento STRING,
-  nombre STRING,
-  nro_cuenta STRING,
-  tipo_cuenta STRING,
-  codigo_trx STRING,
-  naturaleza STRING,
-  nro_rastreo STRING,
-  valor DOUBLE,
-  descripcion STRING,
-  serie_tarjeta STRING,
-  ingestion_day INT
-)
-PARTITIONED BY (
   ingestion_year INT,
   ingestion_month INT
-  
 )
 STORED AS PARQUET;
 
-
-
-
-CREATE TABLE proceso.conc_transporte_temp_mala_calidad (
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_mala_calidad (
   origen STRING, 
     fecha_proceso STRING, 
     fecha_trx STRING, 
@@ -309,11 +250,32 @@ CREATE TABLE proceso.conc_transporte_temp_mala_calidad (
 PARTITIONED BY (
   ingestion_year INT,
   ingestion_month INT
-  
+
 )
 STORED AS PARQUET;
 
-
+CREATE TABLE IF NOT EXISTS proceso_enmascarado.conc_transporte_temp_usos_depo (
+    origen STRING,
+    fecha_proceso STRING,
+    fecha_trx STRING,
+    fecha_proceso_busqueda STRING,
+    documento STRING,
+    documento_sin_prefijo STRING,
+    nombre STRING, 
+    nro_cuenta STRING,
+    tipo_cuenta STRING,
+    tarjeta_transporte STRING,
+    tarjeta_banco STRING,
+    codigo_trx STRING,
+    valor DOUBLE,
+    descripcion STRING
+)
+PARTITIONED BY (
+  ingestion_year INT,
+  ingestion_month INT,
+  ingestion_day INT
+)
+STORED AS PARQUET;
 
 
 --DROP TABLES:
@@ -325,8 +287,6 @@ DROP TABLE IF EXISTS proceso.conc_transporte_temp_pagos;
 
 DROP TABLE IF EXISTS proceso.conc_transporte_temp_usos_sustentacionP;
 
-DROP TABLE IF EXISTS proceso.conc_transporte_temp_marcaciones;
-
 DROP TABLE IF EXISTS proceso.comprobantes_conc_transporte;
 
 DROP TABLE IF EXISTS proceso.conc_transporte_temp_contabilidad;
@@ -337,63 +297,7 @@ DROP TABLE IF EXISTS proceso.conc_transporte_temp_pendientes_detalle;
 
 DROP TABLE IF EXISTS proceso.conc_transporte_temp_mala_calidad;
 
-
-
--- ///////////////RECHAZOS ///////////////////////////
-
-CREATE TABLE proceso.conc_transporte_temp_p_g (
-  tipo_fecha STRING, -- SOLO puede ser FECHA_CONSULTA, FECHA_CORTE, FECHA_FUERA_TEMPORALIDAD
-  fecha STRING,
-  registro INT,
-  ingestion_day INT
-)
-PARTITIONED BY (
-  ingestion_year INT,
-  ingestion_month INT
-  
-)
-STORED AS PARQUET;
---COMPUTE STATS proceso.conc_transporte_temp_p_g;
-
-
-
--- CREATE TABLE proceso.conc_transporte_temp_depositos_rechazos (
-  
--- ) PARTITIONED BY (ingestion_year INT, ingestion_month INT);
--- STORED AS PARQUET;
-
-
--- CREATE TABLE proceso.conc_transporte_temp_recuperaciones ( --TODO:
-
--- )
-
-CREATE TABLE proceso.conc_transporte_temp_hist_rechazos(
-  origen STRING,
-  fecha_proceso DECIMAL(8,0),
-  fecha_trx DECIMAL(8,0),
-  dias DECIMAL(5,0),
-  intentos DECIMAL(5,0),
-  msg_error STRING,
-  documento DECIMAL(15,0),
-  nombre STRING,
-  nro_cuenta DECIMAL(11,0),
-  tipo_cuenta STRING,
-  tarjeta_banco DECIMAL(16,0),
-  tarjeta_trans STRING,
-  codigo_trx STRING,
-  valor DECIMAL(15,2),
-  estado STRING,
-  descripcion_estado STRING,
-  observacion STRING,
-  ingestion_day INT
-) PARTITIONED BY (ingestion_year INT, ingestion_month INT)
-STORED AS PARQUET;
---COMPUTE STATS proceso.conc_transporte_temp_hist_rechazos;
-
-
-
-
-DROP TABLE IF EXISTS proceso.conc_transporte_temp_mala_calidad;
+DROP TABLE IF EXISTS proceso.conc_transporte_temp_usos_depo;
 
 ```
 
@@ -464,7 +368,7 @@ Adicionalmente, con el fin de abreviar los comandos de ejecución, se habilitó 
 ## Prerrequisitos
 
 El paquete ha sido generado para la versión de Python
-	``3.9``
+  ``3.9``
 . Las librerías o paquetes necesarios para la ejecución son:
 
 - `orquestador2>=1.2.2`
@@ -477,3 +381,5 @@ El paquete ha sido generado para la versión de Python
 ## Varables de configuración en el config.json
 
 tenemos "enmascarado": true (es para que las zonas las tome como proceso enmascardo, si es false las toma como las originales), "input_dev" (toma el input de tablas en excel, si no las toma de la LZ): true, "output_dev": true (las tablas de escritura o las deja en un excel - true o las deja  en la LZ), "debug":true(es un to_excel para los procesos intermedios).
+
+ 
